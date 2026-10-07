@@ -3,8 +3,8 @@
 """
 Project ssl-mgr
 """
-__version__ = "8.0.1"
-__date__ = "2026-09-09"
+__version__ = "8.1.0"
+__date__ = "2026-10-26"
 __reldev__ = "release"
 
 

@@ -39,7 +39,7 @@ class SslLockMgr:
         lockname = hashbytes.hex()[:32]
         self.lockfile = f'{lockdir}/{lockname}'
 
-        self.lockmgr = LockMgr(self.lockfile)
+        self.lockmgr = LockMgr(self.lockfile, timeout=30.0)
         self.acquired = self.lockmgr.acquired
 
     def lock_info(self):
@@ -54,12 +54,12 @@ class SslLockMgr:
 
     def acquire(self):
         """ acquire lock """
-        gotit = self.lockmgr.acquire_lock(wait=True, timeout=30)
-        return gotit
+        lock_acquired = self.lockmgr.acquire()
+        return lock_acquired
 
     def release(self):
         """ drop lock """
-        self.lockmgr.release_lock()
+        self.lockmgr.release()
 
     def get_lockfile(self):
         """ return lockfile name """

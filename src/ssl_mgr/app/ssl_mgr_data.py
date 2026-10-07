@@ -67,6 +67,7 @@ class SslMgrData():
             self.okay = False
             logger.logs('Error: with config/options')
             return
+
         if not check_options_cbot_hook(self.opts):
             self.okay = False
             logger.logs('Error: with Certbot config')
