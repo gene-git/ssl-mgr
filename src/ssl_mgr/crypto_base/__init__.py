@@ -3,6 +3,7 @@
 """
 Hashing
 """
+from .crypto_types import AnyKey
 from .crypto_types import KeyTypePrv
 from .crypto_types import KeyTypePub
 from .crypto_types import KeyTypePrvOther

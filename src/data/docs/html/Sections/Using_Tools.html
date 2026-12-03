@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>7. Using the Tools : Details &mdash; ssl-mgr 8.0.2
+  <title>7. Using the Tools : Details &mdash; ssl-mgr 8.2.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=65e3e539"></script>
+      <script src="../_static/documentation_options.js?v=15c97ff8"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -178,53 +178,53 @@ sslm-mgr<span class="w"> </span>-s<span class="w"> </span>example.com:mail-ec,ma
 </pre></div>
 </div>
 <p>Help command for <em>sslm-mgr</em></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Command</span> <span class="n">line</span> <span class="n">options</span> <span class="n">over</span><span class="o">-</span><span class="n">ride</span> <span class="n">settings</span> <span class="n">taken</span> <span class="kn">from</span><span class="w"> </span><span class="nn">the</span> <span class="n">config</span> <span class="n">file</span><span class="o">.</span>
-<span class="n">For</span> <span class="n">example</span> <span class="nb">any</span> <span class="n">groups</span><span class="o">/</span><span class="n">services</span> <span class="n">given</span> <span class="n">on</span> <span class="n">the</span> <span class="n">command</span> <span class="n">line</span><span class="o">.</span>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Command line options over-ride settings taken from the config file.
+For example any groups/services given on the command line.
 
 
-<span class="n">usage</span><span class="p">:</span> <span class="o">/</span><span class="n">usr</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">sslm</span><span class="o">-</span><span class="n">mgr</span> <span class="p">[</span><span class="o">..</span> <span class="n">options</span> <span class="o">...</span> <span class="p">}</span> <span class="p">[</span><span class="n">grps_svcs</span> <span class="o">...</span><span class="p">]</span>
+usage: /usr/bin/sslm-mgr [.. options ... } [grps_svcs ...]
 
-<span class="n">positional</span> <span class="n">arguments</span><span class="p">:</span>
-  <span class="n">grps_svcs</span>                 <span class="n">groups</span><span class="o">/</span><span class="n">services</span><span class="p">:</span> <span class="n">grp1</span><span class="p">:[</span><span class="n">sv1</span><span class="p">,</span> <span class="n">sv2</span><span class="p">,</span><span class="o">...</span><span class="p">]</span> <span class="n">grp2</span><span class="p">:[</span><span class="n">ALL</span><span class="p">]</span> <span class="o">...</span>
+positional arguments:
+  grps_svcs                 groups/services: grp1:[sv1, sv2,...] grp2:[ALL] ...
 
-<span class="n">options</span><span class="p">:</span>
-    <span class="o">--</span><span class="n">help</span>                    <span class="n">show</span> <span class="n">help</span> <span class="n">message</span>
-    <span class="o">--</span><span class="n">clean</span><span class="o">-</span><span class="nb">all</span>               <span class="n">Clean</span> <span class="n">up</span> <span class="nb">all</span> <span class="n">grps</span><span class="o">/</span><span class="n">svcs</span> <span class="ow">not</span> <span class="n">just</span> <span class="n">active</span> <span class="n">domains</span>
-    <span class="o">--</span><span class="n">clean</span><span class="o">-</span><span class="n">keep</span>   <span class="o">&lt;</span><span class="n">Num</span><span class="o">&gt;</span>      <span class="n">Clean</span> <span class="n">database</span> <span class="n">keeping</span> <span class="n">newest</span> <span class="n">Num</span>
-    <span class="o">--</span><span class="n">debug</span>                   <span class="n">debug</span> <span class="n">mode</span> <span class="p">:</span> <span class="nb">print</span> <span class="n">but</span> <span class="n">dont</span> <span class="n">do</span> <span class="n">it</span>
-    <span class="o">--</span><span class="n">dns</span><span class="o">-</span><span class="n">refresh</span>             <span class="n">dns</span><span class="p">:</span> <span class="n">Use</span> <span class="n">script</span> <span class="n">to</span> <span class="n">sign</span> <span class="n">zones</span> <span class="o">&amp;</span> <span class="n">restart</span> <span class="n">primary</span>
-                              <span class="n">See</span> <span class="n">config</span> <span class="n">dns</span><span class="o">.</span><span class="n">restart_cmd</span>
-    <span class="o">--</span><span class="n">force</span>                   <span class="n">Forces</span> <span class="n">renew</span> <span class="o">/</span> <span class="n">roll</span> <span class="o">/</span> <span class="n">prod</span> <span class="n">check</span>
-    <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span>                 <span class="n">Letsencrypt</span> <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span>
-    <span class="o">--</span><span class="n">reuse</span>                   <span class="n">Reuse</span> <span class="n">curr</span> <span class="n">key</span> <span class="k">with</span> <span class="n">renew</span><span class="o">.</span><span class="n">tlsa</span> <span class="n">unchanged</span> <span class="k">if</span>
-                              <span class="n">using</span> <span class="n">selector</span><span class="o">=</span><span class="mi">1</span> <span class="p">(</span><span class="n">pubkey</span><span class="p">)</span>
-    <span class="o">--</span><span class="n">renew</span>                   <span class="n">Renew</span> <span class="n">keys</span><span class="o">/</span><span class="n">csr</span><span class="o">/</span><span class="n">cert</span> <span class="n">keep</span> <span class="ow">in</span> <span class="nb">next</span>
-                              <span class="n">See</span> <span class="n">also</span> <span class="n">config</span> <span class="n">setting</span> <span class="n">renew_expire_days</span>
-    <span class="o">--</span><span class="n">roll</span>                    <span class="n">Roll</span> <span class="n">Phase</span> <span class="p">:</span> <span class="n">Make</span> <span class="nb">next</span> <span class="n">be</span> <span class="n">the</span> <span class="n">new</span> <span class="n">curr</span> <span class="n">then</span>
-                               <span class="n">copy</span> <span class="n">to</span> <span class="n">production</span>
-                              <span class="n">Refresh</span> <span class="n">dns</span> <span class="k">if</span> <span class="n">needed</span>
-    <span class="o">--</span><span class="nb">min</span><span class="o">-</span><span class="n">roll</span><span class="o">-</span><span class="n">mins</span> <span class="o">&lt;</span><span class="n">minutes</span><span class="o">&gt;</span> <span class="n">Only</span> <span class="n">roll</span> <span class="k">if</span> <span class="nb">next</span> <span class="ow">is</span> <span class="n">older</span> <span class="n">than</span> <span class="n">this</span>
-                              <span class="n">See</span> <span class="n">config</span> <span class="n">min_roll_mins</span><span class="o">.</span>
-    <span class="o">--</span><span class="n">status</span>                  <span class="n">Display</span> <span class="n">cert</span> <span class="n">status</span><span class="o">.</span> <span class="n">With</span> <span class="o">--</span><span class="n">verb</span> <span class="n">shows</span> <span class="n">more</span> <span class="n">info</span>
-    <span class="o">--</span><span class="n">test</span>                    <span class="n">Letsencrypt</span> <span class="o">--</span><span class="n">test</span><span class="o">-</span><span class="n">cert</span>
-    <span class="o">--</span><span class="n">verb</span>                    <span class="n">More</span> <span class="n">verbose</span> <span class="n">output</span>
+options:
+    --help                    show help message
+    --clean-all               Clean up all grps/svcs not just active domains
+    --clean-keep   &lt;Num&gt;      Clean database keeping newest Num
+    --debug                   debug mode : print but dont do it
+    --dns-refresh             dns: Use script to sign zones &amp; restart primary
+                              See config dns.restart_cmd
+    --force                   Forces renew / roll / prod check
+    --dry-run                 Letsencrypt --dry-run
+    --reuse                   Reuse curr key with renew.tlsa unchanged if
+                              using selector=1 (pubkey)
+    --renew                   Renew keys/csr/cert keep in next
+                              See also config setting renew_expire_days
+    --roll                    Roll Phase : Make next be the new curr then
+                               copy to production
+                              Refresh dns if needed
+    --min-roll-mins &lt;minutes&gt; Only roll if next is older than this
+                              See config min_roll_mins.
+    --status                  Display cert status. With --verb shows more info
+    --test                    Letsencrypt --test-cert
+    --verb                    More verbose output
 </pre></div>
 </div>
 <p>When more control is needed then <em>dev</em> mode offers the above commands plus few more.
 To see developer help:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">usage</span><span class="p">:</span> <span class="o">/</span><span class="n">usr</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">sslm</span><span class="o">-</span><span class="n">mgr</span> <span class="p">(</span><span class="k">as</span> <span class="n">above</span> <span class="n">plus</span><span class="p">)</span> <span class="p">[</span> <span class="o">...</span> <span class="n">dev</span> <span class="n">options</span> <span class="o">...</span><span class="p">]</span> <span class="p">[</span><span class="n">grps_svcs</span> <span class="o">...</span><span class="p">]</span>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>usage: /usr/bin/sslm-mgr (as above plus) [ ... dev options ...] [grps_svcs ...]
 
-<span class="n">SSL</span> <span class="n">Manager</span> <span class="n">Dev</span> <span class="n">Mode</span>
+SSL Manager Dev Mode
 
-<span class="n">options</span><span class="p">:</span>
-    <span class="o">...</span> <span class="n">same</span> <span class="k">as</span> <span class="n">above</span> <span class="n">plus</span><span class="p">:</span>
+options:
+    ... same as above plus:
 
-    <span class="o">--</span><span class="n">new</span><span class="o">-</span><span class="n">cert</span>                <span class="n">Make</span> <span class="n">new</span> <span class="nb">next</span><span class="o">/</span><span class="n">cert</span>
-    <span class="o">--</span><span class="n">copy</span><span class="o">-</span><span class="n">csr</span>                <span class="n">Copy</span> <span class="n">curr</span> <span class="n">key</span> <span class="n">to</span> <span class="nb">next</span> <span class="p">(</span><span class="n">used</span> <span class="n">by</span> <span class="o">--</span><span class="n">reuse</span><span class="p">)</span>
-    <span class="o">--</span><span class="n">new</span><span class="o">-</span><span class="n">csr</span>                 <span class="n">Make</span> <span class="nb">next</span> <span class="n">CSR</span>
-    <span class="o">--</span><span class="n">force</span><span class="o">-</span><span class="n">server</span><span class="o">-</span><span class="n">restarts</span>   <span class="n">Forces</span> <span class="n">server</span> <span class="n">restarts</span> <span class="n">even</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">needed</span>
-    <span class="o">--</span><span class="n">new</span><span class="o">-</span><span class="n">keys</span>                <span class="n">Make</span> <span class="nb">next</span> <span class="n">new</span> <span class="n">keys</span>
-    <span class="o">--</span><span class="nb">next</span><span class="o">-</span><span class="n">to</span><span class="o">-</span><span class="n">curr</span>            <span class="n">Move</span> <span class="nb">next</span> <span class="n">to</span> <span class="n">curr</span>
+    --new-cert                Make new next/cert
+    --copy-csr                Copy curr key to next (used by --reuse)
+    --new-csr                 Make next CSR
+    --force-server-restarts   Forces server restarts even if not needed
+    --new-keys                Make next new keys
+    --next-to-curr            Move next to curr
 </pre></div>
 </div>
 </section>

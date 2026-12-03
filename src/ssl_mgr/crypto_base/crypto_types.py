@@ -3,9 +3,10 @@
 """
 Shared types etc
 """
+from typing import TypeIs
+
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.primitives.asymmetric import dsa
 from cryptography.hazmat.primitives.asymmetric import ed25519
 from cryptography.hazmat.primitives.asymmetric import ed448
 from cryptography.hazmat.primitives.asymmetric import x25519
@@ -14,12 +15,14 @@ from cryptography.hazmat.primitives.asymmetric import dh
 
 from cryptography.hazmat.primitives.asymmetric import mldsa
 from cryptography.hazmat.primitives.asymmetric import mlkem
+from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
+from cryptography.hazmat.primitives.asymmetric.types import PublicKeyTypes
+from cryptography.hazmat.primitives.asymmetric.types import CertificatePublicKeyTypes
 
-# from cryptography.hazmat.primitives.serialization import load_pem_private_key
-# from cryptography.hazmat.primitives.serialization import load_pem_public_key
-
+type AnyKey = PrivateKeyTypes | PublicKeyTypes | CertificatePublicKeyTypes
 
 #
+# Note:
 # sign() supports these key types only:
 #  Ed25519PrivateKey | Ed448PrivateKey | RSAPrivateKey
 #  | DSAPrivateKey | EllipticCurvePrivateKey
@@ -39,7 +42,6 @@ type KeyTypePrv = (
         ed25519.Ed25519PrivateKey |
         ed448.Ed448PrivateKey |
         rsa.RSAPrivateKey |
-        dsa.DSAPrivateKey |
         ec.EllipticCurvePrivateKey
         )
 
@@ -58,12 +60,11 @@ type KeyTypePub = (
         ed25519.Ed25519PublicKey |
         ed448.Ed448PublicKey |
         rsa.RSAPublicKey |
-        dsa.DSAPublicKey |
         ec.EllipticCurvePublicKey
         )
 
 
-def valid_prvkey_type(key: KeyTypePrv | KeyTypePrvOther) -> bool:
+def valid_prvkey_type(key: PrivateKeyTypes) -> TypeIs[KeyTypePrv]:
     """
     Returns true if private key type is acceptable.
 
@@ -72,16 +73,10 @@ def valid_prvkey_type(key: KeyTypePrv | KeyTypePrvOther) -> bool:
 
     We only use the subset and this checks the key is usable.
     """
-    if isinstance(key, ed25519.Ed25519PrivateKey
-                  | ed448.Ed448PrivateKey
-                  | rsa.RSAPrivateKey
-                  | dsa.DSAPrivateKey
-                  | ec.EllipticCurvePrivateKey):
-        return True
-    return False
+    return isinstance(key, (ed25519.Ed25519PrivateKey, ed448.Ed448PrivateKey,
+                            rsa.RSAPrivateKey, ec.EllipticCurvePrivateKey))
 
-
-def valid_pubkey_type(key: KeyTypePub | KeyTypePubOther) -> bool:
+def valid_pubkey_type(key: PublicKeyTypes) -> TypeIs[KeyTypePub]:
     """
     Returns true if private key type is acceptable.
 
@@ -90,10 +85,5 @@ def valid_pubkey_type(key: KeyTypePub | KeyTypePubOther) -> bool:
 
     We only use the subset and this checks the key is usable.
     """
-    if isinstance(key, ed25519.Ed25519PublicKey
-                  | ed448.Ed448PublicKey
-                  | rsa.RSAPublicKey
-                  | dsa.DSAPublicKey
-                  | ec.EllipticCurvePublicKey):
-        return True
-    return False
+    return isinstance(key, (ed25519.Ed25519PublicKey, ed448.Ed448PublicKey,
+                            rsa.RSAPublicKey, ec.EllipticCurvePublicKey))

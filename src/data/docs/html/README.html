@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1. ssl-mgr &mdash; ssl-mgr 8.0.2
+  <title>1. ssl-mgr &mdash; ssl-mgr 8.2.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=65e3e539"></script>
+      <script src="_static/documentation_options.js?v=15c97ff8"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -207,14 +207,14 @@ those certificiates. Each MX will have its own TLSA record.</p>
 managed certificates along with their expiration and
 time remaining time before the next renewal.</p>
 <p>Sample output of <em>sslm-mgr –status –verb example.com:web-ec-self</em>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">web</span><span class="o">-</span><span class="n">ec</span><span class="o">-</span><span class="bp">self</span>
-    <span class="n">curr</span>         <span class="p">:</span> <span class="n">expires</span><span class="p">:</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">07</span><span class="o">-</span><span class="mi">06</span> <span class="mi">12</span><span class="p">:</span><span class="mi">07</span><span class="p">:</span><span class="mi">39</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span>  <span class="mi">89</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">23</span><span class="p">:</span><span class="mi">59</span><span class="p">:</span><span class="mi">07</span><span class="p">)</span>
-                 <span class="p">:</span> <span class="n">issued</span> <span class="p">:</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">04</span><span class="o">-</span><span class="mi">07</span> <span class="mi">12</span><span class="p">:</span><span class="mi">07</span><span class="p">:</span><span class="mi">39</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span>   <span class="mi">0</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">52</span> <span class="n">ago</span><span class="o">.</span> <span class="mi">90</span> <span class="n">day</span> <span class="n">cert</span><span class="p">)</span>
-          <span class="n">issuer</span> <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">MySub</span><span class="o">-</span><span class="n">ec</span> <span class="n">O</span><span class="o">=</span><span class="n">Example</span> <span class="n">IT</span> <span class="n">Department</span>
-         <span class="n">subject</span> <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">example</span><span class="o">.</span><span class="n">com</span>
-          <span class="n">pubkey</span> <span class="p">:</span> <span class="n">pubkey</span><span class="o">-</span><span class="n">secp384r1</span>
-            <span class="n">sans</span> <span class="p">:</span> <span class="p">[</span><span class="s1">'example.com'</span><span class="p">,</span> <span class="s1">'www.example.com'</span><span class="p">]</span>
-        <span class="n">sig_algo</span> <span class="p">:</span> <span class="n">ecdsa</span><span class="o">-</span><span class="k">with</span><span class="o">-</span><span class="n">SHA384</span>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>web-ec-self
+    curr         : expires: 2026-07-06 12:07:39+00:00 (  89 days + 23:59:07)
+                 : issued : 2026-04-07 12:07:39+00:00 (   0 days + 00:00:52 ago. 90 day cert)
+          issuer : CN=MySub-ec O=Example IT Department
+         subject : CN=example.com
+          pubkey : pubkey-secp384r1
+            sans : ['example.com', 'www.example.com']
+        sig_algo : ecdsa-with-SHA384
 </pre></div>
 </div>
 <p>The last two lines are included when <em>–verb</em> option is used.</p>
@@ -226,38 +226,38 @@ to find information about a certificate file.  The file can be a private key,
 a certificate (or chain of certs) or CSR.</p>
 <p><strong>sslm-info &lt;filename&gt;</strong> displays information about it’s contents.</p>
 <p><strong>sslm-verify</strong> checks whether a cert is valid.  Sample output:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">-------------------</span>
-<span class="n">Certificate</span> <span class="o">**</span> <span class="n">Verified</span> <span class="o">**</span>
-<span class="n">Certificate</span> <span class="n">Info</span><span class="p">:</span>
-<span class="n">Expires</span>  <span class="p">:</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">06</span><span class="o">-</span><span class="mi">23</span> <span class="mi">17</span><span class="p">:</span><span class="mi">50</span><span class="p">:</span><span class="mi">05</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span>  <span class="mi">77</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">05</span><span class="p">:</span><span class="mi">24</span><span class="p">:</span><span class="mi">38</span><span class="p">)</span>
-<span class="n">Issued</span>   <span class="p">:</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">03</span><span class="o">-</span><span class="mi">25</span> <span class="mi">17</span><span class="p">:</span><span class="mi">50</span><span class="p">:</span><span class="mi">06</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span>  <span class="mi">12</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">18</span><span class="p">:</span><span class="mi">35</span><span class="p">:</span><span class="mi">20</span> <span class="n">ago</span><span class="o">.</span> <span class="mi">90</span> <span class="n">day</span> <span class="n">cert</span><span class="p">)</span>
-<span class="n">Issuer</span>   <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">YE2</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">Let</span><span class="s1">'s Encrypt,C=US</span>
-<span class="n">Pubkey</span>   <span class="p">:</span> <span class="n">pubkey</span><span class="o">-</span><span class="n">secp384r1</span>
-<span class="n">Sig</span> <span class="n">algo</span> <span class="p">:</span> <span class="n">ecdsa</span><span class="o">-</span><span class="k">with</span><span class="o">-</span><span class="n">SHA384</span>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>-------------------
+Certificate ** Verified **
+Certificate Info:
+Expires  : 2026-06-23 17:50:05+00:00 (  77 days + 05:24:38)
+Issued   : 2026-03-25 17:50:06+00:00 (  12 days + 18:35:20 ago. 90 day cert)
+Issuer   : CN=YE2,O=Let's Encrypt,C=US
+Pubkey   : pubkey-secp384r1
+Sig algo : ecdsa-with-SHA384
 
 
-<span class="o">-------------------</span>
-<span class="n">Chain</span> <span class="n">Info</span><span class="p">:</span>
-<span class="n">Expires</span>  <span class="p">:</span> <span class="mi">2028</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">02</span> <span class="mi">23</span><span class="p">:</span><span class="mi">59</span><span class="p">:</span><span class="mi">59</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span> <span class="mi">879</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">11</span><span class="p">:</span><span class="mi">34</span><span class="p">:</span><span class="mi">32</span><span class="p">)</span>
-<span class="n">Issued</span>   <span class="p">:</span> <span class="mi">2025</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">03</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span> <span class="mi">216</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">12</span><span class="p">:</span><span class="mi">25</span><span class="p">:</span><span class="mi">26</span> <span class="n">ago</span><span class="o">.</span> <span class="mi">1096</span> <span class="n">day</span> <span class="n">cert</span><span class="p">)</span>
-<span class="n">Issuer</span>   <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">Root</span> <span class="n">YE</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">ISRG</span><span class="p">,</span><span class="n">C</span><span class="o">=</span><span class="n">US</span>
-<span class="n">Subject</span>  <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">YE2</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">Let</span><span class="s1">'s Encrypt,C=US</span>
-<span class="n">Pubkey</span>   <span class="p">:</span> <span class="n">pubkey</span><span class="o">-</span><span class="n">secp384r1</span>
-<span class="n">Sig</span> <span class="n">algo</span> <span class="p">:</span> <span class="n">ecdsa</span><span class="o">-</span><span class="k">with</span><span class="o">-</span><span class="n">SHA384</span>
+-------------------
+Chain Info:
+Expires  : 2028-09-02 23:59:59+00:00 ( 879 days + 11:34:32)
+Issued   : 2025-09-03 00:00:00+00:00 ( 216 days + 12:25:26 ago. 1096 day cert)
+Issuer   : CN=Root YE,O=ISRG,C=US
+Subject  : CN=YE2,O=Let's Encrypt,C=US
+Pubkey   : pubkey-secp384r1
+Sig algo : ecdsa-with-SHA384
 
-<span class="n">Expires</span>  <span class="p">:</span> <span class="mi">2032</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">02</span> <span class="mi">23</span><span class="p">:</span><span class="mi">59</span><span class="p">:</span><span class="mi">59</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span><span class="mi">2340</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">11</span><span class="p">:</span><span class="mi">34</span><span class="p">:</span><span class="mi">32</span><span class="p">)</span>
-<span class="n">Issued</span>   <span class="p">:</span> <span class="mi">2025</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">03</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span> <span class="mi">216</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">12</span><span class="p">:</span><span class="mi">25</span><span class="p">:</span><span class="mi">26</span> <span class="n">ago</span><span class="o">.</span> <span class="mi">2557</span> <span class="n">day</span> <span class="n">cert</span><span class="p">)</span>
-<span class="n">Issuer</span>   <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">ISRG</span> <span class="n">Root</span> <span class="n">X2</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">Internet</span> <span class="n">Security</span> <span class="n">Research</span> <span class="n">Group</span><span class="p">,</span><span class="n">C</span><span class="o">=</span><span class="n">US</span>
-<span class="n">Subject</span>  <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">Root</span> <span class="n">YE</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">ISRG</span><span class="p">,</span><span class="n">C</span><span class="o">=</span><span class="n">US</span>
-<span class="n">Pubkey</span>   <span class="p">:</span> <span class="n">pubkey</span><span class="o">-</span><span class="n">secp384r1</span>
-<span class="n">Sig</span> <span class="n">algo</span> <span class="p">:</span> <span class="n">ecdsa</span><span class="o">-</span><span class="k">with</span><span class="o">-</span><span class="n">SHA384</span>
+Expires  : 2032-09-02 23:59:59+00:00 (2340 days + 11:34:32)
+Issued   : 2025-09-03 00:00:00+00:00 ( 216 days + 12:25:26 ago. 2557 day cert)
+Issuer   : CN=ISRG Root X2,O=Internet Security Research Group,C=US
+Subject  : CN=Root YE,O=ISRG,C=US
+Pubkey   : pubkey-secp384r1
+Sig algo : ecdsa-with-SHA384
 
-<span class="n">Expires</span>  <span class="p">:</span> <span class="mi">2032</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">02</span> <span class="mi">23</span><span class="p">:</span><span class="mi">59</span><span class="p">:</span><span class="mi">59</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span><span class="mi">2340</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">11</span><span class="p">:</span><span class="mi">34</span><span class="p">:</span><span class="mi">32</span><span class="p">)</span>
-<span class="n">Issued</span>   <span class="p">:</span> <span class="mi">2025</span><span class="o">-</span><span class="mi">09</span><span class="o">-</span><span class="mi">03</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span><span class="o">+</span><span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="p">(</span> <span class="mi">216</span> <span class="n">days</span> <span class="o">+</span> <span class="mi">12</span><span class="p">:</span><span class="mi">25</span><span class="p">:</span><span class="mi">26</span> <span class="n">ago</span><span class="o">.</span> <span class="mi">2557</span> <span class="n">day</span> <span class="n">cert</span><span class="p">)</span>
-<span class="n">Issuer</span>   <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">ISRG</span> <span class="n">Root</span> <span class="n">X1</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">Internet</span> <span class="n">Security</span> <span class="n">Research</span> <span class="n">Group</span><span class="p">,</span><span class="n">C</span><span class="o">=</span><span class="n">US</span>
-<span class="n">Subject</span>  <span class="p">:</span> <span class="n">CN</span><span class="o">=</span><span class="n">ISRG</span> <span class="n">Root</span> <span class="n">X2</span><span class="p">,</span><span class="n">O</span><span class="o">=</span><span class="n">Internet</span> <span class="n">Security</span> <span class="n">Research</span> <span class="n">Group</span><span class="p">,</span><span class="n">C</span><span class="o">=</span><span class="n">US</span>
-<span class="n">Pubkey</span>   <span class="p">:</span> <span class="n">pubkey</span><span class="o">-</span><span class="n">secp384r1</span>
-<span class="n">Sig</span> <span class="n">algo</span> <span class="p">:</span> <span class="n">sha256WithRSAEncryption</span>
+Expires  : 2032-09-02 23:59:59+00:00 (2340 days + 11:34:32)
+Issued   : 2025-09-03 00:00:00+00:00 ( 216 days + 12:25:26 ago. 2557 day cert)
+Issuer   : CN=ISRG Root X1,O=Internet Security Research Group,C=US
+Subject  : CN=ISRG Root X2,O=Internet Security Research Group,C=US
+Pubkey   : pubkey-secp384r1
+Sig algo : sha256WithRSAEncryption
 </pre></div>
 </div>
 </section>

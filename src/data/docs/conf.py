@@ -25,9 +25,8 @@ def read_version() -> str:
 project = "ssl-mgr"
 copyright = '2023-present, Gene C'
 author = 'Gene C'
-
 release = read_version()
-
+highlight_language = 'none'
 extensions = []
 
 # -----------------------------------------------------------

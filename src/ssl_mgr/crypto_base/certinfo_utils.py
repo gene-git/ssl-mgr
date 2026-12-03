@@ -15,7 +15,6 @@ from cryptography.x509 import ObjectIdentifier
 from cryptography.x509 import NameAttribute
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.primitives.asymmetric import dsa
 from cryptography.hazmat.primitives.asymmetric import ed25519
 from cryptography.hazmat.primitives.asymmetric import ed448
 # from cryptography.hazmat.primitives.asymmetric import x25519
@@ -24,8 +23,7 @@ from cryptography.hazmat.primitives.asymmetric import dh
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
-from .crypto_types import (KeyTypePrvOther, KeyTypePubOther)
-from .crypto_types import (KeyTypePrv, KeyTypePub)
+from .crypto_types import AnyKey
 
 from .cert_expires import CertExpires
 from .certinfo import CertInfo
@@ -107,8 +105,7 @@ def get_sans(extensions: Extensions) -> list[str]:
         return san_names
 
 
-def key_info(key: KeyTypePrv | KeyTypePub | KeyTypePrvOther | KeyTypePubOther
-             ) -> CertInfo:
+def key_info(key: AnyKey) -> CertInfo:
     """
     Suports more key types than used for signing etc.
     This way it helps us identify more key types
@@ -132,14 +129,6 @@ def key_info(key: KeyTypePrv | KeyTypePub | KeyTypePrvOther | KeyTypePubOther
     elif isinstance(key, rsa.RSAPrivateKey):
         key_size = key.key_size
         info.key_algo_str = f'prvkey-rsa-{key_size}'
-
-    elif isinstance(key, dsa.DSAPublicKey):
-        key_size = key.key_size
-        info.key_algo_str = f'pubkey-dsa-{key_size}'
-
-    elif isinstance(key, dsa.DSAPrivateKey):
-        key_size = key.key_size
-        info.key_algo_str = f'prvkey-dsa-{key_size}'
 
     elif isinstance(key, ed25519.Ed25519PrivateKey):
         info.key_algo_str = 'prvkey-ed25519'

@@ -6,21 +6,34 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 8.0.2 (2026-10-07)
-	107 commits.
+	2.2.0 (2024-03-29) -> 8.2.0 (2026-12-02)
+	108 commits.
 
 Commits
 =======
 
 
-* 2026-10-07  : **8.0.2**
+* 2026-12-02  : **8.2.0**
+
+.. code-block:: text
+
+              - **8.2.0**
+                * Drop support for legacy DSA. New versions of cryptography are deprecating it.
+                  This was only being used to parse legacy certs.
+            
+                  Fixes this warning from the cryptography module:
+                  /usr/lib/python3.14/site-packages/ssl_mgr/crypto_base/crypto_types.py:78:
+                  CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release.
+                  Use a more modern signature algorithm.
+
+* 2026-10-07  : **8.0.2, origin/master**
 
 .. code-block:: text
 
               - **8.0.2**
                 * Documentation available on readthedocs https://ssl-mgr.readthedocs.io
 
-* 2026-09-06  : **8.0.1, origin/master**
+* 2026-09-06  : **8.0.1**
 
 .. code-block:: text
 
