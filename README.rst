@@ -33,6 +33,9 @@ Key Features
 
   For example making separate certs for web and email servers.
 
+* ML-DSA and MTC support will be added once it is available. Okay, we may do some 
+  preliminary coding before its actually available :). 
+
 
 Documentation
 =============

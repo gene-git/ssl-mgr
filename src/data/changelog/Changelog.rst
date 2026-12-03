@@ -6,14 +6,24 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 8.2.0 (2026-12-02)
-	108 commits.
+	2.2.0 (2024-03-29) -> 8.3.0 (2026-12-03)
+	109 commits.
 
 Commits
 =======
 
 
-* 2026-12-02  : **8.2.0**
+* 2026-12-03  : **8.3.0**
+
+.. code-block:: text
+
+              - **8.3.0 : No More Diffie-Hellman**
+                * sslm-dhparm has been removed as it is no longer needed.
+            
+                  - Finite Field Diffie Hellman (which replaced earlier DH) as is now also deprecated.
+                  - See `RFC 10015 <https://www.rfc-editor.org/info/rfc10015/>`_
+
+* 2026-12-02  : **8.2.0, origin/master**
 
 .. code-block:: text
 
@@ -26,7 +36,7 @@ Commits
                   CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release.
                   Use a more modern signature algorithm.
 
-* 2026-10-07  : **8.0.2, origin/master**
+* 2026-10-07  : **8.0.2**
 
 .. code-block:: text
 

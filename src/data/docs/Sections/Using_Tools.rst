@@ -40,7 +40,6 @@ The tools in the package include:
 Tool                    Purpose
 ===================     ===========================================================
 sslm-auth-hook          internal - used with certbot's manual hook option
-sslm-dhparm             generates Diffie Hellman paramater file(s)
 sslm-info               displays info about cert.pem, csr.pem, chain.pem, privkey.pem,  etc
 sslm-mgr                primary tool for certificate management
 sslm-verify             verifies any cert.pem file using the public key from chain.pem

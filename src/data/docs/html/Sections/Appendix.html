@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>8. Appendix &mdash; ssl-mgr 8.2.0
+  <title>8. Appendix &mdash; ssl-mgr 8.3.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=15c97ff8"></script>
+      <script src="../_static/documentation_options.js?v=641c35a1"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -60,8 +60,9 @@
 <li class="toctree-l2"><a class="reference internal" href="#config-ssl-mgr-conf">8.5. Config ssl-mgr.conf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#config-service-example-com-mail-ec">8.6. Config Service : example.com/mail-ec</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#directory-tree-structure">8.7. Directory tree structure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#installation">8.8. Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#dependencies">8.9. Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#diffie-hellman-parameters">8.8. Diffie-Hellman Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#installation">8.9. Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dependencies">8.10. Dependencies</a></li>
 </ul>
 </li>
 </ul>
@@ -162,13 +163,6 @@ certutil<span class="w"> </span>-A<span class="w"> </span>-n<span class="w"> </s
 <span class="c1">#</span>
 <span class="m">30</span><span class="w"> </span><span class="m">14</span><span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span><span class="m">2</span><span class="w"> </span>root<span class="w"> </span>/usr/bin/sslm-mgr<span class="w"> </span>-renew
 <span class="m">30</span><span class="w"> </span><span class="m">17</span><span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span><span class="m">2</span><span class="w"> </span>root<span class="w"> </span>/usr/bin/sslm-mgr<span class="w"> </span>-roll
-
-<span class="c1">#</span>
-<span class="c1"># update dh parms:</span>
-<span class="c1"># will update if existing file is older than min age.</span>
-<span class="c1"># The default min age is 120 days. Use -a to change min age.</span>
-<span class="c1">#</span>
-<span class="m">30</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">5</span><span class="w"> </span>*<span class="w"> </span><span class="m">2</span><span class="w"> </span>root<span class="w"> </span>/usr/bin/sslm-dhparm<span class="w"> </span>-s<span class="w"> </span>/etc/ssl-mgr/prod-certs
 </pre></div>
 </div>
 </section>
@@ -375,11 +369,6 @@ key types (RSA or other).</p>
 <span class="w">    </span>example.com/
 <span class="w">        </span>tlsa.example.com
 
-<span class="w">        </span>dh/
-<span class="w">            </span>dh2048.pem
-<span class="w">            </span>dh4096.pem
-<span class="w">            </span>dhparam.pem<span class="w"> </span>-&gt;<span class="w"> </span>dh4096.pem
-<span class="w">            </span>...
 <span class="w">        </span>mail-ec/
 <span class="w">            </span>curr/
 <span class="w">                </span>privkey.pem
@@ -431,8 +420,14 @@ key types (RSA or other).</p>
 </pre></div>
 </div>
 </section>
+<section id="diffie-hellman-parameters">
+<h2><span class="section-number">8.8. </span>Diffie-Hellman Parameters<a class="headerlink" href="#diffie-hellman-parameters" title="Link to this heading"></a></h2>
+<p>These are now deprecated (<a class="reference external" href="https://www.rfc-editor.org/info/rfc10015/">rfc_10015</a>). They are no longer needed.
+Both fixed number of bits and finite field DH  <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7919">rfc_7919</a>. ssl-mgr has therefore
+dropped the executable <em>sslm-dhparm</em>.</p>
+</section>
 <section id="installation">
-<h2><span class="section-number">8.8. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<h2><span class="section-number">8.9. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
 <dl class="simple">
 <dt>Available on</dt><dd><ul class="simple">
 <li><p><a class="reference external" href="https://github.com/gene-git/ssl-mgr">Github</a></p></li>
@@ -450,7 +445,7 @@ To build manually, clone the repo and :</p>
 </div></blockquote>
 </section>
 <section id="dependencies">
-<h2><span class="section-number">8.9. </span>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+<h2><span class="section-number">8.10. </span>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
 <ul>
 <li><p>Run Time :</p>
 <table class="docutils align-default">

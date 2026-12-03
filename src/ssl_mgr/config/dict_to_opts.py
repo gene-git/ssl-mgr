@@ -23,7 +23,7 @@ def dict_to_opts(opts: SslOptsData, data_dict: dict[str, Any]):
                 serv.from_dict(val)
                 continue
 
-            if key in ('dns'):
+            if key in ('dns',):
                 dns = getattr(opts, key)
                 dns.from_dict(val)
                 continue

@@ -131,7 +131,7 @@ def sign_cert_local(db_dir: str,
         print('  Ed25519 Ed448P RSA EllipticCurve')
         return (b'', b'')
 
-    cert = cert_bld.sign(ca_key, hash_algo)  # type: ignore[arg-type]
+    cert = cert_bld.sign(ca_key, hash_algo)
 
     #
     # serialize to PEM

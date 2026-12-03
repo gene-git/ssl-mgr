@@ -1,0 +1,9 @@
+line-length = 110
+src = ["src"]
+
+[lint]
+select = ["E", "W", "F"]   # pycodestyle errors/warnings + pyflakes
+preview = true        
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]

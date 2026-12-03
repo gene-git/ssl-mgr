@@ -42,15 +42,33 @@ def lookup_hash_algo(hash_name: str) -> HashAlgo:
         return hashes.SHA256()
 
     match hash_name.upper():
-        case 'SHA224': return hashes.SHA224()
-        case 'SHA256': return hashes.SHA256()
-        case 'SHA384': return hashes.SHA384()
-        case 'SHA512': return hashes.SHA512()
-        case 'SHA3_224': return hashes.SHA3_224()
-        case 'SHA3_256': return hashes.SHA3_256()
-        case 'SHA3_384': return hashes.SHA3_384()
-        case 'SHA3_512': return hashes.SHA3_512()
-        case _: return hashes.SHA256()
+        case 'SHA224':
+            return hashes.SHA224()
+
+        case 'SHA256':
+            return hashes.SHA256()
+
+        case 'SHA384':
+            return hashes.SHA384()
+
+        case 'SHA512':
+            return hashes.SHA512()
+
+        case 'SHA3_224':
+            return hashes.SHA3_224()
+
+        case 'SHA3_256':
+            return hashes.SHA3_256()
+
+        case 'SHA3_384':
+            return hashes.SHA3_384()
+
+        case 'SHA3_512':
+            return hashes.SHA3_512()
+
+        case _:
+            return hashes.SHA256()
+
     return hashes.SHA256()
 
 

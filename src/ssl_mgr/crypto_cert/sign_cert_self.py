@@ -104,7 +104,7 @@ def _sign_cert_self(ssl_cert: CertData,
         print('  Ed25519 Ed448P RSA EllipticCurve')
         return b''
 
-    cert = cert_bld.sign(key, hash_algo)  # type: ignore[arg-type]
+    cert = cert_bld.sign(key, hash_algo)
 
     #
     # serialize to PEM

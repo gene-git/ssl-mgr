@@ -103,14 +103,6 @@ Sample Cron File
     30 14 * * 2 root /usr/bin/sslm-mgr -renew
     30 17 * * 2 root /usr/bin/sslm-mgr -roll
 
-    #
-    # update dh parms:
-    # will update if existing file is older than min age.
-    # The default min age is 120 days. Use -a to change min age.
-    #
-    30 2 5 * 2 root /usr/bin/sslm-dhparm -s /etc/ssl-mgr/prod-certs
-
-
 Config ca-info.conf
 ===================
 
@@ -328,11 +320,6 @@ Output - Final Production Certs:
         example.com/
             tlsa.example.com
 
-            dh/
-                dh2048.pem
-                dh4096.pem
-                dhparam.pem -> dh4096.pem
-                ...
             mail-ec/
                 curr/
                     privkey.pem
@@ -383,6 +370,16 @@ Output - Internal Data
 
         example.net/
             ...
+
+Diffie-Hellman Parameters
+=========================
+
+These are now deprecated (`rfc_10015`_). They are no longer needed.
+Both fixed number of bits and finite field DH  `rfc_7919`_. ssl-mgr has therefore 
+dropped the executable *sslm-dhparm*.
+
+.. _rfc_7919: https://datatracker.ietf.org/doc/html/rfc7919
+.. _rfc_10015: https://www.rfc-editor.org/info/rfc10015/
 
 Installation
 ============

@@ -87,32 +87,3 @@ The *curr/next* directories are copied to the production directory,
 as specified in *conf.d/ssl-mgr.conf* by the variable *prod_cert_dir*.
 This directory can be copied to whatever servers need key/cert access.
 
-Diffie-Hellman Parameters
-=========================
-
-The tool *sslm-dhparm* generates Diffie-Hellman parameters.
-This too can be added to be run by cron.
-
-By default *sslm-dhparm* only generates new parameters if they are more than 120 days old, or absent.
-This can therefore be run weekly without issues. 
-
-Note: The new, preferred and now default DH parameters are based on the `rfc_7919`_ 
-*finite field* pre-defined named groups. 
-The default is *ffdhe4096*. Pre-defined named groups only need to be generated once 
-and *sslm-dhparm* will only generate them if absent. 
-
-Strictly these don't need to be in cron, but its convenient to 
-have the program check and create DH parameters should the file be missing. May
-happen occasionally after adding new domain.
-
-.. _rfc_7919: https://datatracker.ietf.org/doc/html/rfc7919
-
-The 6 month default refresh, ony applies for non RFC-7919 params, and is recommended because 
-it can be a bit time consuming to generate them.  Actual time varies with key size. 
-
-When using a pre-defined named group (e.g. *ffdhe4096*), it is very quick to
-produce and tool simply checks if file exists without any age requirement. These
-are only created once.
-
-Sample cron files are provided in the examples directory.
-

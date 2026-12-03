@@ -51,13 +51,13 @@ configure_file(
   install_dir: d_bin,
   install_mode: 'rwxr-xr-x'
 )
-configure_file(
-  input: 'src/ssl_mgr/apps/sslm-dhparm.py',
-  output: 'sslm-dhparm',
-  copy: true,
-  install_dir: d_bin,
-  install_mode: 'rwxr-xr-x'
-)
+#configure_file(
+#  input: 'src/ssl_mgr/apps/sslm-dhparm.py',
+#  output: 'sslm-dhparm',
+#  copy: true,
+#  install_dir: d_bin,
+#  install_mode: 'rwxr-xr-x'
+#)
 configure_file(
   input: 'src/ssl_mgr/apps/sslm-info.py',
   output: 'sslm-info',

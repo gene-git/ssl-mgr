@@ -76,6 +76,7 @@ def valid_prvkey_type(key: PrivateKeyTypes) -> TypeIs[KeyTypePrv]:
     return isinstance(key, (ed25519.Ed25519PrivateKey, ed448.Ed448PrivateKey,
                             rsa.RSAPrivateKey, ec.EllipticCurvePrivateKey))
 
+
 def valid_pubkey_type(key: PublicKeyTypes) -> TypeIs[KeyTypePub]:
     """
     Returns true if private key type is acceptable.

@@ -69,7 +69,7 @@ def csr_generate(ssl_csr: SslCsrData,
         return (None, b'')
 
     # checkers dont understand the valid key filer
-    ssl_csr.key_pkey = key      # type: ignore[assignment]
+    ssl_csr.key_pkey = key
 
     #
     # SANS: Subject Alternative Names
@@ -128,11 +128,9 @@ def csr_generate(ssl_csr: SslCsrData,
     # key.public_key() returns type including DH types which are not valid
     # when calling for key_id as below 2 lines
     #
-    subject_key_id = x509.SubjectKeyIdentifier.from_public_key(
-            pub_key)  # type: ignore[arg-type]
+    subject_key_id = x509.SubjectKeyIdentifier.from_public_key(pub_key)  # type: ignore[arg-type]
 
-    authority_key_id = x509.AuthorityKeyIdentifier.from_issuer_public_key(
-            pub_key)  # type: ignore[arg-type]
+    authority_key_id = x509.AuthorityKeyIdentifier.from_issuer_public_key(pub_key)  # type: ignore[arg-type]
 
     #
     # Set x509 Name info
@@ -156,7 +154,7 @@ def csr_generate(ssl_csr: SslCsrData,
 
     # generate the csr
     # we check for supported key types so mute mypy
-    csr = csr_bld.sign(key, hash_algo)   # type: ignore[arg-type]
+    csr = csr_bld.sign(key, hash_algo)
 
     # serialize to PEM
     csr_pem = csr.public_bytes(encoding=serialization.Encoding.PEM)
