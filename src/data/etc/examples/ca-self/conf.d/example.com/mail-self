@@ -1,5 +1,5 @@
 #
-# Sapience.com
+# Example.com
 #
 # Internal only : signed by my-int which is signed by my-root
 #
@@ -23,4 +23,4 @@ signing_ca = 'my-int'
     email = 'hostmaster@example.com'
 
     # Change these
-    sans = ['example.com', 'imap.example.com', 'smtp.sapience.com', 'mail.example.com' ]
+    sans = ['example.com', 'imap.example.com', 'smtp.example.com', 'mail.example.com' ]

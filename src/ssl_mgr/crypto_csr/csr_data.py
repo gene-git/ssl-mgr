@@ -8,8 +8,8 @@ Certificate Tools - CSR
 
 import os
 from cryptography.x509 import CertificateSigningRequest
+from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from ssl_mgr.crypto_base import KeyTypePrv
 from ssl_mgr.db import SslDb
 from ssl_mgr.config_service import ServiceConf
 
@@ -25,6 +25,7 @@ class SslCsrData():
                  is_ca: bool = False):
         """
         Base class has only the data
+        TODO: MTC Signature Algo
         """
         self.okay: bool = True
         self.svc: ServiceConf = svc
@@ -38,7 +39,7 @@ class SslCsrData():
 
         self.csr: CertificateSigningRequest | None = None
         self.csr_pem: bytes = b''
-        self.key_pkey: KeyTypePrv | None = None
+        self.key_pkey: PrivateKeyTypes | None = None
 
         self.db_dir = os.path.join(self.db.db_dir, db_name)
 

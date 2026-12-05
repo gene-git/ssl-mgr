@@ -10,9 +10,11 @@ from cryptography.x509 import CertificateSigningRequestBuilder
 from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
+from cryptography.exceptions import UnsupportedAlgorithm
 
 from ssl_mgr.crypto_base import valid_prvkey_type
 from ssl_mgr.crypto_hash import lookup_hash_algo
+from ssl_mgr.crypto_base import sign_with_hash
 from ssl_mgr.utils import (is_valid_ip4, is_valid_ip6)
 
 from .csr_data import (SslCsrData)
@@ -34,9 +36,30 @@ def _x509_name(svc_x509) -> x509.Name:
     return subject
 
 
-def csr_generate(ssl_csr: SslCsrData,
-                 key_pem: bytes
-                 ) -> tuple[x509.CertificateSigningRequest | None, bytes]:
+def _alt_names_list(sans: list[str]) -> list[x509.GeneralName]:
+    """
+    Create the X509 alt names for CSR
+    """
+    alt_names: list[x509.GeneralName] = []
+    for name in sans:
+        if is_valid_ip4(name):
+            ipv4 = ipaddress.IPv4Address(name)
+            x509_ip = x509.IPAddress(ipv4)
+            alt_names.append(x509_ip)
+
+        elif is_valid_ip6(name):
+            ipv6 = ipaddress.IPv6Address(name)
+            x509_ip = x509.IPAddress(ipv6)
+            alt_names.append(x509_ip)
+
+        else:
+            x509_dns_name = x509.DNSName(name)
+            alt_names.append(x509_dns_name)
+
+    return alt_names
+
+
+def csr_generate(ssl_csr: SslCsrData, key_pem: bytes) -> tuple[x509.CertificateSigningRequest | None, bytes]:
     """
     Make a CSR
     Input:  ssl_csr, privkey
@@ -47,7 +70,6 @@ def csr_generate(ssl_csr: SslCsrData,
         return (None, b'')
 
     svc_x509 = ssl_csr.svc.x509
-    _passphrase = None
 
     if not svc_x509.CN:
         print('Err: CN must be set in ServiceConf.x509.CN')
@@ -55,20 +77,20 @@ def csr_generate(ssl_csr: SslCsrData,
 
     #
     # priv and pub keys
-    # This can return more types than supported by sign()
+    # Note that this can return more types than supported by sign()
+    # - validate supported types ising valid_prvkey_type()
     #
     key = load_pem_private_key(key_pem, password=None)
     pub_key = key.public_key()
-    # pub_key_pem = pub_key.public_bytes(encoding=Encoding.PEM,
-    #                                    format=PublicFormat.SubjectPublicKeyInfo)
+
+    #
     # Check the key is supported algo to sign()
+    # - pub_key_pem = pub_key.public_bytes(encoding=Encoding.PEM, format=PublicFormat.SubjectPublicKeyInfo)
     #
     if not valid_prvkey_type(key):
-        print('Err: private key type unsupported. Must be one of:')
-        print('  Ed25519 Ed448P RSA EllipticCurve')
+        print('Err: Invalid private key type')
         return (None, b'')
 
-    # checkers dont understand the valid key filer
     ssl_csr.key_pkey = key
 
     #
@@ -78,21 +100,10 @@ def csr_generate(ssl_csr: SslCsrData,
     if svc_x509.CN not in svc_x509.sans:
         sans = [svc_x509.CN] + svc_x509.sans
 
-    # alt_names = [x509.DNSName(host) for host in sans]
-    # handle domain names and ipv4/ipv6 addresses
-    alt_names: list[x509.GeneralName] = []
-    for name in sans:
-        if is_valid_ip4(name):
-            ipv4 = ipaddress.IPv4Address(name)
-            x509_ip = x509.IPAddress(ipv4)
-            alt_names.append(x509_ip)
-        elif is_valid_ip6(name):
-            ipv6 = ipaddress.IPv6Address(name)
-            x509_ip = x509.IPAddress(ipv6)
-            alt_names.append(x509_ip)
-        else:
-            x509_dns_name = x509.DNSName(name)
-            alt_names.append(x509_dns_name)
+    #
+    # handle both domain names and ipv4/ipv6 IP addresses
+    #
+    alt_names: list[x509.GeneralName] = _alt_names_list(sans)
 
     #
     # Extensions
@@ -149,14 +160,32 @@ def csr_generate(ssl_csr: SslCsrData,
     csr_bld = csr_bld.add_extension(authority_key_id, critical=False)
     csr_bld = csr_bld.add_extension(x509_sans, critical=False)
 
+    #
     # lookup hash type (from hashes module) from name string
-    hash_algo = lookup_hash_algo(ssl_csr.digest)
+    #
+    if sign_with_hash(key):
+        hash_algo = lookup_hash_algo(ssl_csr.digest)
+    else:
+        hash_algo = None
 
+    #
     # generate the csr
-    # we check for supported key types so mute mypy
-    csr = csr_bld.sign(key, hash_algo)
+    # - check for supported key types
+    #
+    try:
+        csr = csr_bld.sign(key, hash_algo)
 
+    except TypeError as exc:
+        print(f'Signing error with key type : {exc}')
+        return (None, b'')
+
+    except UnsupportedAlgorithm as exc:
+        print(f'Signing error with hash algo : {exc}')
+        return (None, b'')
+
+    #
     # serialize to PEM
+    #
     csr_pem = csr.public_bytes(encoding=serialization.Encoding.PEM)
 
     return (csr, csr_pem)

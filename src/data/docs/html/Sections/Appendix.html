@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>8. Appendix &mdash; ssl-mgr 8.3.0
+  <title>9. Appendix &mdash; ssl-mgr 8.4.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
@@ -15,13 +15,13 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=641c35a1"></script>
+      <script src="../_static/documentation_options.js?v=ea47c46f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="prev" title="7. Using the Tools : Details" href="Using_Tools.html" /> 
+    <link rel="prev" title="8. Post Quantum Cryptography" href="PQC.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -52,17 +52,18 @@
 <li class="toctree-l1"><a class="reference internal" href="Dane.html">5. DANE</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Configs.html">6. Configs: Getting Started</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Using_Tools.html">7. Using the Tools : Details</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">8. Appendix</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#dealing-with-possible-problems">8.1. Dealing with Possible Problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#self-signed-ca">8.2. Self Signed CA</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#sample-cron-file">8.3. Sample Cron File</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#config-ca-info-conf">8.4. Config ca-info.conf</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#config-ssl-mgr-conf">8.5. Config ssl-mgr.conf</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#config-service-example-com-mail-ec">8.6. Config Service : example.com/mail-ec</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#directory-tree-structure">8.7. Directory tree structure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#diffie-hellman-parameters">8.8. Diffie-Hellman Parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#installation">8.9. Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#dependencies">8.10. Dependencies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PQC.html">8. Post Quantum Cryptography</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">9. Appendix</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#dealing-with-possible-problems">9.1. Dealing with Possible Problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#self-signed-ca">9.2. Self Signed CA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sample-cron-file">9.3. Sample Cron File</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config-ca-info-conf">9.4. Config ca-info.conf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config-ssl-mgr-conf">9.5. Config ssl-mgr.conf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config-service-example-com-mail-ec">9.6. Config Service : example.com/mail-ec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#directory-tree-structure">9.7. Directory tree structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#diffie-hellman-parameters">9.8. Diffie-Hellman Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#installation">9.9. Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dependencies">9.10. Dependencies</a></li>
 </ul>
 </li>
 </ul>
@@ -81,7 +82,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active"><span class="section-number">8. </span>Appendix</li>
+      <li class="breadcrumb-item active"><span class="section-number">9. </span>Appendix</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/Sections/Appendix.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -92,9 +93,9 @@
            <div itemprop="articleBody">
              
   <section id="appendix">
-<span id="id1"></span><h1><span class="section-number">8. </span>Appendix<a class="headerlink" href="#appendix" title="Link to this heading"></a></h1>
+<span id="id1"></span><h1><span class="section-number">9. </span>Appendix<a class="headerlink" href="#appendix" title="Link to this heading"></a></h1>
 <section id="dealing-with-possible-problems">
-<span id="id2"></span><h2><span class="section-number">8.1. </span>Dealing with Possible Problems<a class="headerlink" href="#dealing-with-possible-problems" title="Link to this heading"></a></h2>
+<span id="id2"></span><h2><span class="section-number">9.1. </span>Dealing with Possible Problems<a class="headerlink" href="#dealing-with-possible-problems" title="Link to this heading"></a></h2>
 <p>Once the configuration files are set up it can be helpful to start with self-signed CA root
 certificate and a local CA intermediate certificate (signed by that root cert). Use the
 local intermediate cert to sign your application certificates.</p>
@@ -133,7 +134,7 @@ servers.</p>
 </div>
 </section>
 <section id="self-signed-ca">
-<h2><span class="section-number">8.2. </span>Self Signed CA<a class="headerlink" href="#self-signed-ca" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.2. </span>Self Signed CA<a class="headerlink" href="#self-signed-ca" title="Link to this heading"></a></h2>
 <p>The <em>examples/ca-self</em> directory has sample how to do this. The CA has a self-signed root certificate
 (<em>my-root</em>) along with an intermediate certificate (<em>my-int</em>) which is signed by the root cert.
 Other certs are then signed by the intermediate certificate.</p>
@@ -156,7 +157,7 @@ certutil<span class="w"> </span>-A<span class="w"> </span>-n<span class="w"> </s
 <p>Please see <em>certutil</em> man pages for more info.</p>
 </section>
 <section id="sample-cron-file">
-<h2><span class="section-number">8.3. </span>Sample Cron File<a class="headerlink" href="#sample-cron-file" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.3. </span>Sample Cron File<a class="headerlink" href="#sample-cron-file" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1">#</span>
 <span class="c1"># Renew certs</span>
 <span class="c1">#  - certs renew (check) every Tue afternoon and roll 3 hours later</span>
@@ -167,7 +168,7 @@ certutil<span class="w"> </span>-A<span class="w"> </span>-n<span class="w"> </s
 </div>
 </section>
 <section id="config-ca-info-conf">
-<h2><span class="section-number">8.4. </span>Config ca-info.conf<a class="headerlink" href="#config-ca-info-conf" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.4. </span>Config ca-info.conf<a class="headerlink" href="#config-ca-info-conf" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>le-dns<span class="o">]</span><span class="w">    </span><span class="c1"># Used to sign client certs</span>
 <span class="w">    </span><span class="nv">ca_desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Letsencrypt: dns-01 validation'</span>
 <span class="w">    </span><span class="nv">ca_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'certbot'</span>
@@ -189,7 +190,7 @@ certutil<span class="w"> </span>-A<span class="w"> </span>-n<span class="w"> </s
 </div>
 </section>
 <section id="config-ssl-mgr-conf">
-<span id="config-ssl-mgr"></span><h2><span class="section-number">8.5. </span>Config ssl-mgr.conf<a class="headerlink" href="#config-ssl-mgr-conf" title="Link to this heading"></a></h2>
+<span id="config-ssl-mgr"></span><h2><span class="section-number">9.5. </span>Config ssl-mgr.conf<a class="headerlink" href="#config-ssl-mgr-conf" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>globals<span class="o">]</span>
 <span class="w">    </span><span class="nv">verb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span>
 <span class="w">    </span><span class="nv">sslm_auth_hook</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'/usr/lib/ssl-mgr/sslm-auth-hook'</span><span class="w">      </span><span class="c1"># For certbot</span>
@@ -304,7 +305,7 @@ certutil<span class="w"> </span>-A<span class="w"> </span>-n<span class="w"> </s
 </div>
 </section>
 <section id="config-service-example-com-mail-ec">
-<h2><span class="section-number">8.6. </span>Config Service : example.com/mail-ec<a class="headerlink" href="#config-service-example-com-mail-ec" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.6. </span>Config Service : example.com/mail-ec<a class="headerlink" href="#config-service-example-com-mail-ec" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1">#</span>
 <span class="c1"># example.com : mail-ec</span>
 <span class="c1">#</span>
@@ -341,7 +342,7 @@ certutil<span class="w"> </span>-A<span class="w"> </span>-n<span class="w"> </s
 </div>
 </section>
 <section id="directory-tree-structure">
-<h2><span class="section-number">8.7. </span>Directory tree structure<a class="headerlink" href="#directory-tree-structure" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.7. </span>Directory tree structure<a class="headerlink" href="#directory-tree-structure" title="Link to this heading"></a></h2>
 <p>Directory Structure. By default we only use EC keys, can add RSA if required.
 We use ‘ec’ as a label to keep things clear and allow easy way to change to new
 key types (RSA or other).</p>
@@ -421,13 +422,13 @@ key types (RSA or other).</p>
 </div>
 </section>
 <section id="diffie-hellman-parameters">
-<h2><span class="section-number">8.8. </span>Diffie-Hellman Parameters<a class="headerlink" href="#diffie-hellman-parameters" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.8. </span>Diffie-Hellman Parameters<a class="headerlink" href="#diffie-hellman-parameters" title="Link to this heading"></a></h2>
 <p>These are now deprecated (<a class="reference external" href="https://www.rfc-editor.org/info/rfc10015/">rfc_10015</a>). They are no longer needed.
 Both fixed number of bits and finite field DH  <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7919">rfc_7919</a>. ssl-mgr has therefore
 dropped the executable <em>sslm-dhparm</em>.</p>
 </section>
 <section id="installation">
-<h2><span class="section-number">8.9. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.9. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
 <dl class="simple">
 <dt>Available on</dt><dd><ul class="simple">
 <li><p><a class="reference external" href="https://github.com/gene-git/ssl-mgr">Github</a></p></li>
@@ -445,7 +446,7 @@ To build manually, clone the repo and :</p>
 </div></blockquote>
 </section>
 <section id="dependencies">
-<h2><span class="section-number">8.10. </span>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+<h2><span class="section-number">9.10. </span>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
 <ul>
 <li><p>Run Time :</p>
 <table class="docutils align-default">
@@ -522,7 +523,7 @@ To build manually, clone the repo and :</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="Using_Tools.html" class="btn btn-neutral float-left" title="7. Using the Tools : Details" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="PQC.html" class="btn btn-neutral float-left" title="8. Post Quantum Cryptography" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
     </div>
 
   <hr/>

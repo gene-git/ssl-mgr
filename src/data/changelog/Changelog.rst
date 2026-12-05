@@ -6,12 +6,28 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 8.3.0 (2026-12-03)
-	109 commits.
+	2.2.0 (2024-03-29) -> 8.4.0 (2026-12-05)
+	111 commits.
 
 Commits
 =======
 
+
+* 2026-12-05  : **8.4.0**
+
+.. code-block:: text
+
+              - **8.4.0**
+                * PQC : Add support for ML-DSA keys
+                  - N.B. These are not yet supported by letsencrypt
+                  - They can be used internally where self signed certs are acceptable.
+            
+                  See the manual section *Post Quantum Cryptography* for more information and examples.
+ 2026-12-04   ⋯
+
+.. code-block:: text
+
+              - Add missed Changes-recent file
 
 * 2026-12-03  : **8.3.0**
 
@@ -23,7 +39,7 @@ Commits
                   - Finite Field Diffie Hellman (which replaced earlier DH) as is now also deprecated.
                   - See `RFC 10015 <https://www.rfc-editor.org/info/rfc10015/>`_
 
-* 2026-12-02  : **8.2.0, origin/master**
+* 2026-12-02  : **8.2.0**
 
 .. code-block:: text
 

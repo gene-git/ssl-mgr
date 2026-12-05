@@ -91,9 +91,9 @@ class SslDnsData:
         if not self.auth_ns:
             logger = Log()
             logs = logger.logs
-            logs('Error: unable to get auth nameservers')
-            self.okay = False
-            return
+            logs(f'Warning: unable to get auth nameservers for {apex_domain}')
+            # self.okay = False
+            # return
 
         # add any extra nameserver ips to check
         if check_xtra_ns:

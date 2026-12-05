@@ -1,0 +1,194 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Post Quantum Cryptography &mdash; ssl-mgr 8.4.0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=29180f0f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=ea47c46f"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="9. Appendix" href="Appendix.html" />
+    <link rel="prev" title="7. Using the Tools : Details" href="Using_Tools.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ssl-mgr
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">ssl-mgr documentation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../README.html">1. ssl-mgr</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Background.html">2. Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Acme.html">3. Acme Challenge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Renew_Roll.html">4. Renewing &amp; Rolling</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Dane.html">5. DANE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Configs.html">6. Configs: Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Using_Tools.html">7. Using the Tools : Details</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">8. Post Quantum Cryptography</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#web-servers-and-ml-dsa">8.1. Web Servers and ML-DSA</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Appendix.html">9. Appendix</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ssl-mgr</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">8. </span>Post Quantum Cryptography</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/Sections/PQC.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="post-quantum-cryptography">
+<span id="post-quantum-crypto"></span><h1><span class="section-number">8. </span>Post Quantum Cryptography<a class="headerlink" href="#post-quantum-cryptography" title="Link to this heading"></a></h1>
+<p>With the advent of post quantum cryptography (PQC) and the increasingly visible weakness
+of RSA in particular and perhaps even elliptic curve crypto, it is becoming increadingly
+important to provide stronger algos.</p>
+<p>We support 3 NIST approved ML-DSA algorithms:</p>
+<ul class="simple">
+<li><p>ml-dsa-44</p></li>
+<li><p>ml-dsa-65</p></li>
+<li><p>ml-dsa-87</p></li>
+</ul>
+<p>As of now, these are only usable by local and self-signed CAs and in certs signed by them.
+Specifially, a self-signed root certificate using ML-DSA and a local intermediate
+cert using ML-DSA that is signed by that root cert can be generated. That intermediate
+cert can then be used to sign certificates which may also use ML-DSA.</p>
+<p>This can be used for local servers since modern clients support these ML-DSA certs. For example
+recent versions of Chrome/Brave support them just fine. Of course those private CA certs must be installed
+to browsers unlike with trusted CAs.</p>
+<p>A working example is available in the the examples/ca-self directory.
+This has two root certificates and two intermediate certificats:</p>
+<ul class="simple">
+<li><p>my-root : self signed cert using EC</p></li>
+<li><p>my-int  : intermediate signing cert, signed by my-root</p></li>
+<li><p>my-root-mldsa : self signed cert using ML-DSA-65</p></li>
+<li><p>my-int-mldsa : intermediate signed cert using ML-DSA-65 signed by my-root-mldsa</p></li>
+</ul>
+<p>These are created by running the script:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>./make-ca
+</pre></div>
+</div>
+<p>To vewi the cert information run:</p>
+<blockquote>
+<div><p>./info-ca</p>
+</div></blockquote>
+<p>These intermediate local CA certs are then used to sign certs for example.com.
+To create the two certs for example.com:</p>
+<ul class="simple">
+<li><p>web-self</p></li>
+<li><p>test-mldsa-self</p></li>
+</ul>
+<p>run:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>refresh-certs
+</pre></div>
+</div>
+<p>To see the cert information simply run:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>./info-certs
+</pre></div>
+</div>
+<p>This should show something like:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Expires  : 2031-12-04 14:55:56 UTC (1824d 23:59:27)
+Issued   : 2026-12-05 14:55:56 UTC (   0d 00:00:32 ago) (1825 day cert)
+Issuer   : 1.2.840.113549.1.9.1=hostmaster@example.com,OU=,O=My IT Certs,L=,ST=,C=US,CN=My-Int-mldsa
+Subject  : 1.2.840.113549.1.9.1=hostmaster@example.com,OU=IT web,O=Example IT Dept,L=,ST=,C=US,CN=example.com
+Sans     : example.com, int.example.com, xxx.int.example.com, 10.1.1.10,
+           10.1.1.11,
+Pubkey   : pubkey-ml-dsa-65
+</pre></div>
+</div>
+<section id="web-servers-and-ml-dsa">
+<h2><span class="section-number">8.1. </span>Web Servers and ML-DSA<a class="headerlink" href="#web-servers-and-ml-dsa" title="Link to this heading"></a></h2>
+<p>Before ML-DSA can be used on public facing web servers there needs to be support for
+them.
+These PQC certs are quite a bit larger than EC or RSA certs and it seems that the plan
+is not to use them directly, rather a new scheme called Merkle Tree Certificates, MTC, is
+likely to be used.
+In the MTC scheme individual certs are hashed in batches and the hash trees are
+updated periodically so that browsers can do fast local lookups using the hash tree.</p>
+<p>That’s the very basic idea. While there is active testing, MTC is still in RFC draft (not final),
+and neither CAs nor browsers nor web servers currently support MTC. MTC specifies how
+the X.509 certificate can be used. The key choice remains separate.</p>
+<p>Once they do, ssl-mgr will be updated accordingly and ML-DSA support preps us to use
+them together with MTC.</p>
+<p>The work to support ML-DSA keys</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Using_Tools.html" class="btn btn-neutral float-left" title="7. Using the Tools : Details" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Appendix.html" class="btn btn-neutral float-right" title="9. Appendix" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-present, Gene C.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

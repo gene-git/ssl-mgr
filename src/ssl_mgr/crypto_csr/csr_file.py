@@ -9,8 +9,7 @@ from cryptography.x509 import CertificateSigningRequest
 from ssl_mgr.utils import (read_pem, write_pem)
 
 
-def read_csr(csr_dir: str, csr_file: str
-             ) -> tuple[CertificateSigningRequest | None, bytes]:
+def read_csr(csr_dir: str, csr_file: str) -> tuple[CertificateSigningRequest | None, bytes]:
     """
     Read csr from file in PEM format
     return (csr, csr_pem)

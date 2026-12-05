@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+#
+# Run after the local intermediate cert is available
+# (get intermediate signing cert by running ./make-ca)
+# 
+src="../../../.."
+apps="$src"/ssl_mgr/apps
+
+export PYTHONPATH=$(/usr/bin/realpath "$src")
+
+echo "Renewing certs"
+"$apps"/sslm-mgr.py -renew
+
+echo "Rolling certs (may not be ready)"
+"$apps"/sslm-mgr.py -roll
+
+
+echo "Please run ./info-certs"
+

@@ -11,7 +11,7 @@ import os
 
 from ssl_mgr.utils import Log
 from ssl_mgr.utils import write_path_atomic
-from ssl_mgr.utils import current_date_time_str
+# from ssl_mgr.utils import current_date_time_str
 
 from .ssl_mgr_data import SslMgrData
 from .clean import cleanup
@@ -41,25 +41,27 @@ def _check_production_synced(mgr: SslMgr) -> bool:
     """
     logger = Log()
     logs = logger.logs
-    now = current_date_time_str()
 
     in_sync = check_production_synced(mgr)
     if not in_sync:
-        logs(' Production resync - updating & restarting servers now')
+        logs(' Production resync needed - will update & restart servers')
         mgr.opts.force = True
         mgr.opts.certs_to_prod = True
         mgr.opts.force_server_restarts = True
 
     #
-    # semaphore file so can check for latest version
+    # When a version requires some auto update.
+    # use semaphore file so indicate latest version run
     #
-    semaphore_file = f'{mgr.opts.top_dir}/.flags/6_1_updated'
-    semaphore_data = f'6.1 Update: production dir sync done: {now}\n'
-    have_semaphore = _have_semaphore_file(semaphore_file)
+    # now = current_date_time_str()
+    # semaphore_file = f'{mgr.opts.top_dir}/.flags/6_1_updated'
+    # semaphore_data = f'6.1 Update: production dir sync done: {now}\n'
+    # have_semaphore = _have_semaphore_file(semaphore_file)
 
-    if not have_semaphore:
-        if not _create_semaphore_file(semaphore_data, semaphore_file):
-            logs(f'Warning: failed to create file : {semaphore_file}')
+    # if not have_semaphore:
+    #     if not _create_semaphore_file(semaphore_data, semaphore_file):
+    #         logs(f'Warning: failed to create file : {semaphore_file}')
+
     return True
 
 

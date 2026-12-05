@@ -14,6 +14,7 @@ from ssl_mgr.config_service import ServiceConf
 
 from .keys import gen_key_rsa
 from .keys import gen_key_ec
+from .keys import gen_key_ml_dsa
 from .keys import priv_to_pub_key
 
 
@@ -30,12 +31,10 @@ class SslKey():
         self.key_dir: str = ''
         self.privkey_pem: bytes = b''
         self.pubkey_pem: bytes = b''
-        # self.privkey:
-        # self.pubkey:
 
         self.db_dir = os.path.join(db.db_dir, db_name)
 
-        # Not error for no key
+        # Not an error if there is no key to read
         self.read_privkey()
 
     def __getattr__(self, name: str):
@@ -83,7 +82,14 @@ class SslKey():
         match self.keyopts.ktype:
             case 'rsa':
                 self.privkey_pem = gen_key_rsa(self.keyopts.rsa_bits)
-            case 'ec' | _:
+
+            case 'ec':
+                self.privkey_pem = gen_key_ec(self.keyopts.ec_algo)
+
+            case 'ml-dsa':
+                self.privkey_pem = gen_key_ml_dsa(self.keyopts.ml_dsa_algo)
+
+            case _:
                 self.privkey_pem = gen_key_ec(self.keyopts.ec_algo)
 
         if self.privkey_pem:

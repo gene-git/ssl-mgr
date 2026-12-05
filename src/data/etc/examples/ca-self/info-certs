@@ -1,0 +1,20 @@
+#!/usr/bin/bash
+#
+# Check local root/intermediate CA certs 
+src="../../../.."
+apps="$src"/ssl_mgr/apps
+
+export PYTHONPATH=$(/usr/bin/realpath "$src")
+
+items=(
+    web-self
+    web-mldsa-self
+)
+
+for item  in "${items[@]}"
+do
+    echo "========================="
+    echo "      $item"
+    "$apps"/sslm-info.py ./certs/example.com/"$item"/curr/cert.pem
+done
+

@@ -67,16 +67,26 @@ class ServiceConfData:
         return None
 
     class KeyOpts:
-        """ Key choice """
+        """
+        Key choice
+        - ktype : 'ec', 'ml-dsa' ('rsa' is now legacy)
+        - algos
+            - ec_alggo: 'secp384r1', 'secp256r1'
+            - rsa_bits: 4096
+            - ml_dsa_algo: (TBD) for now: 44, 65 and 87 or ml-dsa-44 etc
+
+        """
         def __init__(self):
             # Default key types
             self.ktype: str = 'ec'
             self.ec_algo: str = 'secp384r1'
-            self.rsa_bits: int = 4096
+            self.ml_dsa_algo: str = 'ml-dsa-65'
+            self.rsa_bits: int = 4096           # map to algo until we drop rsa
 
     class X509:
         """ X609 Name  part """
         def __init__(self):
+            # TODO - MTC Signature Algorithm when it becomes available.
             # X509name
             self.CN = ''
             self.O = ''  # noqa: E741

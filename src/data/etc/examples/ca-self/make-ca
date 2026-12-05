@@ -1,21 +1,51 @@
 #!/usr/bin/bash
 #
-# Generate CA certs
-# Generate root + intermediate:
-#   ./make-ca root
-# Generate intermediate:
+# Generate CA certs 
+# -----------------
+# - ml-root and my-root-mldsa
+#   for signing the intermediate certs
+#
+# - my-int and my-int-mldsa
+#   for local intermediate signing
+#
+# Usage:
+# ------
 #   ./make-ca
 #
-# Then can run sslm-mkg -renew etc as usual
-# for certs signed by the intermediate ca
+# Then runs sslm-mgr -renew and -roll
+# for certs my-root, my-root-mldsa and 
+# the intermediate certs my-int and my-int-mldsa
 #
-if [ "$1" = "root" ] ; then
-    sslm-mgr -renew ca:my-root
-    sslm-mgr -roll ca:my-root
-fi
-sslm-mgr -renew ca:my-int
-sslm-mgr -roll ca:my-int
+# This example uses repo source
+# If testing with installed ssl-mgr 
+#   - PYTHONPATH can be dropped 
+#   - "$apps" can be removed
+#   - no ".py" needed for app file names
+#
+echo "Updating CA certs"
 
-echo "Next run:"
-echo "sslm-mgt -renew"
-echo "sslm-mgt -roll"
+src="../../../.."
+apps="$src"/ssl_mgr/apps
+
+export PYTHONPATH=$(/usr/bin/realpath "$src")
+
+#if [ "$1" = "root" ] ; then
+    echo " .. Self signed root certs"
+    "$apps"/sslm-mgr.py -renew ca:my-root
+    "$apps"/sslm-mgr.py -roll ca:my-root
+
+    "$apps"/sslm-mgr.py -renew ca:my-root-mldsa
+    "$apps"/sslm-mgr.py -roll ca:my-root-mldsa
+#fi
+
+echo " .. Local internediate signing certs"
+"$apps"/sslm-mgr.py -renew ca:my-int
+"$apps"/sslm-mgr.py -roll ca:my-int
+
+"$apps"/sslm-mgr.py -renew ca:my-int-mldsa
+"$apps"/sslm-mgr.py -roll ca:my-int-mldsa
+
+echo "Ready to create/renew certs configured in conf.d/ssl-mgr.conf"
+echo "Please run:"
+echo "  $apps/sslm-mgr.py -renew"
+echo "  $apps/sslm-mgr.py -roll"

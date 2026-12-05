@@ -1,0 +1,29 @@
+#---------------------------
+# my-int : ML-DSA-65
+#---------------------------
+# - Intermediate cert used to sign certificates
+# - this cert is signed by our root cert my-root
+# 
+name = 'my-int-mldsa'
+group = 'ca'
+service = 'my-int-mldsa' 
+
+signing_ca = 'my-root-mldsa'
+dane_tls = []
+
+[KeyOpts] 
+    ktype = 'ml-dsa'
+    ml_dsa_algo = 'ml-dsa-65'
+
+[X509]
+    CN = "My-Int-mldsa"
+    O = "My IT Certs"
+    C = "US"
+    L = ''
+    ST = ''
+    email = 'hostmaster@example.com'
+    sans = []
+
+[CA]
+    # you may want much shorter certs. Perhaps 45-day or 90-day
+    sign_end_days = 1825

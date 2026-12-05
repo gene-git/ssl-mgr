@@ -14,12 +14,12 @@ from cryptography.x509 import CertificateSigningRequest
 from cryptography.x509 import ObjectIdentifier
 from cryptography.x509 import NameAttribute
 from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import mldsa
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric import ed25519
 from cryptography.hazmat.primitives.asymmetric import ed448
 # from cryptography.hazmat.primitives.asymmetric import x25519
 from cryptography.hazmat.primitives.asymmetric import x448
-from cryptography.hazmat.primitives.asymmetric import dh
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
@@ -122,6 +122,30 @@ def key_info(key: AnyKey) -> CertInfo:
         curve = key.curve.name
         info.key_algo_str = f'pubkey-{curve}'
 
+    elif isinstance(key, mldsa.MLDSA44PrivateKey):
+        algo = 'ml-dsa-44'
+        info.key_algo_str = f'prvkey-{algo}'
+
+    elif isinstance(key, mldsa.MLDSA65PrivateKey):
+        algo = 'ml-dsa-65'
+        info.key_algo_str = f'prvkey-{algo}'
+
+    elif isinstance(key, mldsa.MLDSA87PrivateKey):
+        algo = 'ml-dsa-87'
+        info.key_algo_str = f'prvkey-{algo}'
+
+    elif isinstance(key, mldsa.MLDSA44PublicKey):
+        algo = 'ml-dsa-44'
+        info.key_algo_str = f'pubkey-{algo}'
+
+    elif isinstance(key, mldsa.MLDSA65PublicKey):
+        algo = 'ml-dsa-65'
+        info.key_algo_str = f'pubkey-{algo}'
+
+    elif isinstance(key, mldsa.MLDSA87PublicKey):
+        algo = 'ml-dsa-87'
+        info.key_algo_str = f'pubkey-{algo}'
+
     elif isinstance(key, rsa.RSAPublicKey):
         key_size = key.key_size
         info.key_algo_str = f'pubkey-rsa-{key_size}'
@@ -147,10 +171,6 @@ def key_info(key: AnyKey) -> CertInfo:
 
     elif isinstance(key, x448.X448PublicKey):
         info.key_algo_str = 'pubkey-x448'
-
-    elif isinstance(key, dh.DHPrivateKey):
-        key_size = key.key_size
-        info.key_algo_str = f'prvkey-dh-{key_size}'
 
     else:
         info.key_algo_str = 'key type unknown'

@@ -1,6 +1,15 @@
 Recent Updates
 ==============
 
+**8.4.0**
+
+* PQC : Add support for ML-DSA keys
+
+  - N.B. These are not yet supported by letsencrypt 
+  - They can be used internally where self signed certs are acceptable. 
+
+  See the manual section *Post Quantum Cryptography* for more information and examples.
+
 **8.3.0 : No More Diffie-Hellman**
 
 * sslm-dhparm has been removed as it is no longer needed.

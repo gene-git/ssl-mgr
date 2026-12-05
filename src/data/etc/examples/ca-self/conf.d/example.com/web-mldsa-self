@@ -1,0 +1,30 @@
+#
+# example.com with ML-DSA
+#
+# Internal only : signed by my-int-mldsa which is signed by my-root-mldsa
+# Example of ML-DSA cert 
+# Note: Real world usage awaits MTC format eertificates
+# 
+name = 'Example Test'
+group = 'example.com'
+service = 'web-mldsa-self'
+
+signing_ca = 'my-int-mldsa'
+
+[KeyOpts]
+    ktype = 'ml-dsa'
+    ml_dsa_algo = 'ml-dsa-65'
+
+[X509]
+    CN = "example.com"
+    O = "Example IT Dept"
+    OU = 'IT web'
+    L = ''
+    ST = ''
+    C = "US"
+    email = 'hostmaster@example.com'
+
+    # Change these
+    sans = ['example.com', 'int.example.com', 'xxx.int.example.com',
+            '10.1.1.10', '10.1.1.11'
+           ]

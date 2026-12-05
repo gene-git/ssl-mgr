@@ -13,11 +13,10 @@ from cryptography import x509
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.asymmetric.ed448 import Ed448PrivateKey
-from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurvePrivateKey
+from cryptography.exceptions import UnsupportedAlgorithm
 
 from ssl_mgr.crypto_base import valid_prvkey_type
+from ssl_mgr.crypto_base import sign_with_hash
 from ssl_mgr.crypto_base import (save_chain_pem, save_fullchain_pem, save_cert_pem)
 from ssl_mgr.crypto_hash import (HashAlgo, lookup_hash_algo)
 from ssl_mgr.crypto_csr import SslCsrData
@@ -97,11 +96,8 @@ def sign_cert_local(db_dir: str,
         digest = 'sha384'
 
     hash_algo: HashAlgo | None = lookup_hash_algo(digest)
-    if isinstance(ca_key, EllipticCurvePrivateKey):
-        curve = ca_key.curve
-        if curve in (Ed25519PrivateKey, Ed448PrivateKey):
-            # curve check needed or None for all EC curves?
-            hash_algo = None
+    if not sign_with_hash(ca_key):
+        hash_algo = None
 
     #
     # Make cert:
@@ -131,7 +127,16 @@ def sign_cert_local(db_dir: str,
         print('  Ed25519 Ed448P RSA EllipticCurve')
         return (b'', b'')
 
-    cert = cert_bld.sign(ca_key, hash_algo)
+    try:
+        cert = cert_bld.sign(ca_key, hash_algo)
+
+    except TypeError as exc:
+        print(f'Signing error with key type : {exc}')
+        return (b'', b'')
+
+    except UnsupportedAlgorithm as exc:
+        print(f'Signing error with hash algo : {exc}')
+        return (b'', b'')
 
     #
     # serialize to PEM

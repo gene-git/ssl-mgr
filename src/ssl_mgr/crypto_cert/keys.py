@@ -6,6 +6,7 @@ Crypto primative - keys
 """
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric import mldsa
 from cryptography.hazmat.backends import default_backend
 
 from cryptography.hazmat.primitives.serialization import Encoding
@@ -13,6 +14,8 @@ from cryptography.hazmat.primitives.serialization import NoEncryption
 from cryptography.hazmat.primitives.serialization import PrivateFormat
 from cryptography.hazmat.primitives.serialization import PublicFormat
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
 from cryptography.exceptions import UnsupportedAlgorithm
 
@@ -67,6 +70,42 @@ def gen_key_ec(elliptic_curve: str = '') -> bytes:
 
     except UnsupportedAlgorithm as exc:
         print(f'Unsupported Algo : {exc}')
+        return b''
+
+    key_pem = key.private_bytes(encoding=Encoding.PEM,
+                                format=PrivateFormat.PKCS8,
+                                encryption_algorithm=NoEncryption())
+    return key_pem
+
+
+def gen_key_ml_dsa(algo: str = '') -> bytes:
+    """
+    Generate PEM encoded ml-dsa key.
+    :param str ml_dsa_algo: 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'
+    :returns: new ml-dsa key in PEM format
+    """
+    key: PrivateKeyTypes
+    match algo:
+        case 'ml-dsa-44':
+            key = mldsa.MLDSA44PrivateKey.generate()
+
+        case 'ml-dsa-65':
+            key = mldsa.MLDSA65PrivateKey.generate()
+
+        case 'ml-dsa-87':
+            key = mldsa.MLDSA87PrivateKey.generate()
+
+        case _:
+            print(f'Unsupported ml-dsa algo: {algo}')
+            return b''
+
+    try:
+        key_pem = key.private_bytes(encoding=Encoding.PEM, format=PrivateFormat.PKCS8,
+                                    encryption_algorithm=NoEncryption())
+
+    except (TypeError, UnsupportedAlgorithm) as exc:
+        txt = f'{algo} : {exc}'
+        print(f'Unsupported ml-dsa : {txt}')
         return b''
 
     key_pem = key.private_bytes(encoding=Encoding.PEM,

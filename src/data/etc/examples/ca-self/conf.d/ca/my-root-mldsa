@@ -1,0 +1,27 @@
+#---------------------------
+#   my-root : ML-DSA-65
+#---------------------------
+# - used to sign our intermediate cert
+#
+name = 'my-root-mldsa'
+group = 'ca'
+service = 'my-root-mldsa' 
+signing_ca = 'self'
+dane_tls = []
+
+[KeyOpts] 
+    ktype = 'ml-dsa'
+    ml_dsa_algo = 'ml-dsa-65'
+
+[X509]
+    CN = "my-root-mldsa"
+    O = "Example Certs"
+    C = "US"
+    L = ''
+    ST = ''
+    email = 'hostmaster@example.com'
+    sans = []
+
+[CA]
+    sign_end_days = 3650
+
