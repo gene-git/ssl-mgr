@@ -10,7 +10,7 @@ Recent Updates
   By default uses unicode when stdout is a tty, otherwise ascii.
 
   If using cron that sends email (cronie or fcrontab) you can now have that
-  use html. For example, this crontab file using:
+  use html. For example, this crontab file using::
 
     CONTENT_TYPE="text/html; charset=utf-8
     30 14 * * * root /usr/bin/sslm-mgr --style html -renew
