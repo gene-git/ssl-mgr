@@ -34,9 +34,7 @@ def _wait_time_by_try(num_tries: int) -> int:
     return 120
 
 
-def check_acme_challenges(ssl_dns: SslDnsData,
-                          challenges: list[tuple[str, str]]
-                          ) -> bool:
+def check_acme_challenges(ssl_dns: SslDnsData, challenges: list[tuple[str, str]]) -> bool:
     """
     Wait until all authoritative servers have the correct acme-chellenge RR
     challenges is list of (domain, validation) pairts.
@@ -57,7 +55,7 @@ def check_acme_challenges(ssl_dns: SslDnsData,
 
     check_delay = ssl_dns.check_delay
     if check_delay > 0:
-        logs(f'check_acme_challenge pre check delay: {check_delay}')
+        logs(f'check_acme_challenge pre check delay: {check_delay}\n')
         time.sleep(check_delay)
 
     #
@@ -72,7 +70,7 @@ def check_acme_challenges(ssl_dns: SslDnsData,
 
     if not primary_ok:
         txt = 'primary missing challenges! Should never happen FATAL'
-        logs(f'dns check_acme: {txt}')
+        logs(f'dns check_acme: {txt}\n')
         return False
 
     #
@@ -91,7 +89,7 @@ def check_primary_challenges(ssl_dns: SslDnsData,
     """
     logger = Log()
     logs = logger.logs
-    logs('  check_acme: check primary has challenges')
+    logs('  check_acme: check primary has challenges\n')
 
     primary = ssl_dns.primary_resolver
     num_challenges = len(challenges)
@@ -106,7 +104,7 @@ def check_primary_challenges(ssl_dns: SslDnsData,
                     break
 
     if num_matched == num_challenges:
-        logs('  primary up to date')
+        logs('  primary up to date\n')
         return True
     return False
 
@@ -118,7 +116,7 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
     logger = Log()
     log = logger.log
     logs = logger.logs
-    logs('  check_acme: checking nameservers updated')
+    logs('  check_acme: checking nameservers updated\n')
     #
     # Get primary serial
     #
@@ -140,7 +138,7 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
     #
     num_tries = 0
 
-    log('Checking nameservers for current acme-challenges')
+    log('Checking nameservers for current acme-challenges\n')
     while not all_done:
         for (ns, resolver) in ssl_dns.resolvers.items():
             #
@@ -154,25 +152,25 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
                 if serial == serial_primary:
                     done.append(ns)
                     pending.remove(ns)
-                    logs(f' {ns} ok {serial_primary}')
+                    logs(f' {ns} ok {serial_primary}\n')
                 else:
-                    log(f' {ns} serial {serial} != {serial_primary}')
+                    log(f' {ns} serial {serial} != {serial_primary}\n')
             else:
-                logs(f' ns {ns} failed to get serial')
+                logs(f' ns {ns} failed to get serial\n')
 
         if len(pending) < 1:
             all_done = True
             break
 
-        logs(f' pending: {pending} try {num_tries}')
+        logs(f' pending: {pending} try {num_tries}\n')
         num_tries += 1
         if num_tries >= max_tries:
             txt = f'{apex_domain}: {pending}'
-            logs(f'Err: nameserver(s) not updated: {txt}')
+            logs(f'Err: nameserver(s) not updated: {txt}\n')
             return False
 
         wait_time = _wait_time_by_try(num_tries)
-        logs(f' wait: {wait_time}')
+        logs(f' wait: {wait_time}\n')
         time.sleep(wait_time)
 
     return True

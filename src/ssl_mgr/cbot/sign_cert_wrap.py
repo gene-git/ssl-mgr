@@ -31,10 +31,10 @@ def _cleanup_auth(certbot: CertbotHook, ca_certbot: CACertbot):
     logger = Log()
     logsv = logger.logs
     if ca_certbot.ca_info.ca_validation.startswith('dns'):
-        logsv('    Certbot clean up dns')
+        logsv('    Certbot clean up dns\n')
         cleanup_hook_dns(certbot)
     else:
-        logsv('    Certbot clean up http')
+        logsv('    Certbot clean up http\n')
         cleanup_hook_http(certbot)
 
 
@@ -59,7 +59,7 @@ def sign_cert_wrap(ca_certbot: CACertbot, db_dir: str, ssl_csr: SslCsr):
     db_dir_check = os.path.join(certbot.db.db_dir, certbot.db.db_names['next'])
     if db_dir != db_dir_check:
         txt = f'{db_dir} vs {certbot.db.db_dir}'
-        logs(f'Error db_dir != certbot.db.db_dir: {txt}')
+        logs(f'Error db_dir != certbot.db.db_dir: {txt}\n')
 
     # (cert_pem, chain_pem) = certbot.sign_cert(db_dir, ca_certbot, ssl_csr)
     (cert_pem, chain_pem) = certbot_sign_cert(certbot, ca_certbot, ssl_csr)

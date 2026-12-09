@@ -136,6 +136,7 @@ install_subdir(
 install_data(
   [
     'README.rst',
+    'Changes-recent.rst',
     s_changelog / 'Changelog.rst',
     'packaging/PKGBUILD',
     'packaging/.nvchecker.toml',

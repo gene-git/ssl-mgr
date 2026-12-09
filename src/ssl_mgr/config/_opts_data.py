@@ -114,6 +114,7 @@ class SslOptsData:
         self.verb: bool = False
         self.debug: bool = False
         self.test: bool = False
+        self.style: str = ''
         self.force: bool = False
         self.force_server_restarts: bool = False
         self.reuse_keys: bool = False     # reuse curr/{key,csr}

@@ -25,25 +25,32 @@ def cert_status(svc: ServiceData) -> bool:
             info = svc.cert[db_name].cert_info()
 
             if not info:
-                logs(f'{space} {lname:<12s} : Failed to read cert')
+                logs(f'{space} {lname:<12s} : Failed to read cert\n', fg='magenta3')
                 continue
 
             expiry_date_str = info.expiry_date_str
             expiry_string = info.expiry_string
 
             expire_info = f'expires: {expiry_date_str} ({expiry_string})'
-            logs(f'{space} {lname:<12s} : {expire_info}')
+            logs(f'{space} {lname:<12s}', fg='magenta3')
+            logs(f' : {expire_info}\n')
 
             issue_info = f'issued : {info.issue_date_str} ({info.issue_string})'
-            logs(f'{space} {'':<12s} : {issue_info}')
+            logs(f'{space} {'':<12s} : {issue_info}\n')
 
             issuer_info = f'CN={info.issuer_CN} O={info.issuer_O}'
-            logs(f'{space} {"issuer":>12s} : {issuer_info}')
+            logs(f'{space} {"issuer":>12s}', fg='tan')
+            logs(f' : {issuer_info}\n')
 
-            logs(f'{space} {"subject":>12s} : CN={info.subject_CN}')
-            logs(f'{space} {"pubkey":>12s} : {info.pubkey_info}')
+            logs(f'{space} {"subject":>12s}', fg='tan')
+            logs(f' : CN={info.subject_CN}\n')
+
+            logs(f'{space} {"pubkey":>12s}', fg='tan')
+            logs(f' : {info.pubkey_info}\n')
 
             if svc.opts.verb:
-                logs(f'{space} {"sans":>12s} : {info.sans}')
-                logs(f'{space} {"sig_algo":>12s} : {info.sig_algo}')
+                logs(f'{space} {"sans":>12s}', fg='tan')
+                logs(f' : {info.sans}\n')
+                logs(f'{space} {"sig_algo":>12s}', fg='tan')
+                logs(f' : {info.sig_algo}\n')
     return True

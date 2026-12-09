@@ -1,2 +1,9 @@
 #!/usr/bin/bash
-rm -rf certs etc Logs
+#
+# clean up test outputs
+# 
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+echo "Cleaning up $SCRIPT_DIR"
+/usr/bin/rm -rf "$SCRIPT_DIR"/certs "$SCRIPT_DIR"/etc "$SCRIPT_DIR"/Logs

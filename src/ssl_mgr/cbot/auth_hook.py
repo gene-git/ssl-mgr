@@ -43,10 +43,10 @@ def auth_hook(certbot: CertbotHookData):
     #
     # Update log file
     #
-    log(f'auth_hook: domain = {domain}')
-    log(f'auth_hook: validation = {validation}')
-    log(f'auth_hook: token = {token}')
-    log(f'auth_hook: remaining_challenges = {remaining_challenges}')
+    log(f'auth_hook: domain = {domain}\n')
+    log(f'auth_hook: validation = {validation}\n')
+    log(f'auth_hook: token = {token}\n')
+    log(f'auth_hook: remaining_challenges = {remaining_challenges}\n')
 
     #
     # token being set is a good way to determine http vs dns
@@ -58,7 +58,7 @@ def auth_hook(certbot: CertbotHookData):
     else:
         certbot.challenge_proto = 'dns'
 
-    log(f'auth_hook: challenge_proto = {certbot.challenge_proto}')
+    log(f'auth_hook: challenge_proto = {certbot.challenge_proto}\n')
 
     #
     # Keep all data in file until all domains have been processed
@@ -80,13 +80,13 @@ def auth_hook(certbot: CertbotHookData):
         # subsequent calls for this cert => Append each (sub)domain
         fobj = open_file(auth_data_path, 'a')
         if not fobj:
-            log(f'Fatal error opening file {auth_data_path}')
+            log(f'Fatal error opening file {auth_data_path}\n')
             raise OSError(f'Fatal error opening file {auth_data_path}')
     else:
         # first call for this cert => create new auth_data file
         fobj = open_file(auth_data_path, 'w')
         if not fobj:
-            log(f'Fatal error opening file {auth_data_path}')
+            log(f'Fatal error opening file {auth_data_path}\n')
             raise OSError(f'Fatal error opening file {auth_data_path}')
         hdr = f'# {domain} {certbot.challenge_proto}\n'
         hdr += f'# Domains = {certbot.env.all_domains}\n'
@@ -98,7 +98,7 @@ def auth_hook(certbot: CertbotHookData):
 
     # When all done => push them out
     if remaining_challenges == 0:
-        log('auth_hook: last challenge => auth_push')
+        log('auth_hook: last challenge => auth_push\n')
 
         #
         # Read back all the challenges
@@ -118,6 +118,6 @@ def auth_hook(certbot: CertbotHookData):
             auth_data_rows = auth_data.splitlines()
             auth_push(certbot, auth_data_rows)
         else:
-            log(f'empty auth data - wow, not possible! {auth_data_path}')
+            log(f'empty auth data - wow, not possible! {auth_data_path}\n')
 
     return result

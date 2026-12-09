@@ -98,7 +98,7 @@ def auth_push_dns(certbot: CertbotHookData,
     logger = Log()
     logs = logger.logs
 
-    logs('    auth_push_dns')
+    logs('    auth_push_dns\n')
 
     apex_domain = certbot.apex_domain
     cb_dir = certbot.db.cb_dir
@@ -128,7 +128,7 @@ def auth_push_dns(certbot: CertbotHookData,
     dns_acme_dir = certbot.opts.dns.acme_dir
     isokay = dns_zone_update(dns_path, dns_acme_dir, debug=deb)
     if not isokay:
-        logs('Error with dns_zone_update (see log file)')
+        logs('Error with dns_zone_update (see log file)\n')
 
     #
     # DNS update = (sign zone and restart primary)
@@ -137,14 +137,14 @@ def auth_push_dns(certbot: CertbotHookData,
     domains: list[str] = [apex_domain]
     isokay = dns_restart(domains, certbot.opts, debug=deb)
     if not isokay:
-        logs('Error with dns_restart (see log file)')
+        logs('Error with dns_restart (see log file)\n')
 
     #
     # Cleanup doesn't need any nameserver checks
     # It just wants to push empty acme-challenge TXT records to the zone
     #
     if not check_nameservers:
-        logs('    auth_push_dns - skipping nameserver checks')
+        logs('    auth_push_dns - skipping nameserver checks\n')
         return
 
     #
@@ -159,20 +159,20 @@ def auth_push_dns(certbot: CertbotHookData,
     #
     dns = init_primary_dns_server(certbot.opts, apex_domain)
     if not dns.okay:
-        logs('Error setting up primary DNS server')
+        logs('Error setting up primary DNS server\n')
         return
 
     if deb:
         subdoms = [sub for (sub, _val) in challenges]
-        logs(f'Debug skip: dns acme check {apex_domain} : {subdoms}')
+        logs(f'Debug skip: dns acme check {apex_domain} : {subdoms}\n')
         return
 
     ns_updated = dns.check_acme_challenges(challenges)
     if not ns_updated:
         hail_mary = 600
         txt = f'hail mary delay {hail_mary}'
-        logs(f'Failed to validate all nameservers: {txt}')
+        logs(f'Failed to validate all nameservers: {txt}\n')
         time.sleep(hail_mary)
         ns_updated = dns.check_acme_challenges(challenges)
         if not ns_updated:
-            logs('  Still Failed to validate all nameservers.  Fatal error')
+            logs('  Still Failed to validate all nameservers.  Fatal error\n')

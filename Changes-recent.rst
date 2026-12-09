@@ -1,6 +1,27 @@
 Recent Updates
 ==============
 
+**8.5.0**
+
+* Better output 
+  
+  - New --style <value> option : unicode, ascii.color, ascii and html
+
+  By default uses unicode when stdout is a tty, otherwise ascii.
+
+  If using cron that sends email (cronie or fcrontab) you can now have that
+  use html. For example, this crontab file using:
+
+    CONTENT_TYPE="text/html; charset=utf-8
+    30 14 * * * root /usr/bin/sslm-mgr --style html -renew
+    30 17 * * * root /usr/bin/sslm-mgr --style html -roll
+
+  will have the cron email use html and have a similar appearance to 
+  manual runs in a terminal.
+
+  - New dependency python-rich
+  - Note that while this touches a lot of files most are trivial changes to output loggin/messaging
+
 **8.4.0**
 
 * PQC : Add support for ML-DSA keys

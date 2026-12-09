@@ -9,9 +9,11 @@ Certificate Managerment Tools
 """
 # pylint: disable=invalid-name
 import sys
+from pathlib import Path
 
 from pyconcurrent import run_prog
 
+from ssl_mgr.utils import Msg
 from ssl_mgr.utils import open_file
 from ssl_mgr.crypto_base import (csr_pem_info, cert_pem_info, key_pem_info)
 from ssl_mgr.crypto_base import cert_split_pem_string
@@ -21,12 +23,12 @@ def _help():
     """
     usage
     """
-    me = sys.argv[0]
-    print(f'{me} [-s] [-h] [pem file(s)]')
-    print('  Disply info cert, key, chain or csr file(s) in pem format')
-    print('  Pem files read from stdin if not specified')
-    print('  By default uses internal code to display summary ')
-    print('  -v :  provide more verbose details calling openssl')
+    me = Path(sys.argv[0]).name
+    Msg.msg(f'{me} [-v] [-h] <pem file(s)>\n', fg='cyan')
+    Msg.msg('  Display info aboujt cert, key, chain or csr file(s) in pem format\n')
+    Msg.msg('  Pem files read from stdin if not specified\n')
+    Msg.msg('  By default uses internal code to display summary\n')
+    Msg.msg('  -v :  provide additional verbose details using openssl\n')
 
 
 def _options() -> tuple[bool, list[str]]:
@@ -66,7 +68,7 @@ def _read_cert(argv: list[str]) -> dict[str, str]:
                 data[file] = buf
                 fobj.close()
             else:
-                print(f'Error reading {file}')
+                Msg.msg(f'Error reading {file}\n', fg='red')
     else:
         fobj = sys.stdin
         buf = fobj.read()
@@ -91,36 +93,31 @@ def _show_one(label: str, pem_string: str):
     else:
         ssl_cmd = 'x509'
 
-    line = 70 * '-'
-    print(line)
     pargs = ['/usr/bin/openssl', ssl_cmd, '-text', '-noout']
     (retc, out, err) = run_prog(pargs, input_str=pem_string)
     if retc != 0:
-        print(f'Error : {retc}')
-        print(err)
+        Msg.msg(f'Error : {retc}\n', fg='red')
+        Msg.msg(err + '\n')
     elif out:
-        print(out)
+        Msg.msg(out + '\n')
 
 
-def _show_summary(file: str, label: str, pem_string: str):
+def _show_summary(label: str, pem_string: str):
     """
     Use internal library to parse the certificate
     """
-    line = 70 * '-'
-    print(line)
-    print(file + '\n')
     pem_bytes = pem_string.encode()
     if 'KEY' in label:
         info = key_pem_info(pem_bytes)
-        info.print(print)
+        info.print()
 
     elif 'REQUEST' in label:
         info = csr_pem_info(pem_bytes)
-        info.print(print)
+        info.print()
 
     else:
         info = cert_pem_info(pem_bytes)
-        info.print(print)
+        info.print()
 
 
 def _process_all(summary: bool, data: dict[str, str]):
@@ -131,15 +128,22 @@ def _process_all(summary: bool, data: dict[str, str]):
     if not data:
         return
 
+    dash_long = 70 * '-' + '\n'
+    dash_short = 35 * '-' + '\n'
     for (file, buf) in data.items():
+        Msg.msg(dash_long, fg='green')
+        Msg.msg(file + '\n', fg='tan')
+        Msg.msg(dash_short, fg='green')
+
         pem_items = cert_split_pem_string(buf)
 
         if not pem_items:
             continue
 
         for (label, cert_pem) in pem_items:
+            Msg.msg('\n')
             if summary:
-                _show_summary(file, label, cert_pem)
+                _show_summary(label, cert_pem)
             else:
                 _show_one(label, cert_pem)
 
@@ -148,9 +152,11 @@ def main():
     """
     Certificate manager
     """
+    Msg.initialize()
     (summary, argv) = _options()
     data = _read_cert(argv)
     _process_all(summary, data)
+    Msg.write_html()
 
 
 if __name__ == '__main__':

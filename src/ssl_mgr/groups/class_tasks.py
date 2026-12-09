@@ -164,13 +164,13 @@ class TaskMgr:
 
         tasks = self.tasks
         if tasks.renew and tasks.roll:
-            logs('Warning - renew and roll both set?')
+            logs('Warning - renew and roll both set?\n')
 
         if tasks.renew and tasks.next_to_curr:
-            logs('Warning - renew and next_to_curr both set?')
+            logs('Warning - renew and next_to_curr both set?\n')
 
         if tasks.reuse and tasks.new_keys:
-            logs('Warning - Reuse keys/certs and new keys both set?')
+            logs('Warning - Reuse keys/certs and new keys both set?\n')
 
         if tasks.new_cert and tasks.renew_cert:
-            logs('Warning - new cert and renew cert both set?')
+            logs('Warning - new cert and renew cert both set?\n')

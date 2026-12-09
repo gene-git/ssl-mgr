@@ -46,6 +46,8 @@ Both are installed under */usr/share/cidrtools/docs*.
 
 The manual is also available at: `readthedocs <https://ssl-mgr.readthedocs.io>`_.
 
+Also see the Changes-recent.rst and Changelog.rst files installed to */usr/share/ssl-mgr*
+
 Overview
 ========
 
@@ -97,6 +99,7 @@ then these commands can be run out of cron:
 * renew, wait, roll.
 
 Clean and simple. 
+
 
 Rolling of certs is strictly only needed when certs are advertised 
 via DNS (for example) and some time is required for DNS caches to flush through.  

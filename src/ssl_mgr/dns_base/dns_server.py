@@ -39,7 +39,7 @@ def init_primary_dns_server(opts: SslOpts,
     #
     dns_primary = opts.dns_primary
     if not dns_primary or not isinstance(dns_primary, list):
-        txt = 'init_primary_dns - missing dns_primary config section'
+        txt = 'init_primary_dns - missing dns_primary config section\n'
         log(txt)
         raise ValueError(txt)
 
@@ -69,14 +69,14 @@ def init_primary_dns_server(opts: SslOpts,
 
     if not dns_server:
         if not default_server:
-            txt = 'Error: primary_dns no domain / default DNS server in config'
+            txt = 'Error: primary_dns no domain / default DNS server in config\n'
             log(txt)
             raise ValueError(txt)
         dns_server = default_server
         dns_port = default_port
 
     if not (dns_server and dns_port):
-        txt = 'init_primary_dns - missing dns primary server / port'
+        txt = 'init_primary_dns - missing dns primary server / port\n'
         log(txt)
         raise ValueError(txt)
 
@@ -87,5 +87,5 @@ def init_primary_dns_server(opts: SslOpts,
     xtra_ns = opts.dns_xtra_ns
     ssl_dns = SslDns(apex_domain, dns_server, dns_port, check_delay, xtra_ns)
     if not ssl_dns.okay:
-        log('Error - DNS unavailable')
+        log('Error - DNS unavailable\n')
     return ssl_dns

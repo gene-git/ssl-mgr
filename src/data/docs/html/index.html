@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ssl-mgr Documentation &mdash; ssl-mgr 8.4.0
+  <title>Ssl-mgr Documentation &mdash; ssl-mgr 8.5.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ea47c46f"></script>
+      <script src="_static/documentation_options.js?v=9b928e36"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -52,8 +52,9 @@
 <li class="toctree-l1"><a class="reference internal" href="Sections/Dane.html">5. DANE</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Sections/Configs.html">6. Configs: Getting Started</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Sections/Using_Tools.html">7. Using the Tools : Details</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Sections/PQC.html">8. Post Quantum Cryptography</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Sections/Appendix.html">9. Appendix</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Sections/Cron.html">8. HTML Output With Cron</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Sections/PQC.html">9. Post Quantum Cryptography</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Sections/Appendix.html">10. Appendix</a></li>
 </ul>
 
         </div>
@@ -120,21 +121,22 @@
 <li class="toctree-l2"><a class="reference internal" href="Sections/Using_Tools.html#log-files">7.7. Log Files</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="Sections/PQC.html">8. Post Quantum Cryptography</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Sections/PQC.html#web-servers-and-ml-dsa">8.1. Web Servers and ML-DSA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Sections/Cron.html">8. HTML Output With Cron</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Sections/PQC.html">9. Post Quantum Cryptography</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Sections/PQC.html#web-servers-and-ml-dsa">9.1. Web Servers and ML-DSA</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="Sections/Appendix.html">9. Appendix</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#dealing-with-possible-problems">9.1. Dealing with Possible Problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#self-signed-ca">9.2. Self Signed CA</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#sample-cron-file">9.3. Sample Cron File</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#config-ca-info-conf">9.4. Config ca-info.conf</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#config-ssl-mgr-conf">9.5. Config ssl-mgr.conf</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#config-service-example-com-mail-ec">9.6. Config Service : example.com/mail-ec</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#directory-tree-structure">9.7. Directory tree structure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#diffie-hellman-parameters">9.8. Diffie-Hellman Parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#installation">9.9. Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#dependencies">9.10. Dependencies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Sections/Appendix.html">10. Appendix</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#dealing-with-possible-problems">10.1. Dealing with Possible Problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#self-signed-ca">10.2. Self Signed CA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#sample-cron-file">10.3. Sample Cron File</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#config-ca-info-conf">10.4. Config ca-info.conf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#config-ssl-mgr-conf">10.5. Config ssl-mgr.conf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#config-service-example-com-mail-ec">10.6. Config Service : example.com/mail-ec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#directory-tree-structure">10.7. Directory tree structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#diffie-hellman-parameters">10.8. Diffie-Hellman Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#installation">10.9. Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Sections/Appendix.html#dependencies">10.10. Dependencies</a></li>
 </ul>
 </li>
 </ul>

@@ -17,7 +17,8 @@ SOURCES += Sections/Acme.rst \
 		   Sections/Dane.rst \
 		   Sections/Renew_Roll.rst \
 		   Sections/Using_Tools.rst \
-		   Sections/PQC.rst
+		   Sections/PQC.rst \
+		   Sections/Cron.rst
 
 
 .PHONY: help clean html latexpdf

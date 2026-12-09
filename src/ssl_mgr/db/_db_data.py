@@ -47,7 +47,7 @@ class SslDbData:
         logs = logger.logs
         if not (top_dir and grp_name):
             txt = f'top_dir ({top_dir}) group ({grp_name})'
-            logs(f'SslDb requires: {txt}')
+            logs(f'SslDb requires: {txt}\n')
             self.okay = False
             return
         #
@@ -57,7 +57,7 @@ class SslDbData:
 
         if os.path.exists(self.work_dir):
             if not os.path.isdir(self.work_dir):
-                logs(f'SslDb: must be a directory: {self.work_dir}')
+                logs(f'SslDb: must be a directory: {self.work_dir}\n')
                 self.okay = False
                 return
         else:

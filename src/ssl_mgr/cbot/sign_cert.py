@@ -43,7 +43,7 @@ def _challenge_type(ca_validation: str) -> str:
     logs = logger.logs
 
     if not ca_validation:
-        logs(f'Err: Missing ca validation {ca_validation}')
+        logs(f'Err: Missing ca validation {ca_validation}\n')
         return ''
 
     challenge_type = ''
@@ -54,7 +54,7 @@ def _challenge_type(ca_validation: str) -> str:
         challenge_type = 'dns'
 
     else:
-        logs(f'Err: Bad ca validation {ca_validation}')
+        logs(f'Err: Bad ca validation {ca_validation}\n')
     return challenge_type
 
 
@@ -183,27 +183,27 @@ def _check_input(certbot: CertbotHookData, challenge_type: str) -> bool:
 
     if challenge_type == 'http':
         if not (opts.web and opts.web.server_dir):
-            logs('Error: acme http needs web.server_dir')
+            logs('Error: acme http needs web.server_dir\n')
             return False
 
     elif challenge_type == 'dns':
         if not opts.dns:
-            logs('Error: acme dns needs dns - no dns in config')
+            logs('Error: acme dns needs dns - no dns in config\n')
             return False
 
         if not opts.dns.acme_dir:
-            logs('Error: acme dns needs dns acme_dir')
+            logs('Error: acme dns needs dns acme_dir\n')
             return False
 
         if not opts.dns.restart_cmd:
-            logs('Error: acme dns needs dns restart_cmd')
+            logs('Error: acme dns needs dns restart_cmd\n')
             return False
 
         if not opts.dns.tlsa_dirs:
-            logsv('Warning: acme dns tlsa needs tlsa_dirs')
+            logsv('Warning: acme dns tlsa needs tlsa_dirs\n')
 
         if not check_dns_primary(opts):
-            logs('Error: acme dns needs dns_primary - missing config')
+            logs('Error: acme dns needs dns_primary - missing config\n')
             return False
 
     return True
@@ -234,11 +234,11 @@ def certbot_sign_cert(certbot: CertbotHookData,
     #  Should do this in SslCert::check_csr_domain()
     #
     apex_domain = certbot.apex_domain
-    logs(f'    Sign certbot : {apex_domain}')
+    logs(f'    Sign certbot : {apex_domain}\n')
     org_cn = ssl_csr.svc.x509.CN
     if apex_domain != org_cn:
         txt = f'{apex_domain} != {org_cn}'
-        logs(f'Error: certbot apex domain doesnt match csr: {txt}')
+        logs(f'Error: certbot apex domain doesnt match csr: {txt}\n')
         return (b'', b'')
     #
     # Input check
@@ -253,7 +253,7 @@ def certbot_sign_cert(certbot: CertbotHookData,
     #
     account_ok = certbot_acct_check(certbot, ca_certbot, ssl_csr)
     if not account_ok:
-        logs(f'  Failed to get acme account {cb_dir}')
+        logs(f'  Failed to get acme account {cb_dir}\n')
         return (b'', b'')
 
     #
@@ -264,7 +264,7 @@ def certbot_sign_cert(certbot: CertbotHookData,
                                cert_dir, ca_certbot, ssl_csr)
     pargs += cmd_opts
 
-    log(f'Certbot command: {pargs}')
+    log(f'Certbot command: {pargs}\n')
     if not ca_certbot.debug:
         (_ret, _sout, _serr) = run_prog(pargs)
 
@@ -275,7 +275,7 @@ def certbot_sign_cert(certbot: CertbotHookData,
     # cert.pem, chain.pem and fullchain.pem
     #
     if ca_certbot.debug:
-        logs('debug on - no cert/chain pem files generated')
+        logs('debug on - no cert/chain pem files generated\n')
         cert_pem = b''
         chain_pem = b''
     else:

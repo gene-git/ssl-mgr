@@ -98,7 +98,6 @@ def log_cert_expiry(service: ServiceData, lname: str):
     logger = Log()
     logs = logger.logs
 
-    log_space = 'mspace'
     db_name = service.db.db_names[lname]
 
     cert_expires = service.cert[db_name].cert_expires()
@@ -111,8 +110,9 @@ def log_cert_expiry(service: ServiceData, lname: str):
         expiry_str = 'missing cert?'
 
     # logs(f'  {service.svc_name}')
+    spaces = 12 * ' '
     txt = f'{expiry_date_str} ({expiry_str})'
-    logs(f'↪ Renewed cert expires: {txt}', opt=log_space)
+    logs(spaces + f'↪ Renewed cert expires: {txt}\n')
 
 
 def get_expiration_text(service: ServiceData, lname: str) -> str:

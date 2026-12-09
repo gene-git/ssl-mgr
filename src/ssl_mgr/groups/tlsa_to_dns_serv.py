@@ -27,7 +27,7 @@ def tlsa_copy_to_dns_serv(group: GroupData):
     logs = logger.logs
     logsv = logger.logsv
 
-    logsv(f'copy tlsa for {group.apex_domain} to dns_server dirs')
+    logsv(f'copy tlsa for {group.apex_domain} to dns_server dirs\n')
 
     #
     # 1) Did the tlsa file change
@@ -38,11 +38,9 @@ def tlsa_copy_to_dns_serv(group: GroupData):
     # and will only push if there was some change
     #
     if not (opts.dns and opts.dns.tlsa_dirs):
-        logs('Warning: tlsa_copy_to_dns_serv missing tlsa_dirs - skipped')
+        logs('Warning: tlsa_copy_to_dns_serv missing tlsa_dirs - skipped\n')
         return False
 
-    isok = dns_zone_update(tls_path,
-                           opts.dns.tlsa_dirs,
-                           debug=opts.debug)
+    isok = dns_zone_update(tls_path, opts.dns.tlsa_dirs, debug=opts.debug)
 
     return isok

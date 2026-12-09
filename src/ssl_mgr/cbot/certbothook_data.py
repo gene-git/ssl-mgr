@@ -53,7 +53,7 @@ class CertbotHookData:
         if not logger.is_initialized():
             # running as hook program
             logger.initialize(self.opts.logdir, zone=LogZone.CERTBOT)
-            logger.logs('auth_hook: init logging')
+            logger.logs('auth_hook: init logging\n')
 
         #
         # certbot logdir (--logs-dir) (default /var/log/letsencrypt)
@@ -62,7 +62,7 @@ class CertbotHookData:
         os.makedirs(self.logdir_letsencrypt, exist_ok=True)
         set_restictive_file_perms(self.logdir_letsencrypt)
 
-        logger.log(f'Cerbothook: {grp_name} {svc_name} ')
+        logger.log(f'Cerbothook: {grp_name} {svc_name}\n')
 
         self.db = SslDb(self.opts.top_dir, grp_name, svc_name)
         self.cb_dir = self.db.cb_dir

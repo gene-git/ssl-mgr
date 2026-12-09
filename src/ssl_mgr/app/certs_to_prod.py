@@ -28,12 +28,12 @@ def _copy_local_prod(ssl_mgr: SslMgrData) -> bool:
     if not os.path.exists(prod_cert_dir):
         isok = make_dir_path(prod_cert_dir)
         if not isok:
-            logs(f'Error - Failed to make dir {prod_cert_dir}')
+            logs(f'Error - Failed to make dir {prod_cert_dir}\n')
             return False
 
     # copy groups 1 at a time
     for (grp_name, group) in ssl_mgr.groups.items():
-        logsv(f'  -> prod {grp_name}')
+        logsv(f'  -> prod {grp_name}\n')
         prod_group_dir = os.path.join(prod_cert_dir, grp_name)
 
         if not group.to_production(prod_group_dir):
@@ -66,7 +66,7 @@ def _copy_local_to_remote(ssl_mgr: SslMgrData, host: str) -> bool:
     # Cannot copy remote if cert_dir not absolute path:
     #
     if cert_dir[0] == '.':
-        logs(f'  Error: remote copy must be absolute path : {cert_dir}')
+        logs(f'  Error: remote copy must be absolute path : {cert_dir}\n')
         return False
 
     # pargs = ['/usr/bin/rsync', '-a', '--mkpath', cert_dir, remote_cert_dir]
@@ -74,13 +74,13 @@ def _copy_local_to_remote(ssl_mgr: SslMgrData, host: str) -> bool:
     pargs += ['-a', '--delete', '--mkpath', cert_dir, remote_cert_dir]
 
     if ssl_mgr.opts.debug:
-        logs(f'  debug: {pargs}')
+        logs(f'  debug: {pargs}\n')
     else:
-        logs(f'  Copying certs to remote {host}')
+        logs(f'  Copying certs to remote {host}\n')
         test = ssl_mgr.opts.debug
         (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
         if retc != 0:
-            logs(f'Error: copying certs to {remote_cert_dir}')
+            logs(f'Error: copying certs to {remote_cert_dir}\n')
             return False
     return True
 
@@ -99,7 +99,7 @@ def _copy_to_server(ssl_mgr: SslMgrData,
         return True
 
     if serv_class.skip_prod_copy:
-        logs(' skip_prod_copy set - skipping')
+        logs(' skip_prod_copy set - skipping\n')
         return True
 
     okay = True
@@ -134,13 +134,13 @@ def _post_copy_command(ssl_mgr: SslMgrData):
     for (host, cmd) in ssl_mgr.opts.post_copy_cmd:
         pargs = [cmd, host]
         if ssl_mgr.opts.debug:
-            logs(f'  debug: {pargs}')
+            logs(f'  debug: {pargs}\n')
         else:
-            logs(f' Post Copy : [{host}, {cmd}]')
+            logs(f' Post Copy : [{host}, {cmd}]\n')
             test = ssl_mgr.opts.debug
             (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
             if retc != 0:
-                logs(f'Error: {pargs} - continuing')
+                logs(f'Error: {pargs} - continuing\n')
                 num_fails += 1
     return num_fails
 
@@ -158,26 +158,25 @@ def certs_to_production(ssl_mgr: SslMgrData) -> bool:
     #
     # Check if any changes
     #
-    logs('Certs to production: checking for changes')
+    logs('Certs to production: checking for changes\n', adash=True, fg='dark_goldenrod')
     changes = ssl_mgr.changes
     do_copy: bool = False
-    if (changes.any.cert_changed or changes.any.dns_changed
-            or ssl_mgr.opts.certs_to_prod):
+    if (changes.any.cert_changed or changes.any.dns_changed or ssl_mgr.opts.certs_to_prod):
         #
         # check state machine
         #
-        logs('    : Changes => copy certs/dns to production')
+        logs('    : Changes => copy certs/dns to production\n')
         do_copy = True
 
     elif not check_production_synced(ssl_mgr):
         #
         # Double check by checking the actual files
         #
-        logs('    : production needs sync => copy certs/dns to production')
+        logs('    : production needs sync => copy certs/dns to production\n')
         do_copy = True
 
     if not do_copy:
-        logs('    : No changes')
+        logs('    : No changes\n')
         return True
 
     #
@@ -199,9 +198,9 @@ def certs_to_production(ssl_mgr: SslMgrData) -> bool:
     #
     # Run any post copy commands
     #
-    logs('Running post_copy_cmd:')
+    logs('Running post_copy_cmd:\n')
     num_fails = _post_copy_command(ssl_mgr)
     if num_fails > 0:
-        logs(f'Warning: post copy commands had {num_fails}')
+        logs(f'Warning: post copy commands had {num_fails}\n')
 
     return True

@@ -12,6 +12,8 @@
 """
 from typing import (Any)
 import argparse
+from rich_argparse import RawTextRichHelpFormatter
+
 from .opts import get_available_options
 
 
@@ -78,7 +80,7 @@ def parse_options(defaults: dict[str, Any]) -> dict[str, Any]:
     par = argparse.ArgumentParser(description=desc,
                                   epilog=epilog,
                                   prog=prog,
-                                  formatter_class=argparse.RawTextHelpFormatter
+                                  formatter_class=RawTextRichHelpFormatter,
                                   )
 
     for opt in avail_opts:

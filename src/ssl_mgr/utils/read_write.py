@@ -3,10 +3,11 @@
 """
 File tools
 """
-from typing import (IO)
+import os
+from typing import IO
 from collections.abc import (Callable)
 
-import os
+from .text import Msg
 
 
 def open_file(path: str, mode: str, verb: bool = False) -> IO | None:
@@ -19,13 +20,11 @@ def open_file(path: str, mode: str, verb: bool = False) -> IO | None:
     except OSError as err:
         fobj = None
         if verb:
-            print(f'Error opening file {path} : {err}')
+            Msg.msg(f'Error opening file {path} : {err}')
     return fobj
 
 
-def write_file(data: str, targ_dir: str, file: str,
-               log: Callable[..., None] = print
-               ) -> bool:
+def write_file(data: str, targ_dir: str, file: str, log: Callable[..., None] = Msg.msg) -> bool:
     """
     Write out text file
     """
@@ -35,14 +34,12 @@ def write_file(data: str, targ_dir: str, file: str,
     fpath = os.path.join(targ_dir, file)
     okay = write_path_atomic(data, fpath)
     if not okay:
-        log(f'Failed to write {fpath}')
+        log(f'Failed to write {fpath}\n')
         return False
     return True
 
 
-def write_path_atomic(data: str, fpath: str,
-                      log: Callable[..., None] = print
-                      ) -> bool:
+def write_path_atomic(data: str, fpath: str, log: Callable[..., None] = Msg.msg) -> bool:
     """
     Write data to fpath - atomic version
     """
@@ -53,7 +50,7 @@ def write_path_atomic(data: str, fpath: str,
     try:
         os.makedirs(fpath_dir, exist_ok=True)
     except OSError as err:
-        log(f'write_path_atomic - failed making dest dirs {fpath_dir} : {err}')
+        log(f'write_path_atomic - failed making dest dirs {fpath_dir} : {err}\n')
         return False
 
     # write temp file in same dir.
@@ -71,14 +68,12 @@ def write_path_atomic(data: str, fpath: str,
     try:
         os.rename(fpath_tmp, fpath)
     except OSError as err:
-        log(f'write_path_atomic - rename error {err}')
+        log(f'write_path_atomic - rename error {err}\n')
         return False
     return True
 
 
-def copy_file_atomic(src: str, dst: str,
-                     log: Callable[..., None] = print
-                     ) -> bool:
+def copy_file_atomic(src: str, dst: str, log: Callable[..., None] = Msg.msg) -> bool:
     """
     Copy local file from src to dst
     """
@@ -118,13 +113,13 @@ def read_file(targ_dir: str, file: str, verb: bool = False) -> str:
         fobj = open_file(fpath, 'r', verb=verb)
         if not fobj:
             if verb:
-                print(f'Failed to read {fpath}')
+                Msg.msg(f'Failed to read {fpath}')
             return ''
         data = fobj.read()
         return data
 
     except OSError as err:
-        print(f'Error with file {fpath} : {err}')
+        Msg.msg(f'Error with file {fpath} : {err}')
         return ''
     return ''
 

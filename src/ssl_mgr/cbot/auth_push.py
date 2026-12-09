@@ -18,7 +18,7 @@ def auth_push(certbot: CertbotHookData, auth_data_rows: list[str]):
     http or rdns
     """
     logger = Log()
-    logger.log(f'auth_push acme: {certbot.challenge_proto}', opt='sdash')
+    logger.log(f'auth_push acme: {certbot.challenge_proto}\n', adash=True)
     if certbot.challenge_proto == 'http':
         auth_push_http(certbot, auth_data_rows)
     else:

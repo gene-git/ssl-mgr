@@ -91,13 +91,12 @@ class SslDnsData:
         if not self.auth_ns:
             logger = Log()
             logs = logger.logs
-            logs(f'Warning: unable to get auth nameservers for {apex_domain}')
+            logs(f'Warning: unable to get auth nameservers for {apex_domain}\n')
             # self.okay = False
             # return
 
         # add any extra nameserver ips to check
         if check_xtra_ns:
-            # self.log(f'ssl_dns: xtra_ns : {check_xtra_ns}')
             for xns in check_xtra_ns:
                 if is_valid_cidr(xns):
                     self.xtra_ns.append(xns)

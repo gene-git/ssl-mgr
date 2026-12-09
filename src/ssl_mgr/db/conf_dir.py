@@ -4,6 +4,7 @@
 Config directory
 """
 import os
+from ssl_mgr.utils import Msg
 
 
 def get_conf_dir() -> str:
@@ -26,5 +27,5 @@ def get_conf_dir() -> str:
         if os.path.isdir(conf_dir):
             break
     if not conf_dir:
-        print('Error: Failed to find conf.d dir')
+        Msg.msg2('Error: ', 'Failed to find conf.d dir\n', fg='red')
     return conf_dir

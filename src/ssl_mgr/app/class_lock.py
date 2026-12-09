@@ -50,7 +50,7 @@ class SslLockMgr:
         attrs = ['lockfile', 'name', 'euid']
         for attr in attrs:
             item = getattr(self, attr)
-            log(f'{attr} : {item}')
+            log(f'{attr} : {item}\n')
 
     def acquire(self):
         """ acquire lock """

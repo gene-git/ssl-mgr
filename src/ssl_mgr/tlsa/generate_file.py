@@ -98,7 +98,7 @@ def _tlsa_update_one(cert: SslCert, tlsa_item: TlsaItem) -> list[str]:
             tlsa_data = cert.get_pubkey_hash(hash_name, serialize_fmt="DER")
 
         if not tlsa_data:
-            logs(f' {apex_domain} tlsa: bad or missing cert - skipping')
+            logs(f' {apex_domain} tlsa: bad or missing cert - skipping\n')
             continue
 
         #
@@ -152,7 +152,7 @@ def tlsa_generate_file(tlsa_item: TlsaItem) -> bool:
     cert = tlsa_item.cert[db_name]
     if not cert:
         txt = f'{apex_domain} : {tlsa_item.svc_name} {tlsa_item.lname}'
-        logs(f'Error: tlsa update: missing cert {txt}')
+        logs(f'Error: tlsa update: missing cert {txt}\n')
         return False
 
     dns_rr = []
@@ -172,7 +172,7 @@ def tlsa_generate_file(tlsa_item: TlsaItem) -> bool:
     okay = write_path_atomic(rr_data, tls_path)
 
     if not okay:
-        logs(f'Error: writing {tls_path}')
+        logs(f'Error: writing {tls_path}\n')
         return False
 
     return True

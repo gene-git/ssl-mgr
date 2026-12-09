@@ -36,15 +36,14 @@ def _clean_one(num_keep: int, db_dir: str, dlist: list[str]):
     plist.sort(key=os.path.getmtime, reverse=True)
     plist = plist[num_keep:]
 
-    log(f'Cleaning {db_dir}')
+    log(f'Cleaning {db_dir}\n')
     for item in plist:
-        log(f'    {item}')
+        log(f'    {item}\n')
         if not remove_path(item):
-            log(f' Error removing {item}')
+            log(f' Error removing {item}\n')
 
 
-def filter_candidate_dirs(grp_dir: str, svc: str, all_cands: list[str]
-                          ) -> list[str]:
+def filter_candidate_dirs(grp_dir: str, svc: str, all_cands: list[str]) -> list[str]:
     """
     Given list of candidate db directories (all_cands),
     Filter the list to those viable candidates
@@ -96,7 +95,7 @@ def filter_candidate_dirs(grp_dir: str, svc: str, all_cands: list[str]
         #
         name_format = dir_re.match(cand)
         if not name_format:
-            log(f'Unexpected dir {grp_dir}/{svc}/db/{cand}')
+            log(f'Unexpected dir {grp_dir}/{svc}/db/{cand}\n')
             continue
         ok_cands.append(cand)
 
@@ -123,7 +122,7 @@ def cleanup(ssl_mgr: SslMgrData):
     logger = Log()
     log = logger.log
 
-    log('Cleaning older database files')
+    log('Cleaning older database files\n')
     #
     # list of groups/services to clean
     #

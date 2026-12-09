@@ -26,7 +26,7 @@ def remove_path(path: str) -> bool:
         try:
             os.unlink(path)
         except OSError as exc:
-            logs(f' Error removing {path}: {exc}')
+            logs(f' Error removing {path}: {exc}\n')
             return False
         return True
 
@@ -34,7 +34,7 @@ def remove_path(path: str) -> bool:
     # not file or dir - bail
     #
     if not os.path.isdir(path):
-        logs(f' Error removing {path} - unkown file type.')
+        logs(f' Error removing {path} - unkown file type.\n')
         return False
 
     #
@@ -43,6 +43,6 @@ def remove_path(path: str) -> bool:
     try:
         shutil.rmtree(path)
     except OSError as exc:
-        logs(f' Error removing {path} : {exc}.')
+        logs(f' Error removing {path} : {exc}.\n')
         return False
     return True

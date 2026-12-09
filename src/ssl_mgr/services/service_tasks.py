@@ -76,7 +76,7 @@ def new_key_pair(service: ServiceData) -> bool:
 
     db_name = service.db.db_names['next']
     if not db_name:
-        logs('    Error: cant make new keys next dir is missing')
+        logs('    Error: cant make new keys next dir is missing\n')
         return False
 
     ssl_svc = service.svc
@@ -90,7 +90,7 @@ def new_key_pair(service: ServiceData) -> bool:
 
     refresh_paths(service)
     if not service.state.next.privkey_ready:
-        logs('    Error: Not ready to make privkey - unclear why')
+        logs('    Error: Not ready to make privkey - unclear why\n')
         service.okay = False
         return False
 
@@ -114,7 +114,7 @@ def new_csr(service: ServiceData) -> bool:
     logs = logger.logs
 
     if not service.state.next.csr_ready:
-        logs('    Error: Make csr requires keys')
+        logs('    Error: Make csr requires keys\n')
         service.okay = False
         return False
 
@@ -136,10 +136,10 @@ def new_cert(service: ServiceData) -> bool:
     logs = logger.logs
     logsv = logger.logsv
 
-    logsv(f'    New cert : {service.svc_name}')
+    logsv(f'    New cert : {service.svc_name}\n')
 
     if not service.state.next.cert_ready:
-        logs('    Error: Cert generation not ready - requires csr')
+        logs('    Error: Cert generation not ready - requires csr\n')
         return False
 
     lname = 'next'
@@ -158,7 +158,7 @@ def new_cert(service: ServiceData) -> bool:
 
     if not okay:
         txt = f'{service.grp_name} - {service.svc_name}'
-        logs(f'Error creating cert: {txt}')
+        logs(f'Error creating cert: {txt}\n')
         return False
 
     refresh_paths(service)
@@ -181,13 +181,14 @@ def renew_cert(service: ServiceData) -> bool:
 
     (is_time_to_renew, expires_text) = time_to_renew(service)
 
+    spaces = 12 * ' '
     if is_time_to_renew:
-        logs(expires_text, opt='mspace')
-        logs('    Renewing cert')
+        logs(spaces + expires_text + '\n')
+        logs('    Renewing cert\n')
         if not new_cert(service):
             service.okay = False
     else:
-        logs('    Cert up to date - renew not needed')
+        logs('    Cert up to date - renew not needed\n')
     return service.okay
 
 
@@ -199,7 +200,7 @@ def svc_tlsa_generate(service: ServiceData) -> bool:
     logs = logger.logs
 
     if not service.state.next.tlsa_ready:
-        logs('    Error: Not ready to make tlsa - missing cert')
+        logs('    Error: Not ready to make tlsa - missing cert\n')
         service.okay = False
         return False
 
@@ -242,7 +243,7 @@ def roll_next_to_curr(service: ServiceData) -> bool:
     logs = logger.logs
     logsv = logger.logsv
 
-    log_space = 'mspace'
+    spaces = 12 * ' '
     (cert_age, ok_to_roll) = time_to_roll(service)
     if cert_age < 0:
         logsv('    Nothing to roll: no next cert')
@@ -250,10 +251,10 @@ def roll_next_to_curr(service: ServiceData) -> bool:
 
     msg = f'cert is {cert_age} mins old'
     if ok_to_roll:
-        logs(f'Okay to roll: {msg}', opt='mspace')
+        logs(spaces + f'Okay to roll: {msg}\n')
     else:
         txt = f'{msg} < {service.opts.min_roll_mins} mins'
-        logs(f'Too soon to roll: {txt}', opt=log_space)
+        logs(spaces + f'Too soon to roll: {txt}\n')
         return True         # not an error
 
     return next_to_curr(service)

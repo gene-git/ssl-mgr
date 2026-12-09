@@ -7,6 +7,7 @@ py.install_sources(
      'read_file_time.py',
      'read_write.py',
      'remove_path.py',
+     'text.py',
      'toml.py',
      'utils.py',
   subdir: 'ssl_mgr/utils'

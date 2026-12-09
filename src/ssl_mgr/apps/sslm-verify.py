@@ -8,7 +8,9 @@ Certificate Managerment Tools
 # pylint: disable=invalid-name
 import os
 import sys
+from pathlib import Path
 
+from ssl_mgr.utils import Msg
 from ssl_mgr.crypto_cert import (cert_verify_file)
 from ssl_mgr.crypto_base import (CertInfo, cert_info_from_pem_string)
 from ssl_mgr.utils import read_pem
@@ -18,9 +20,9 @@ def _help():
     """
     usage
     """
-    me = sys.argv[0]
-    print(f'{me} [-h] <dir with cert/chain pem files>')
-    print('  Verify cert using public key from chain.')
+    me = Path(sys.argv[0]).name
+    Msg.msg(f'{me} [-h] <dir with cert/chain pem files>\n', fg='cyan')
+    Msg.msg('  Verifies cert using public key from chain.\n')
 
 
 def _options() -> tuple[str, str]:
@@ -55,7 +57,7 @@ def _options() -> tuple[str, str]:
             chain_file = ''
 
     if not (cert_file and chain_file):
-        print(f'Failed to find cert.pem, chain.pem given {cert_dir}')
+        Msg.msg(f'Failed to find cert.pem, chain.pem given {cert_dir}\n', fg='red')
         sys.exit()
 
     return (cert_file, chain_file)
@@ -66,8 +68,8 @@ def _print_cert_infos(cert_infos: list[CertInfo]):
     Print List of cert info
     """
     for info in cert_infos:
-        info.print(print)
-        print('')
+        info.print()
+        Msg.msg('\n')
 
 
 def read_pem_string(fpath: str) -> str:
@@ -85,28 +87,34 @@ def main():
     """
     Certificate manager
     """
+    Msg.initialize()
     (cert_file, chain_file) = _options()
     (verified, msg) = cert_verify_file(cert_file, chain_file)
-    print('-------------------')
+
+    dashes = 70 * '-' + '\n'
+    Msg.msg(f'{dashes}', fg='green3')
     if verified:
-        print('\tCertificate ** Verified **')
+        Msg.msg('Certificate ** Verified **\n', fg='green3')
+        Msg.msg(f'{dashes}', fg='green3')
     else:
-        print('\tCertificate ** Failed **')
-        print(msg)
+        Msg.msg('Certificate ** Failed **\n', fg='red')
+        Msg.msg(f'{dashes}', fg='green3')
+        Msg.msg(msg + '\n')
 
     #
     # Info on cert
     #
-    print('Certificate Info:')
+    Msg.msg('Certificate Info:\n\n', fg='tan')
     pem = read_pem_string(cert_file)
     cert_infos = cert_info_from_pem_string(pem)
     _print_cert_infos(cert_infos)
 
-    print('\n-------------------')
-    print('Chain Info:')
+    Msg.msg('Chain Info:\n\n', fg='tan')
+
     pem = read_pem_string(chain_file)
     cert_infos = cert_info_from_pem_string(pem)
     _print_cert_infos(cert_infos)
+    Msg.initialize()
 
 
 # -----------------------------------------------------

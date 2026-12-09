@@ -86,9 +86,10 @@ class Service(ServiceData):
     def new_cert(self) -> bool:
         """ generate a new cert for next """
         logger = Log()
+        spaces = 12 * ' '
         expiration_text = get_expiration_text(self, 'curr')
         if expiration_text:
-            logger.logs(expiration_text, opt='mspace')
+            logger.logs(spaces + expiration_text + '\n')
 
         return new_cert(self)
 

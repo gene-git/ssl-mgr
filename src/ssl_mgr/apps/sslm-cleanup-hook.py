@@ -44,9 +44,8 @@ Info includes server names and, if needed, how to restart
 web server and push dns out
 """
 # pylint: disable=invalid-name
-# pylint: disable=R0801
-import os
 import sys
+from pathlib import Path
 
 from ssl_mgr.cbot import CertbotHook
 from ssl_mgr.config import SslOpts
@@ -56,8 +55,7 @@ def _group_service() -> tuple[str, str, str, bool]:
     """
     args must be passed in : group service
     """
-    prog = sys.argv[0]
-    prog = os.path.basename(prog)
+    prog = Path(sys.argv[0]).name
     (group, service, deb) = ('', '', False)
 
     if len(sys.argv) < 3:

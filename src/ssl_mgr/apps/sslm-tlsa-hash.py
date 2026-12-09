@@ -17,7 +17,9 @@ Certificate Managerment Tools
 import os
 import sys
 import subprocess
+from pathlib import Path
 
+from ssl_mgr.utils import Msg
 from ssl_mgr.crypto_base import read_cert_pem
 from ssl_mgr.crypto_hash import pubkey_hash
 
@@ -26,11 +28,10 @@ def _help():
     """
     usage
     """
-    me = sys.argv[0]
-    print(f'{me} [-h] [directory containing cert.pem file(s)]')
-    print('  Reads cert.pem from directory')
-    print('  Generate DANE TLSA Hash directly and using openssl')
-    print('  Displays result ')
+    me = Path(sys.argv[0]).name
+    Msg.msg(f'{me} [-h] <directory with certs>\n', fg='cyan')
+    Msg.msg('  Reads cert.pem in directory and generates DANE TLSA Hash two ways.\n')
+    Msg.msg('  Directly and using openssl and then compares the two\n')
 
 
 def _options() -> str:
@@ -55,7 +56,8 @@ def _options() -> str:
 
     cert_file = os.path.join(cert_dir, 'cert.pem')
     if not os.path.isfile(cert_file):
-        print(f'Error: Missing cert file : {cert_file}')
+        Msg.msg('Error', fg='red')
+        Msg.msg(f' : Missing cert file : {cert_file}\n')
         sys.exit()
 
     return cert_dir
@@ -98,8 +100,9 @@ def _openssl_hash(cert_dir: str) -> str:
     # Get the final output
     (output, error) = proc_3.communicate()
     if error:
-        print('** Error: openssl error:')
-        print(error.decode() + '\n')
+        Msg.msg('Error', fg='red')
+        Msg.msg(' : openssl error:')
+        Msg.msg(error.decode() + '\n')
         return tlsa_hash
 
     if not output:
@@ -131,19 +134,23 @@ def main():
     """
     TLSA Hash Checker
     """
+    Msg.initialize()
     cert_dir = _options()
-
     tlsa_hash = _tlsa_hash(cert_dir)
-
     openssl_hash = _openssl_hash(cert_dir)
 
     if tlsa_hash != openssl_hash:
-        print('** Warning: Mismatched:')
-        print(f' internal: {tlsa_hash}')
-        print(f'  openssl: {openssl_hash}')
+        Msg.msg('Warning', fg='gold1')
+        Msg.msg(' : Mismatched\n')
+        Msg.msg('\tinternal', fg='tan')
+        Msg.msg(f' : {tlsa_hash}\n')
+        Msg.msg('\topenssl', fg='tan')
+        Msg.msg(f' : {openssl_hash}\n')
     else:
-        print('Matched:')
-        print(f'tlsa hash: {tlsa_hash}')
+        Msg.msg('Matched\n', fg='green3')
+        Msg.msg('\ttlsa hash', fg='tan')
+        Msg.msg(f' : {tlsa_hash}\n')
+    Msg.write_html()
 
 
 if __name__ == '__main__':

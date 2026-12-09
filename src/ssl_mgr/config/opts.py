@@ -12,6 +12,7 @@ options:
 """
 # pylint: disable=line-too-long, too-many-statements
 import sys
+from pathlib import Path
 
 type Opt = tuple[str | tuple[str, str], dict[str, str]]
 
@@ -101,6 +102,11 @@ def get_available_options(defaults: dict[str, str]):
                       'action': 'store_true'}
                      ))
 
+    ohelp = 'Style for messages written to stdout: unicode, ascii.color, ascii, html'
+    std_opts.append((('-style', '--style'),
+                     {'help': ohelp}
+                     ))
+
     std_opts.append((('-t', '--test'),
                      {'help': 'Letsencrypt --test-cert',
                       'action': 'store_true'}
@@ -174,7 +180,8 @@ def get_available_options(defaults: dict[str, str]):
     std_opts.sort(key=lambda item: item[0][0].lower())
     dev_opts.sort(key=lambda item: item[0][0].lower())
 
-    prog = sys.argv[0]
+    prog = Path(sys.argv[0]).name
+
     if len(sys.argv) > 1 and sys.argv[1] == 'dev':
         desc = 'SSL Manager Dev Mode'
         epilog = 'For standard options drop "dev" as 1st argument'

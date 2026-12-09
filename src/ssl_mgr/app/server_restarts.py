@@ -55,7 +55,7 @@ def check_depends(changes: GroupChanges, server: ConfDns | ConfServ) -> bool:
                     if got_change:
                         found_change = True
                         txt = f'{domain} => {group_name} {got_svc}'
-                        logs(f'   Changed svc_dep: {txt}')
+                        logs(f' Changed svc_dep: {txt}\n')
             else:
                 # match specific domain
                 group_change = changes.group.get(domain)
@@ -64,7 +64,7 @@ def check_depends(changes: GroupChanges, server: ConfDns | ConfServ) -> bool:
                                                             services)
                     if got_change:
                         found_change = True
-                        logs(f'   Changed svc_dep: {domain} => {got_svc}')
+                        logs(f'   Changed svc_dep: {domain} => {got_svc}\n')
 
         if found_change:
             return True
@@ -73,14 +73,12 @@ def check_depends(changes: GroupChanges, server: ConfDns | ConfServ) -> bool:
         server_depends_set = set(server.depends)
         found = server_depends_set.intersection(changes.any.depends)
         if found:
-            logs(f'   depends triggered {found}')
+            logs(f'   depends triggered {found}\n')
             return True
     return False
 
 
-def _check_restart_needed(ssl_mgr: SslMgrData,
-                          server: ConfDns | ConfServ
-                          ) -> bool:
+def _check_restart_needed(ssl_mgr: SslMgrData, server: ConfDns | ConfServ) -> bool:
     """
     Check if restart needed
     Return True if needed, otherwise False
@@ -106,16 +104,15 @@ def _check_restart_needed(ssl_mgr: SslMgrData,
     # restart needed - Check we have privs to do this
     #
     if not ssl_mgr.opts.root_privs:
-        logs('  Need root privs to restart server')
+        logs(f'{"":>11s}Warning', fg='gold1')
+        logs(' root privs needed to restart server\n')
         if ssl_mgr.opts.debug:
             return True
         return False
     return True
 
 
-def _do_one_restart(ssl_mgr: SslMgrData,
-                    cmds: list[str],
-                    host: str | None = None) -> int:
+def _do_one_restart(ssl_mgr: SslMgrData, cmds: list[str], host: str | None = None) -> int:
     """
     Runs command in cmds (or each command if a list)
         - cmds can be single command or list of commands
@@ -138,20 +135,20 @@ def _do_one_restart(ssl_mgr: SslMgrData,
 
         pargs += this_cmd
         if ssl_mgr.opts.debug:
-            logs(f'  debug: {pargs}')
+            logs('\n')
+            logs(f'  debug: {pargs}\n')
         else:
             test = ssl_mgr.opts.debug
             (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
             if retc != 0:
-                logs(f'Error: restarting {pargs} (see logfile)')
+                logs('\n')
+                logs(f'Error: restarting {pargs} (see logfile)\n')
                 num_fails += 1
 
     return num_fails
 
 
-def _restart_server(ssl_mgr: SslMgrData,
-                    server: ConfDns | ConfServ
-                    ) -> tuple[bool, int, int]:
+def _restart_server(ssl_mgr: SslMgrData, server: ConfDns | ConfServ) -> tuple[bool, int, int]:
     """
     Run restart command on host (local or remote)
     Return (num_fails, num_total)
@@ -176,7 +173,7 @@ def _restart_server(ssl_mgr: SslMgrData,
     num_restarts_tot = 0
     okay = True
     for host in server.servers:
-        logs(f'    {host}')
+        logs(f' {host}')
         num_restarts_tot += 1
 
         #
@@ -191,7 +188,8 @@ def _restart_server(ssl_mgr: SslMgrData,
         if num_fails > 0:
             okay = False
             num_fails_tot += 1
-            log(f'     Restart: {server.restart_cmd} had {num_fails} fails')
+            log('\n')
+            log(f'     Restart: {server.restart_cmd} had {num_fails} fails\n')
 
     return (okay, num_fails_tot, num_restarts_tot)
 
@@ -213,15 +211,18 @@ def server_restarts_non_dns(ssl_mgr: SslMgrData) -> bool:
         if not server:
             continue
 
-        logs(f'  {stype}: ')
+        logs(f'{stype:>8s} :', fg='tan')
         (isokay, fails, tots) = _restart_server(ssl_mgr, server)
+        logs('\n')
         num_fails += fails
         total += tots
         if not isokay:
             okay = False
+    logs('\n')
 
     if not okay or num_fails > 0:
-        logs(f'   Error Server restarts: {num_fails} out of {total} failed')
+        logs('   Error', fg='red')
+        logs(f' : Server restarts: {num_fails} out of {total} failed\n')
 
     return okay
 
@@ -239,10 +240,14 @@ def server_restarts_dns(ssl_mgr: SslMgrData) -> bool:
     restart_needed = _check_restart_needed(ssl_mgr, dns_server)
     if restart_needed:
         domains = ssl_mgr.changes.dns_domains_changed
-        logs(f'  DNS restart for {domains}')
+
+        logs('  DNS restart', fg='tan')
+        logs(f' : {domains}\n')
+
         okay = dns_restart(domains, opts, debug=opts.debug)
         if not okay:
-            logs('   Error DNS restart failed (see logfile)')
+            logs('   Error', fg='red')
+            logs(' : DNS restart failed (see logfile)\n')
     return okay
 
 
@@ -260,11 +265,11 @@ def server_restarts(ssl_mgr: SslMgrData) -> bool:
     logger = Log()
     logs = logger.logs
 
-    logs(' Check non-DNS server reload/restarts')
+    logs('Check non-DNS server reload/restarts\n', fg='dark_goldenrod')
     if not server_restarts_non_dns(ssl_mgr):
         return False
 
-    logs(' Checking DNS server reload/restart')
+    logs('Checking DNS server reload/restart\n', fg='dark_goldenrod')
     if not server_restarts_dns(ssl_mgr):
         return False
     return True

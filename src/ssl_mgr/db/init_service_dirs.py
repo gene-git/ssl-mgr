@@ -21,7 +21,7 @@ def _get_link_targ(link: str) -> str:
 
     logger = Log()
     if not os.path.islink(link):
-        logger.logs(f'Warning {link} not a symlink')
+        logger.logs(f'Warning {link} not a symlink\n')
         return ''
 
     link_targ = os.readlink(link)

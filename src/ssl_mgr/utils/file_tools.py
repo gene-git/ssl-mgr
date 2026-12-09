@@ -8,6 +8,7 @@ import os
 import stat
 import tempfile
 
+from .text import Msg
 from .read_write import open_file
 from .toml import dict_to_toml_string
 
@@ -63,7 +64,7 @@ def write_conf_file(header: str, data_dict: dict[str, Any], path: str):
         conf_str = dict_to_toml_string(data_dict)
         fobj.write(conf_str)
     else:
-        print(f'Failed to write {path}')
+        Msg.msg2('Failed to write', f'{path}\n', fg='red')
         okay = False
 
     # don't need exception check as we successfully created file above.
@@ -217,14 +218,14 @@ def touch(path: str) -> bool:
     if not os.path.exists(path):
         fob = open_file(path, 'w')
         if not fob:
-            print(f'Failed to create {path}')
+            Msg.msg2('Failed to create', f'{path}\n', fg='red')
             return False
         fob.close()
     else:
         try:
             os.utime(path)
         except OSError as err:
-            print(f'Failed to touch {path}: {err}')
+            Msg.msg2('Failed to touch', f'{path}: {err}\n', fg='red')
             return False
     return True
 
@@ -238,7 +239,7 @@ def rename_backup(fpath: str, ext: str) -> bool:
         return False
 
     if not ext:
-        print('Error: rename_backup {fpath} missing ext')
+        Msg.msg2('Error', f'rename_backup {fpath} missing ext\n', fg='red')
         return False
 
     backup = f'{fpath}{ext}'
@@ -246,12 +247,12 @@ def rename_backup(fpath: str, ext: str) -> bool:
         try:
             os.unlink(backup)
         except OSError as err:
-            print(f'Failed to unlink {backup}: {err}')
+            Msg.msg2('Failed to unlink', f'{backup}: {err}\n', fg='red')
             return False
     try:
         os.rename(fpath, backup)
     except OSError as err:
-        print(f'Failed to rename {fpath} to {backup}: {err}')
+        Msg.msg2('Failed to rename', f'{fpath} to {backup} : {err}\n', fg='red')
         return False
 
     return True

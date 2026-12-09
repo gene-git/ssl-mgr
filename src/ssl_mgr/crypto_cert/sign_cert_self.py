@@ -24,9 +24,7 @@ from ssl_mgr.crypto_csr import SslCsrData
 from ._cert_data import CertData
 
 
-def _sign_cert_self(ssl_cert: CertData,
-                    ssl_csr: SslCsrData
-                    ) -> bytes:
+def _sign_cert_self(ssl_cert: CertData, ssl_csr: SslCsrData) -> bytes:
     """
     Self signed root cert - not signed (other than self)
     """
@@ -35,14 +33,14 @@ def _sign_cert_self(ssl_cert: CertData,
 
     svc = ssl_cert.svc
     if not ssl_cert.key:
-        logs('Error: Missing ssl_cert.key for self signed cert')
+        logs('Error: Missing ssl_cert.key for self signed cert\n')
         return b''
     #
     # private key
     #
     privkey_pem = ssl_cert.key.privkey_pem
     if not privkey_pem:
-        logs('Error: Missing private key from for self signed cert')
+        logs('Error: Missing private key from for self signed cert\n')
         return b''
     key = load_pem_private_key(privkey_pem, password=None)
 
@@ -51,7 +49,7 @@ def _sign_cert_self(ssl_cert: CertData,
     #
     csr = ssl_csr.csr
     if not csr:
-        logs('Error: Missing CSR for self signed cert')
+        logs('Error: Missing CSR for self signed cert\n')
         return b''
 
     csr_subject = csr.subject
@@ -61,7 +59,7 @@ def _sign_cert_self(ssl_cert: CertData,
     # Hash type
     #
     if not svc.ca:
-        logs('Error: Missing svc.ca which has digest for self signed cert')
+        logs('Error: Missing svc.ca which has digest for self signed cert\n')
         return b''
 
     digest = svc.ca.digest

@@ -5,7 +5,7 @@
 """
 Convenient info about keys, certs and csrs
 """
-from collections.abc import (Callable)
+# from collections.abc import (Callable)
 
 from .certinfo_data import CertInfoData
 from .certinfo_print import certinfo_print
@@ -18,9 +18,9 @@ class CertInfo(CertInfoData):
     Used to display information about certificates,
     keys and certificate signing requests.
     """
-    def print(self, print_func: Callable[..., None]):
+    def print(self):    # , print_func: Callable[..., None]):
         """
         Display what we have using provided
         log/print function.
         """
-        certinfo_print(self, print_func)
+        certinfo_print(self)

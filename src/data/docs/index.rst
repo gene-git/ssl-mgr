@@ -15,5 +15,6 @@ Ssl-mgr Documentation
     Sections/Dane
     Sections/Configs
     Sections/Using_Tools
+    Sections/Cron
     Sections/PQC
     Sections/Appendix

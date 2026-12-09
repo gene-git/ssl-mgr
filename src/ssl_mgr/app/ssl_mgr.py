@@ -44,7 +44,7 @@ def _check_production_synced(mgr: SslMgr) -> bool:
 
     in_sync = check_production_synced(mgr)
     if not in_sync:
-        logs(' Production resync needed - will update & restart servers')
+        logs(' Production resync needed - will update & restart servers\n')
         mgr.opts.force = True
         mgr.opts.certs_to_prod = True
         mgr.opts.force_server_restarts = True
@@ -60,7 +60,7 @@ def _check_production_synced(mgr: SslMgr) -> bool:
 
     # if not have_semaphore:
     #     if not _create_semaphore_file(semaphore_data, semaphore_file):
-    #         logs(f'Warning: failed to create file : {semaphore_file}')
+    #         logs(f'Warning: failed to create file : {semaphore_file}\n')
 
     return True
 
@@ -98,19 +98,18 @@ def _execute_tasks(ssl_mgr: SslMgr):
     #
     # Each group executes its tasks
     #
-    logs('Start group/domain tasks :', opt='ldash')
+    logs('Start group/domain tasks :\n', adash=True, fg='dark_goldenrod')
     for (grp_name, group) in ssl_mgr.groups.items():
         if not group.do_tasks():
-            logs(f' Errors with {grp_name}')
+            logs(f' Errors with {grp_name}\n')
             ssl_mgr.okay = False
             return False
 
         # keep any changes
         ssl_mgr.changes.add_group_change(grp_name, group.change)
 
-    logs('')
-    logs('Done group tasks:')
-    logs('', opt='ldash')
+    logs('\n✔ Done group tasks:\n', fg='dark_goldenrod')
+
     #
     # Tasks for app level:
     # Order is important
@@ -134,14 +133,14 @@ def _execute_tasks(ssl_mgr: SslMgr):
         return False
 
     if not server_restarts(ssl_mgr):
-        logs('Error: server_restarts failed')
+        logs('Error: server_restarts failed\n')
         ssl_mgr.okay = False
         return False
 
     #
     # Cleanup
     #
-    logsv('Cleanup and release lock')
+    logsv('Cleanup and release lock\n')
     cleanup(ssl_mgr)
     ssl_mgr.lockmgr.release()
 

@@ -7,6 +7,7 @@ Certificate Managerment Test Renew Tool(s)
 # pylint: disable=invalid-name
 # pylint: disable=duplicate-code
 import sys
+from pathlib import Path
 
 from ssl_mgr.config import SslOpts
 
@@ -15,7 +16,7 @@ def _help():
     """
     usage
     """
-    me = sys.argv[0]
+    me = Path(sys.argv[0]).name
     print(f'{me} [-h] issue_expire now_expire')
     print('  Show renew decision')
     print('  issue_expire = expiration days at issue')

@@ -129,7 +129,7 @@ class ServiceData():
 
         else:
             if not ca_info:
-                logs(f'Error: unknown signing CA : {ca_name}')
+                logs(f'Error: unknown signing CA : {ca_name}\n')
                 return False
 
             ca_info_type = ca_info.ca_type.lower()
@@ -145,7 +145,7 @@ class ServiceData():
                 self.ca_certbot.debug = self.opts.debug
 
             else:
-                logs(f'Error: unkown ca_info type : {ca_info_type}')
+                logs(f'Error: unkown ca_info type : {ca_info_type}\n')
                 return False
 
         if self.opts.debug:

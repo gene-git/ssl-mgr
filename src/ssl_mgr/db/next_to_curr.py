@@ -29,7 +29,7 @@ def _has_all_needed_files(path_real: str):
     for item in required:
         file = f'{item}.pem'
         if file not in files_found:
-            logs(f'Error next_to_curr: {file} missing from {path_real}')
+            logs(f'Error next_to_curr: {file} missing from {path_real}\n')
             all_ok = False
     return all_ok
 
@@ -62,7 +62,7 @@ def next_to_curr(db: SslDbData) -> bool:
 
     lnext_path = os.path.join(db.work_dir, lnext)
     if not lnext_path:
-        logs('Error next_to_curr: no "next" link to make "curr"')
+        logs('Error next_to_curr: no "next" link to make "curr"\n')
         return False
     #
     # Before making next the new curr, ensure it has needed files

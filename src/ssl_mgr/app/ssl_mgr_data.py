@@ -60,17 +60,17 @@ class SslMgrData():
         if not self.lockmgr.acquire():
             # Shouldn't happen - should always be able to get lock
             self.okay = False
-            logger.logs('Error : failed to get lock')
+            logger.logs('Error : failed to get lock\n')
             return
 
         if not check_options(self.opts):
             self.okay = False
-            logger.logs('Error: with config/options')
+            logger.logs('Error: with config/options\n')
             return
 
         if not check_options_cbot_hook(self.opts):
             self.okay = False
-            logger.logs('Error: with Certbot config')
+            logger.logs('Error: with Certbot config\n')
             return
 
         #
@@ -86,7 +86,7 @@ class SslMgrData():
             if this_group.okay:
                 self.groups[grp_name] = this_group
             else:
-                logger.logs(f'Error: {grp_name} failed to initialize')
+                logger.logs(f'Error: {grp_name} failed to initialize\n')
                 self.okay = False
                 return
 

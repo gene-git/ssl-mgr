@@ -36,16 +36,16 @@ def _fix_file_permission(certbot: CertbotHookData, token_path: str):
     try:
         os.chmod(token_path, file_mode)
     except OSError as err:
-        logs(f'  Failed to chmod {token_path} : {err}')
+        logs(f'  Failed to chmod {token_path} : {err}\n')
 
     if certbot.uid == 0:
         try:
             os.chown(token_path, http_uid, http_gid)
         except OSError as err:
             txt = f'{http_uid}:{http_gid}: {err}'
-            logs(f'  Failed to chown {token_path} to {txt}')
+            logs(f'  Failed to chown {token_path} to {txt}\n')
     else:
-        logs('  http push needs root to change file owner/group')
+        logs('  http push needs root to change file owner/group\n')
 
 
 def _token_to_webservers(certbot: CertbotHookData,
@@ -121,7 +121,7 @@ def _save_web_tokens(cb_dir: str, web_token_data: str):
         fobj.write(web_token_data)
         fobj.close()
     else:
-        logs(f'Failed to save web_tokes to {web_token_path}')
+        logs(f'Failed to save web_tokes to {web_token_path}\n')
 
 
 def auth_push_http(certbot: CertbotHookData,
@@ -135,7 +135,7 @@ def auth_push_http(certbot: CertbotHookData,
     log = logger.logs
     logs = logger.logs
 
-    logs('    auth_push_http')
+    logs('    auth_push_http\n')
 
     apex_domain = certbot.apex_domain
 
@@ -147,7 +147,7 @@ def auth_push_http(certbot: CertbotHookData,
             continue
 
         (domain, validation, token) = row.split()
-        log(f'  {domain} {validation} {token}')
+        log(f'  {domain} {validation} {token}\n')
 
         #
         # x.apex_domain has its web data served from .../apex_domain/...
@@ -160,13 +160,13 @@ def auth_push_http(certbot: CertbotHookData,
         # Keep the list of token paths so they can be removed in clean up
         web_token_data += token_path + '\n'
 
-        log(f'  {token_path}')
+        log(f'  {token_path}\n')
         if certbot.debug:
             test_token_path = os.path.join(certbot.db.cb_dir, 'tokens')
             make_dir_path(test_token_path)
             test_token_path = os.path.join(test_token_path, token)
-            logs(f'Deb skip: push webserver : {domain} -> {token_path}')
-            logs(f'    copy: {test_token_path}')
+            logs(f'Deb skip: push webserver : {domain} -> {token_path}\n')
+            logs(f'    copy: {test_token_path}\n')
             val_data = validation + 'n'
             write_path_atomic(val_data, test_token_path, log=logs)
             continue
@@ -179,6 +179,6 @@ def auth_push_http(certbot: CertbotHookData,
     # We assume we get all domains for this cert
     # so can use 'w' instead of 'a'
     #
-    logs('  saving web-tokens')
+    logs('  saving web-tokens\n')
     cb_dir = certbot.db.cb_dir
     _save_web_tokens(cb_dir, web_token_data)

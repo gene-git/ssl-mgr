@@ -51,7 +51,7 @@ class _Check:
         group_names_prod: list[str] = _group_list(self.prod_dir)
         for gname in self.group_names:
             if gname not in group_names_prod:
-                logs(f' Mismatch: production group missing {gname}.')
+                logs(f' Mismatch: production group missing {gname}.\n')
                 return False
         return True
 
@@ -71,8 +71,8 @@ class _Check:
 
             same = compare_files(grp_file, prd_file, comment_char=';')
             if not same:
-                logs(f' Mismatch: {grp_file}')
-                logs(f'   vs    : {prd_file}')
+                logs(f' Mismatch: {grp_file}\n')
+                logs(f'   vs    : {prd_file}\n')
                 return False
         return True
 
@@ -114,13 +114,13 @@ def check_production_synced(mgr: SslMgrData):
     logger = Log()
     logs = logger.logs
 
-    logs('Checking production directory is up to date.')
+    logs('  Checking if production directory up to date.\n')
 
     # prep some data
     check = _Check(mgr)
 
     if not check.have_cert_dir:
-        logs(' Skipped: No cert dir. Possibly a new set up.')
+        logs('    : Skipped: No cert dir. Possibly a new set up.\n')
         return True
 
     # list of groups must match
@@ -133,7 +133,7 @@ def check_production_synced(mgr: SslMgrData):
     if not check.certs_synced():
         return False
 
-    logs('  All good.')
+    logs('  ✔ : All good.\n')
 
     return True
 
@@ -171,8 +171,8 @@ def _check_cert_dir(group_dir: str, prod_dir: str, sname: str,
 
     # one absent one is not -> not okay
     if not (cdir_exist and pdir_exist):
-        logs(f' Mismatch: {cdir}')
-        logs(f'   vs    : {pdir}')
+        logs(f' Mismatch: {cdir}\n')
+        logs(f'   vs    : {pdir}\n')
         return False
 
     # both exist - check content.
@@ -185,8 +185,8 @@ def _check_cert_dir(group_dir: str, prod_dir: str, sname: str,
 
         same = compare_files(cert_file, prod_file, comment_char=';')
         if not same:
-            logs(f' Mismatch: {cert_file}')
-            logs(f'   vs    : {prod_file}')
+            logs(f' Mismatch: {cert_file}\n')
+            logs(f'   vs    : {prod_file}\n')
             return False
 
     return True

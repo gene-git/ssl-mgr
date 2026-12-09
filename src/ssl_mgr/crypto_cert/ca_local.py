@@ -41,9 +41,8 @@ class CALocal(CABase):
         db_name = self.db.db_names['curr']
         logger = Log()
         if not db_name:
-            logger.logs('Error: CASelf has no current cert/keys')
+            logger.logs('Error: CASelf has no current cert/keys\n')
             self.okay = False
             return
 
-        self.cert = CertData(db_name, self.svc, self.db,
-                             self.group, ca_name, opts)
+        self.cert = CertData(db_name, self.svc, self.db, self.group, ca_name, opts)

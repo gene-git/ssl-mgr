@@ -22,7 +22,7 @@ def _ssl_svc_to_dict(svc: ServiceConfData) -> dict[str, str]:
     logs = logger.logs
 
     if not svc:
-        logs('Error: missing svc - cannot map input to dict')
+        logs('Error: missing svc - cannot map input to dict\n')
         return dic
 
     for (key, val) in vars(svc).items():
@@ -35,9 +35,7 @@ def _ssl_svc_to_dict(svc: ServiceConfData) -> dict[str, str]:
     return dic
 
 
-def write_svc(svc: ServiceConfData,
-              targ_dir: str,
-              ) -> bool:
+def write_svc(svc: ServiceConfData, targ_dir: str,) -> bool:
     """
     write svc to targ_dir/file
     - we replace svc_dir before writing
@@ -46,7 +44,7 @@ def write_svc(svc: ServiceConfData,
     logs = logger.logs
 
     if not os.path.isdir(targ_dir):
-        logs(f'Error:  write svc : not a directory : {targ_dir}')
+        logs(f'Error:  write svc : not a directory : {targ_dir}\n')
         return False
 
     path = os.path.join(targ_dir, svc.file)

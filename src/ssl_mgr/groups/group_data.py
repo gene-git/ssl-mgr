@@ -48,7 +48,7 @@ class GroupData():
         if not self.ssl_dns.okay:
             logger = Log()
             logs = logger.logs
-            logs('Error: failed initialize primary dns server')
+            logs('Error: failed initialize primary dns server\n')
             self.okay = False
             return
 

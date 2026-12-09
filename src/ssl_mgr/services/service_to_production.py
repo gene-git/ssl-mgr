@@ -34,7 +34,7 @@ def service_to_production(svc: ServiceData, prod_svc_dir: str) -> bool:
     logger = Log()
     logs = logger.logs
 
-    logs(f'  {svc.svc_name} :')
+    logs(f'  {svc.svc_name} :\n', fg='cyan2')
 
     for lname in svc.db.link_names:
         db_name = svc.db.db_names[lname]
@@ -48,7 +48,7 @@ def service_to_production(svc: ServiceData, prod_svc_dir: str) -> bool:
             # Need to stay in sync.
             okay = remove_path(dst)
             if not okay:
-                logs('**warning** - error removeing {dst}')
+                logs(f'**warning** - error removeing {dst}\n')
             continue
         db_dir = os.path.join(svc.db.db_dir, db_name)
 
@@ -61,9 +61,11 @@ def service_to_production(svc: ServiceData, prod_svc_dir: str) -> bool:
         pargs = ['/usr/bin/rsync', '-a', '--delete', '--mkpath', src, dst]
 
         if opts.debug:
-            logs(f'    {pargs}')
+            logs(f'    {pargs}\n')
         else:
-            logs(f'    {lname} {db_name}')
+            logs(f'    {lname}', fg='magenta3')
+            logs(f' {db_name}\n')
+
             test = opts.debug
             (ret, _out, _err) = run_prog(pargs, test=test, verb=True)
             if ret != 0:

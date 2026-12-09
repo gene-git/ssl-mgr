@@ -8,6 +8,7 @@ Certificate Managerment Tools
 """
 # pylint: disable=invalid-name
 import sys
+from ssl_mgr.utils import Msg
 from ssl_mgr.crypto_base import (read_cert, cert_time_to_expire)
 
 
@@ -26,23 +27,26 @@ def main():
     Cert expiration check.
     1 arg - cert file.
     """
+    Msg.initialize()
     cert_files = _parse_args()
     if not cert_files:
-        print('Missing cert_file argument')
+        Msg.msg('Missing cert_file arg\n')
         return
 
     max_days = 30
     for file in cert_files:
         cert = read_cert(file)
         if not cert:
-            print(f'Not a cert : {file}')
+            Msg.msg(f'Not a cert : {file}\n')
             continue
 
         (date_str, days_left) = cert_time_to_expire(cert)
         renew = 'no'
         if days_left < max_days:
             renew = 'yes'
-        print(f'{file} Expires={date_str} ({days_left} days) -> Renew={renew}')
+        Msg.msg(f'{file}', fg='tan')
+        Msg.msg(f' : Expires={date_str} ({days_left} days) -> Renew={renew}\n')
+    Msg.write_html()
 
 
 if __name__ == '__main__':

@@ -77,6 +77,7 @@ def main():
     Certificate manager
      - does http / dns based on application name
        cb-auth-http or cb-auth-dns
+    todo: set output to ascii
     """
     (_prog, group, service, deb) = _group_service()
     # special options

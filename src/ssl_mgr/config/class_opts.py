@@ -18,6 +18,7 @@ configs are ServiceConf files locatd in:
 # pylint: disable=too-many-instance-attributes
 # pylint: disable=too-few-public-methods
 
+from ssl_mgr.utils import Msg
 from .opts_parse import parse_options
 from .conf_read import read_ssl_mgr_conf
 from .dict_to_opts import dict_to_opts
@@ -62,6 +63,10 @@ class SslOpts(SslOptsData):
                         'min_roll_mins': self.min_roll_mins}
             opt_dict = parse_options(defaults)
             dict_to_opts(self, opt_dict)
+
+            Msg.initialize(style=self.style, verb=self.verb)
+        else:
+            Msg.initialize(style='ascii', verb=0)
 
         #
         # If test mode - then append ".test" to prod_cert_dir wi

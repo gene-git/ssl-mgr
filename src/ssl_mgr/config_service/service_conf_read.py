@@ -19,9 +19,7 @@ type SvcSubClass = (ServiceConfData.X509 | ServiceConfData.KeyOpts
                     )
 
 
-def _do_subclass(svc: ServiceConfData,
-                 key: str, val: dict[str, Any]
-                 ) -> bool:
+def _do_subclass(svc: ServiceConfData, key: str, val: dict[str, Any]) -> bool:
     """
     Handle subclasses:
      X609, KeyOPts and CA,
@@ -65,7 +63,7 @@ def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
     logs = logger.logs
 
     if not dic or not isinstance(dic, dict):
-        logs('Error - missing dict - cannot map input to class')
+        logs('Error - missing dict - cannot map input to class\n')
         return False
 
     for (key, val) in dic.items():
@@ -89,7 +87,7 @@ def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
                 one = DaneTls()
                 okay = one.from_list(item)
                 if not okay:
-                    logs('Error parsing Dane TLS item')
+                    logs('Error parsing Dane TLS item\n')
                     return False
                 dane_tls.append(one)
             setattr(svc, key, dane_tls)
@@ -116,19 +114,19 @@ def _check_svc(svc: ServiceConfData, svc_dict: dict[str, Any]) -> bool:
     logs = logger.logs
 
     if not group_file:
-        logs('  svc file missing "group"')
+        logs('  svc file missing "group"\n')
         return False
 
     if not svc_file:
-        logs('  svc file missing "service"')
+        logs('  svc file missing "service"\n')
         return False
 
     if group_file != svc.group:
-        logs(f'  svc group {group_file} expecting {svc.group}')
+        logs(f'  svc group {group_file} expecting {svc.group}\n')
         return False
 
     if svc_file != svc.service:
-        logs(f'  svc service {svc_file} expecting {svc.service}')
+        logs(f'  svc service {svc_file} expecting {svc.service}\n')
         return False
 
     return True
@@ -153,7 +151,7 @@ def read_svc(svc: ServiceConfData,
     path = os.path.join(top_dir, 'conf.d', grp_name, svc.file)
     svc_dict = read_toml_file(path)
     if not svc_dict:
-        logs(f'Error: Failed to read svc file : {path}')
+        logs(f'Error: Failed to read svc file : {path}\n')
         return False
 
     # before mapping svc dict into instance variables - check ok
@@ -161,7 +159,7 @@ def read_svc(svc: ServiceConfData,
         return False
 
     if not _dict_to_ssl_svc(svc, svc_dict):
-        logs(f'Error: Failed to parse svc file : {path}')
+        logs(f'Error: Failed to parse svc file : {path}\n')
         return False
     svc.ftime_ns = get_file_time_ns(path)
     return True

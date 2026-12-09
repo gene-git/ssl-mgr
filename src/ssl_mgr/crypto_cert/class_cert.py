@@ -46,7 +46,7 @@ class SslCert(CertData):
         logs = logger.logs
 
         if not self.svc or not self.key:
-            logs('Error SslCert missing key/svc')
+            logs('Error SslCert missing key/svc\n')
             self.okay = False
             return False
 
@@ -133,7 +133,7 @@ class SslCert(CertData):
 
         if self.opts.verb:
             ca_name = ca_self.ca_info.ca_name
-            logs(f'new_cert_self: ca = {ca_name}')
+            logs(f'new_cert_self: ca = {ca_name}\n')
 
         db_dir = self.db_dir
 

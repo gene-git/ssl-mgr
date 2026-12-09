@@ -3,7 +3,6 @@
 """
 support utils for ssl_mgr
 """
-
 from .read_write import open_file
 from .read_write import read_file
 from .read_write import write_file
@@ -31,5 +30,6 @@ from .toml import write_toml_file
 
 from .cidr import (is_valid_ip4, is_valid_ip6, is_valid_cidr)
 from .class_log import (Log, LogZone)
+from .text import Msg
 
 from .merge import merge_lists

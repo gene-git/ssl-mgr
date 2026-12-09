@@ -119,13 +119,13 @@ def tlsa_update_domain(group: GroupData) -> bool:
         apex_data += '\n'
         okay = write_path_atomic(apex_data, apex_tlsa_path)
         if not okay:
-            logs(f'Error: Failed to open {apex_tlsa_path}')
+            logs(f'Error: Failed to open {apex_tlsa_path}\n')
             return False
 
         # set file time
         if st_mtime > 0:
             os.utime(apex_tlsa_path, ns=(st_atime, st_mtime))
     else:
-        log(f'tlsa: apex domain: {apex_domain} has no tlsa records')
+        log(f'tlsa: apex domain: {apex_domain} has no tlsa records\n')
 
     return True

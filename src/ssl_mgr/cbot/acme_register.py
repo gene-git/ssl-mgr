@@ -70,7 +70,7 @@ def certbot_acct_check(certbot: CertbotHookData, ca_certbot: CACertbot,
     if acct_is_reg:
         return True
 
-    logs(f'  Registering ACME acct {apex_domain}/{service} : {cb_dir}')
+    logs(f'  Registering ACME acct {apex_domain}/{service} : {cb_dir}\n')
 
     #
     # certbot does the work
@@ -80,12 +80,12 @@ def certbot_acct_check(certbot: CertbotHookData, ca_certbot: CACertbot,
     cmd = ['/usr/bin/certbot']
     pargs = cmd + reg_opts
 
-    log(f'Certbot command: {pargs}')
+    log(f'Certbot command: {pargs}\n')
     if not ca_certbot.debug:
         test = certbot.opts.debug
         (ret, _sout, _serr) = run_prog(pargs, test=test, verb=True)
         if ret != 0:
-            logs(f'  Error registering account {apex_domain}/{service}')
+            logs(f'  Error registering account {apex_domain}/{service}\n')
             return False
 
         #
@@ -94,7 +94,7 @@ def certbot_acct_check(certbot: CertbotHookData, ca_certbot: CACertbot,
         #
         le_timeout = 2
         txt = f'Ad hoc sleep before using new account: {le_timeout} secs'
-        logs(f'  {txt}')
+        logs(f'  {txt}\n')
         time.sleep(le_timeout)
 
     return True

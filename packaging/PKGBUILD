@@ -12,22 +12,23 @@ pkgname='ssl-mgr'
 pkgdesc='Manage (re)new certificates and handle DANE TLSA key rollover'
 _gitname='ssl-mgr'
 
-pkgver="8.4.0"
+pkgver="8.5.0"
 pkgrel=1
 url="https://github.com/gene-git/ssl-mgr"
 
 arch=(any)
 license=(GPL-2.0-or-later)
 depends=(
+    bash
+    certbot 
     'python>=3.14' 
-    'python-cryptography' 
-    'python-dnspython' 
-    'python-tomli-w' 
-    'python-dateutil' 
-    'python-lockmgr>=2.1.0' 
-    'python-pyconcurrent'
-    'certbot'
-    'bash'
+    python-cryptography
+    python-dateutil
+    python-dnspython
+    python-lockmgr
+    python-rich
+    python-tomli-w
+    pyconcurrent
 )
 optdepends=(
     'dns_tools: dnssec and dns server manager'

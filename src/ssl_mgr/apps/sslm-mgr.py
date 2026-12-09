@@ -9,16 +9,19 @@ Certificate Managerment Tools
     - Domain
 """
 from ssl_mgr.app import SslMgr
+from ssl_mgr.utils import Msg
 
 
 def main():
     """
     Certificate manager
     """
+    Msg.initialize()
     ssl_mgr = SslMgr()
     okay = ssl_mgr.do_tasks()
     if not okay:
-        print('Failed to perform required task(s)')
+        Msg.msg('Failed to perform required task(s)\n')
+    Msg.write_html()
 
 
 # -----------------------------------------------------

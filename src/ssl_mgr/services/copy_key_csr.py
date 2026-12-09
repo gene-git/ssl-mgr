@@ -34,6 +34,6 @@ def copy_key_csr(db: SslDb, db_src: str, db_dst: str) -> bool:
 
         okay = copy_file_atomic(src_file, dst_file, log=log)
         if not okay:
-            logs(f'Error: Failed to copy {src_file} -> {dst_file}')
+            logs(f'Error: Failed to copy {src_file} -> {dst_file}\n')
 
     return True
