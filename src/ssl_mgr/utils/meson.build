@@ -10,5 +10,6 @@ py.install_sources(
      'text.py',
      'toml.py',
      'utils.py',
+     'yaml.py',
   subdir: 'ssl_mgr/utils'
 )

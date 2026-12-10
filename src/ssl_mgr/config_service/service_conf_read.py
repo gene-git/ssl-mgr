@@ -53,6 +53,34 @@ def _do_subclass(svc: ServiceConfData, key: str, val: dict[str, Any]) -> bool:
     return sub_svc_updated
 
 
+def _parse_dane_tls(dane_config: list[list[str | int]] | list[dict[str, int | str]],
+                    svc: ServiceConfData) -> bool:
+    """
+    Parse the dane_tls key in config. The value cna be in 2 different formats:
+    a) older list[list]
+    b) newer list[dict[str, Any]]
+
+    Result is list[DaneTls] which is saved to svc.dane_tls
+    Returns True if all is well else False
+    """
+    dane_tls_list: list[DaneTls] = []
+
+    for item in dane_config:
+        one = DaneTls()
+        if isinstance(item, list):
+            if not one.from_list(item):
+                return False
+            dane_tls_list.append(one)
+
+        if isinstance(item, dict):
+            if not one.from_dict(item):
+                return False
+            dane_tls_list.append(one)
+
+    svc.dane_tls = dane_tls_list
+    return True
+
+
 def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
     """
     dic is read in from toml input file and mapped
@@ -79,18 +107,13 @@ def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
                 continue
 
         #
-        # dane_tls: map list[list] to list[DaneTls]
+        # dane_tls map to list[DaenTls]
         #
         if key == 'dane_tls' and isinstance(val, list):
-            dane_tls: list[DaneTls] = []
-            for item in val:
-                one = DaneTls()
-                okay = one.from_list(item)
-                if not okay:
-                    logs('Error parsing Dane TLS item\n')
-                    return False
-                dane_tls.append(one)
-            setattr(svc, key, dane_tls)
+            if not _parse_dane_tls(val, svc):
+                logs('Error', fg='red')
+                logs(' : parsing Dane TLS config\n')
+                return False
             continue
 
         #

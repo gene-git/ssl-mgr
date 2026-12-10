@@ -6,12 +6,25 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 8.5.0 (2026-12-09)
-	112 commits.
+	2.2.0 (2024-03-29) -> 8.6.0 (2026-12-10)
+	114 commits.
 
 Commits
 =======
 
+
+* 2026-12-10  : **8.6.0**
+
+.. code-block:: text
+
+              - **8.6.0**
+                * Fix html output
+                  Long lines were wrapped at 80 columns.
+ 2026-12-09   ⋯
+
+.. code-block:: text
+
+              - rst format fix for Changes-recent.rst
 
 * 2026-12-09  : **8.5.0**
 
@@ -34,7 +47,7 @@ Commits
                   - New dependency python-rich
                   - Note that while this touches a lot of files most are trivial changes to output loggin/messaging
 
-* 2026-12-05  : **8.4.0, origin/master**
+* 2026-12-05  : **8.4.0**
 
 .. code-block:: text
 

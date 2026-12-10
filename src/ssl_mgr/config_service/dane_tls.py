@@ -5,6 +5,7 @@ TLSA data communiation class
 """
 # pylint: disable=too-few-public-methods, too-many-instance-attributes
 # pylint: disable=too-few-public-methods
+from ssl_mgr.utils import Log
 
 
 class DaneTls:
@@ -23,7 +24,7 @@ class DaneTls:
         """
         Map config list format to our data.
 
-        Config file has each item as a list :
+        Older config file has each item as a list :
            [port, proto, usage, selector, match_type, subtype]
         and subtype is optional
         """
@@ -42,5 +43,31 @@ class DaneTls:
         self.match_type = int(items[4])
         if len(items) > 5:
             self.subtype = str(items[5])
+
+        return True
+
+    def from_dict(self, items: dict[str, str | int]) -> bool:
+        """
+        Map config list format to our data.
+
+        Config file has each item as a dictionary:
+        with keys: (port: , proto, usage, selector, match_type, subtype)
+        and subtype is optional
+        """
+        if not items:
+            return True
+
+        keys = ('port', 'proto', 'usage', 'selector', 'match_type', 'subtype')
+
+        value: int | str | None = ''
+        num_values: int = 0
+        for key in keys:
+            if value := items.get(key) is not None:
+                setattr(self, key, value)
+                num_values += 1
+
+        if num_values < 5:
+            Log().logs('Warnning', fg='yellow')
+            Log().logs(f' : dane_tls has {num_values} elemnts, but should be >= 5\n')
 
         return True

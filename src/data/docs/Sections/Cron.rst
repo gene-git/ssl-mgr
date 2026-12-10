@@ -20,7 +20,7 @@ to have a similar appearance to how the output appears when run in a terminal.
 
 To get html formatted output from cron use a crontab file along these lines::
 
-    CONTENT_TYPE="text/html; charset=utf-8
+    CONTENT_TYPE="text/html; charset=utf-8"
     30 14 * * * root /usr/bin/sslm-mgr --style html -renew
     30 17 * * * root /usr/bin/sslm-mgr --style html -roll
     CONTENT_TYPE="text/plain; charset=utf-8"

@@ -124,6 +124,30 @@ def read_file(targ_dir: str, file: str, verb: bool = False) -> str:
     return ''
 
 
+def read_file_path(fpath: str, verb: bool = False) -> str:
+    """
+    Read a text file
+    """
+    if not fpath:
+        return ''
+
+    data: str = ''
+    try:
+        fobj = open_file(fpath, 'r')
+        if not fobj:
+            if verb:
+                Msg.msg(f'Failed to read {fpath}\n', fg='red')
+            return ''
+
+        data = fobj.read()
+
+    except OSError as err:
+        if verb:
+            Msg.msg(f'Error with file {fpath} : {err}\n', fg='red')
+        data = ''
+    return data
+
+
 def copy_file(src_dir: str, file: str, targ_dir: str) -> bool:
     """
     Copy file from src_dir to targ_dir

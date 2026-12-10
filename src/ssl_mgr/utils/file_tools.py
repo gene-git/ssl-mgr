@@ -269,3 +269,42 @@ def get_file_time_ns(fpath: str) -> int:
         return -1
 
     return fstat.st_mtime_ns
+
+
+def get_flist_recurse(indir: str) -> tuple[list[str], list[str]]:
+    """
+    Read directory and return list of files or links (not dirs)
+
+    If recurse is true then can only return full paths.
+
+    :param indir: The direcory to scan
+    :returns: A tuple of (list of files, list of links)
+    """
+    flist: list[str] = []
+    llist: list[str] = []
+
+    if os.path.islink(indir):
+        llist.append(indir)
+        return (flist, llist)
+
+    if os.path.isfile(indir):
+        flist.append(indir)
+        return (flist, llist)
+
+    if os.path.isdir(indir):
+        try:
+            scan = os.scandir(indir)
+        except OSError:
+            return (flist, llist)
+
+        for item in scan:
+            if item.is_file():
+                flist.append(item.path)
+            elif item.is_symlink():
+                llist.append(item.path)
+            elif item.is_dir():
+                (this_flist, this_llist) = get_flist_recurse(item.path)
+                flist += this_flist
+                llist += this_llist
+        scan.close()
+    return (flist, llist)

@@ -1,6 +1,11 @@
 Recent Updates
 ==============
 
+**8.6.0**
+
+* Fix html output 
+  Long lines were wrapped at 80 columns.
+
 **8.5.0**
 
 * Better output 
@@ -12,7 +17,7 @@ Recent Updates
   If using cron that sends email (cronie or fcrontab) you can now have that
   use html. For example, this crontab file using::
 
-    CONTENT_TYPE="text/html; charset=utf-8
+    CONTENT_TYPE="text/html; charset=utf-8"
     30 14 * * * root /usr/bin/sslm-mgr --style html -renew
     30 17 * * * root /usr/bin/sslm-mgr --style html -roll
 

@@ -33,9 +33,9 @@ class Text:
     Test message via rich.
     verb >= message verb level to be output
     """
-    def __init__(self, style: str = '', highlight: bool = False, verb: int = 0):
+    def __init__(self, style: str = '', verb: int = 0):
         self.style: str = ''
-        self.highlight: bool = highlight
+        self.highlight: bool = False
         self._init_console(style)
         self.verb: int = verb
 
@@ -54,18 +54,20 @@ class Text:
 
         match self.style:
             case 'html':
-                self.console = Console(file=io.StringIO(), record=True, highlight=self.highlight)
+                self.console = Console(file=io.StringIO(), record=True,
+                                       highlight=self.highlight, soft_wrap=True)
 
             case 'unicode':
-                self.console = Console(record=False, highlight=self.highlight)
+                self.console = Console(record=False, highlight=self.highlight, soft_wrap=True)
 
             case 'ascii.color':
                 file = make_ascii_stream(sys.stdout)
-                self.console = Console(file=file, record=False, highlight=self.highlight)
+                self.console = Console(file=file, record=False, highlight=self.highlight, soft_wrap=True)
 
             case 'ascii':
                 file = make_ascii_stream(sys.stdout)
-                self.console = Console(file=file, color_system=None, record=False, highlight=self.highlight)
+                self.console = Console(file=file, color_system=None, record=False,
+                                       highlight=self.highlight, soft_wrap=True)
 
             case _:
                 self.console = Console()
