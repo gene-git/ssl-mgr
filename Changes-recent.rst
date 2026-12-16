@@ -1,6 +1,10 @@
 Recent Updates
 ==============
 
+**9.1.0**
+
+* Fix: Sans not displayed for newer certs without X509 Subject
+
 **9.0.3**
 
 * Improve --status output formatt of list of SANs

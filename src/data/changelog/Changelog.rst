@@ -6,20 +6,26 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 9.0.3 (2026-12-16)
-	116 commits.
+	2.2.0 (2024-03-29) -> 9.1.0 (2026-12-16)
+	117 commits.
 
 Commits
 =======
 
 
-* 2026-12-16  : **9.0.3**
+* 2026-12-16  : **9.1.0**
+
+.. code-block:: text
+
+              - **9.1.0**  Fix: Sans not displayed for newer certs without X509 Subject
+
+* 2026-12-16  : **9.0.3, origin/master**
 
 .. code-block:: text
 
               - 9.0.3** Improve --status output formatt of list of SANs
 
-* 2026-12-16  : **9.0.2, origin/master**
+* 2026-12-16  : **9.0.2**
 
 .. code-block:: text
 

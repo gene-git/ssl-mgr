@@ -88,8 +88,7 @@ def get_sans(extensions: Extensions) -> list[str]:
         return san_names
 
     try:
-        sans_ext = extensions.get_extension_for_class(
-                x509.SubjectAlternativeName)
+        sans_ext = extensions.get_extension_for_class(x509.SubjectAlternativeName)
         if sans_ext:
             sans = sans_ext.value
             if sans:
@@ -257,7 +256,9 @@ def cert_info(cert: x509.Certificate) -> CertInfo:
     if cert.subject:
         info.subject_rfc4514 = cert.subject.rfc4514_string()
         info.subject_CN = get_name_field(cert.subject, NameOID.COMMON_NAME)
-        info.sans = get_sans(cert.extensions)
+
+    # sans (newer certs may not have cert.subject)
+    info.sans = get_sans(cert.extensions)
 
     # public key info
     subinfo = key_info(cert.public_key())
