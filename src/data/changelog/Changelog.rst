@@ -6,14 +6,20 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 9.0.2 (2026-12-16)
-	115 commits.
+	2.2.0 (2024-03-29) -> 9.0.3 (2026-12-16)
+	116 commits.
 
 Commits
 =======
 
 
-* 2026-12-16  : **9.0.2**
+* 2026-12-16  : **9.0.3**
+
+.. code-block:: text
+
+              - 9.0.3** Improve --status output formatt of list of SANs
+
+* 2026-12-16  : **9.0.2, origin/master**
 
 .. code-block:: text
 
@@ -63,7 +69,7 @@ Commits
                   Note that comments are lost in the auto conversion process but they remain
                   in the backed up original files.
 
-* 2026-12-10  : **8.6.0, origin/master**
+* 2026-12-10  : **8.6.0**
 
 .. code-block:: text
 

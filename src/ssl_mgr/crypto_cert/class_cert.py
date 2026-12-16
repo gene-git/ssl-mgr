@@ -131,7 +131,7 @@ class SslCert(CertData):
 
         if self.opts.verb:
             ca_name = ca_self.ca_info.ca_name
-            logs(f'new_cert_self: ca = {ca_name}\n')
+            logs(f'    new_cert_self: ca = {ca_name}\n')
 
         db_dir = self.db_dir
 

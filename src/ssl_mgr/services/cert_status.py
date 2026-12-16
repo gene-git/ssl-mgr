@@ -5,6 +5,7 @@
 """
 # pylint: disable=invalid-name
 from ssl_mgr.utils import Log
+from ssl_mgr.utils import wrap_text_lines
 
 from ._service_data import ServiceData
 
@@ -48,8 +49,9 @@ def cert_status(svc: ServiceData) -> bool:
             logs(f' : {info.pubkey_info}\n')
 
             if svc.opts.verb:
+                sans_formatted: str = wrap_text_lines(info.sans, 80, 24 * ' ')
                 logs(f'{space} {"sans":>12s}', fg='tan')
-                logs(f' : {info.sans}\n')
+                logs(f' : {sans_formatted}\n')
                 logs(f'{space} {"sig_algo":>12s}', fg='tan')
                 logs(f' : {info.sig_algo}\n')
     return True

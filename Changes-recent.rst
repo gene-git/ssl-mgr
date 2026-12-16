@@ -1,6 +1,10 @@
 Recent Updates
 ==============
 
+**9.0.3**
+
+* Improve --status output formatt of list of SANs
+
 **9.0.2**
 
 * Code review, code improvements and bug fixes
@@ -9,7 +13,7 @@ Recent Updates
   - Fix: Local CA: AKI from issuer public key.
   - Improve KeyUsage elements.
   - Fix: Empty X509 attributes skipped 
-  - Fix: Leaf not_valid_after' now clamped to issuing CA's not_valid_after
+  - Fix: Leaf not_valid_after now clamped to issuing CAs not_valid_after
   - Fix: Bug with http-01 with local/remote mixed up.
   - Fix: Bug with some internal state change tracking.
   - Fix: With random renew option, random was inadvertently drawn twice.
