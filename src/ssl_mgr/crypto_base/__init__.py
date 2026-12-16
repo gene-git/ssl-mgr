@@ -4,11 +4,11 @@
 Hashing
 """
 from .crypto_types import AnyKey
-# from .crypto_types import valid_pubkey_type
 from .crypto_types import valid_prvkey_type
 from .crypto_types import sign_with_hash
 from .crypto_types import KeyTypePub
 from .crypto_types import KeyTypePrv
+from .crypto_types import (ec_curve_lookup, ec_curve_names)
 
 
 from .save_pem import read_cert

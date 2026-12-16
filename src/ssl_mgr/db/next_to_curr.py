@@ -5,45 +5,48 @@
 """
 # pylint: disable=invalid-name
 import os
+from pathlib import Path
 
 from ssl_mgr.utils import current_date_time_str
-from ssl_mgr.utils import dir_list
-from ssl_mgr.utils import write_path_atomic
+from ssl_mgr.utils import write_path_text_atomic
 from ssl_mgr.utils import Log
 
-from ._db_data import SslDbData
+from .db_data import SslDbData
 
 
-def _has_all_needed_files(path_real: str):
+def _has_all_needed_files(next_path: Path) -> bool:
     """
-    Check that this path holds iall the requierdd files:
+    Check that this path holds all the required files:
      - privkey. cert, chain, fullchain, csr and bundle
     """
+    logs = Log.logs
     all_ok = True
+
     required = ('privkey', 'cert', 'csr', 'chain', 'fullchain', 'bundle')
 
-    (files_found, _dirs, _lnks) = dir_list(path_real)
-
-    logger = Log()
-    logs = logger.logs
-    for item in required:
-        file = f'{item}.pem'
-        if file not in files_found:
-            logs(f'Error next_to_curr: {file} missing from {path_real}\n')
+    for file in required:
+        file_path = next_path / f'{file}.pem'
+        if not file_path.exists():
             all_ok = False
+            logs(f'Error next_to_curr: {file} missing from {next_path}\n')
     return all_ok
 
 
-def _add_info_file(svc_name: str, fpath: str) -> bool:
+def _add_info_file(svc_name: str, fpath: Path) -> bool:
     """
     Add file to fpath with current date time
     """
-    logger = Log()
-    info_path = os.path.join(fpath, 'info')
+    logs = Log.logs
+
+    info_path = fpath / 'info'
+
     data = f'# {svc_name} rolled to curr : '
     data += current_date_time_str() + '\n'
-    okay = write_path_atomic(data, info_path, log=logger.logs)
-    return okay
+    err: str = write_path_text_atomic(data, info_path)
+    if err:
+        logs(err)
+        return False
+    return True
 
 
 def next_to_curr(db: SslDbData) -> bool:
@@ -57,11 +60,12 @@ def next_to_curr(db: SslDbData) -> bool:
     lprev = 'prev'
     lnext = 'next'
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
-    lnext_path = os.path.join(db.work_dir, lnext)
-    if not lnext_path:
+    work_dir_path = Path(db.work_dir)
+
+    lnext_path = work_dir_path / lnext
+    if not lnext_path.is_symlink():
         logs('Error next_to_curr: no "next" link to make "curr"\n')
         return False
     #
@@ -73,15 +77,29 @@ def next_to_curr(db: SslDbData) -> bool:
     curr_b4 = db.db_names[lcurr]
     next_b4 = db.db_names[lnext]
 
-    lcurr_path = os.path.join(db.work_dir, lcurr)
-    lprev_path = os.path.join(db.work_dir, lprev)
-    if os.path.exists(lcurr_path):
-        if os.path.exists(lprev_path):
-            os.unlink(lprev_path)
-        os.rename(lcurr_path, lprev_path)
-        db.db_names[lprev] = curr_b4
+    lcurr_path = work_dir_path / lcurr
+    lprev_path = work_dir_path / lprev
 
-    os.rename(lnext_path, lcurr_path)
+    #
+    # Each step is an atomic os.replace() so 'curr' always exists:
+    #  1) prev -> target of curr (new symlink renamed over prev)
+    #  2) next renamed over curr
+    #
+    try:
+        if lcurr_path.is_symlink():
+            curr_targ = lcurr_path.readlink()
+            tmp_path = work_dir_path / f'.{lprev}.tmp'
+            tmp_path.unlink(missing_ok=True)
+            tmp_path.symlink_to(curr_targ)
+            os.replace(tmp_path, lprev_path)
+            db.db_names[lprev] = curr_b4
+
+        os.replace(lnext_path, lcurr_path)
+
+    except OSError as exc:
+        logs(f'Error next_to_curr: {exc}\n')
+        return False
+
     db.db_names[lcurr] = next_b4
     db.db_names[lnext] = ''
 

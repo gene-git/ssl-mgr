@@ -4,14 +4,21 @@
 Generate TLSA resource record file(s)
 """
 # pylint: disable=too-many-locals,invalid-name
-import os
+from pathlib import Path
 
 from ssl_mgr.utils import Log
-from ssl_mgr.utils import write_path_atomic
+from ssl_mgr.utils import write_path_text_atomic
+from ssl_mgr.utils import is_valid_cidr
 from ssl_mgr.dns_base import (SslDns, dns_tlsa_record_format)
 from ssl_mgr.crypto_cert import SslCert
 
 from .tlsa_info import TlsaItem
+
+
+def _fqdn(name: str) -> str:
+    """ lower case with trailing period """
+    name = name.strip().lower()
+    return name if name.endswith('.') else name + '.'
 
 
 def _match_type_to_hash_name(match_type: int) -> str:
@@ -39,8 +46,8 @@ def _tlsa_update_one(cert: SslCert, tlsa_item: TlsaItem) -> list[str]:
 
     ssl_dns: SslDns = tlsa_item.ssl_dns
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
+
     ssl_svc = cert.svc
     dane_tls = ssl_svc.dane_tls
 
@@ -63,17 +70,19 @@ def _tlsa_update_one(cert: SslCert, tlsa_item: TlsaItem) -> list[str]:
     #
     mx_hosts: list[str] = []
     for (_prio, mx_host) in ssl_dns.mx_hosts.items():
-        mx_hosts.append(mx_host)
+        mx_hosts.append(_fqdn(mx_host))
 
     #
-    # Make list of san domains (with traling period same as mx_hosts)
+    # Make list of san domains (with trailing period same as mx_hosts)
+    #  - IP addresses and wildcards cannot have TLSA records
     #
-    # san_list: list[str] = ssl_svc.x509.sans
     san_list: list[str] = []
     for dom in ssl_svc.x509.sans:
-        if not dom.endswith('.'):
-            dom += '.'
-        san_list.append(dom)
+        if dom.startswith('*') or is_valid_cidr(dom):
+            continue
+        san_list.append(_fqdn(dom))
+
+    apex_fqdn = _fqdn(apex_domain)
 
     for one in dane_tls:
         #
@@ -86,7 +95,7 @@ def _tlsa_update_one(cert: SslCert, tlsa_item: TlsaItem) -> list[str]:
         #
         subdomains = san_list
 
-        if one.subtype.upper() == 'MX' or one.port == 25:
+        if str(one.subtype).upper() == 'MX' or int(one.port) == 25:
             subdomains = mx_hosts
 
         hash_name = _match_type_to_hash_name(one.match_type)
@@ -113,7 +122,7 @@ def _tlsa_update_one(cert: SslCert, tlsa_item: TlsaItem) -> list[str]:
         #
         # Apex domain
         #
-        rec = f'_{one.port}._{one.proto}.{apex_domain}. {ttl} IN TLSA {tlsa_rdata}'
+        rec = f'_{one.port}._{one.proto}.{apex_fqdn} {ttl}IN TLSA {tlsa_rdata}'
         dns_rr.append(rec)
 
         #
@@ -122,11 +131,14 @@ def _tlsa_update_one(cert: SslCert, tlsa_item: TlsaItem) -> list[str]:
 
         # loop on apex + mx domains
         #
+        done: set[str] = {apex_fqdn}
         for subdomain in subdomains:
-            if subdomain != apex_domain:
-                tls_key = f'_{one.port}._{one.proto}.{subdomain}'
-                rec = f'{tls_key} {ttl} IN TLSA {tlsa_rdata}'
-                dns_rr.append(rec)
+            if subdomain in done:
+                continue
+            done.add(subdomain)
+            tls_key = f'_{one.port}._{one.proto}.{subdomain}'
+            rec = f'{tls_key} {ttl}IN TLSA {tlsa_rdata}'
+            dns_rr.append(rec)
     return dns_rr
 
 
@@ -141,15 +153,14 @@ def tlsa_generate_file(tlsa_item: TlsaItem) -> bool:
         # nothing to do
         return True
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     apex_domain = tlsa_item.apex_domain
     lname = tlsa_item.lname
     db = tlsa_item.db
 
     db_name = db.db_names[lname]
-    cert = tlsa_item.cert[db_name]
+    cert = tlsa_item.cert.get(db_name)
     if not cert:
         txt = f'{apex_domain} : {tlsa_item.svc_name} {tlsa_item.lname}'
         logs(f'Error: tlsa update: missing cert {txt}\n')
@@ -162,17 +173,15 @@ def tlsa_generate_file(tlsa_item: TlsaItem) -> bool:
     # save tlsa records file in own db dir
     #
     tls_file = 'tlsa.rr'
-    db_dir = db.db_dir
-    tls_path = os.path.join(db_dir, db_name, tls_file)
+    tls_path: Path = Path(db.db_dir) / db_name / tls_file
 
     # Gather the data to write
     rr_data = f';;\n;; tlsa {apex_domain} {tlsa_item.svc_name} {db_name}\n;;\n'
     rr_data += '\n'.join(dns_rr) + '\n'
 
-    okay = write_path_atomic(rr_data, tls_path)
-
-    if not okay:
+    error: str = write_path_text_atomic(rr_data, tls_path)
+    if error:
+        logs(error)
         logs(f'Error: writing {tls_path}\n')
         return False
-
     return True

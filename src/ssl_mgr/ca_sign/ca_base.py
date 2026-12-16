@@ -34,7 +34,7 @@ class CABase():
         self.group: str = 'ca'
         self.service: str = ''
         self.ca_info: CAInfo = ca_info
-        self.svc: ServiceConf
+        self.svc: ServiceConf | None = None
         self.opts: SslOpts = opts
         self.ca_sign_type: CaSignType = ca_sign_type
         # self.cert: CertData | None = None

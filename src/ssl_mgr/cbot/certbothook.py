@@ -15,12 +15,11 @@ class CertbotHook(CertbotHookData):
     """
     Used by certbot hook which has less info than when loaded by ssl-mgr
     """
-    def auth_hook(self):
+    def auth_hook(self) -> bool:
         """
         when run as hook
         """
-        result = auth_hook(self)
-        return result
+        return auth_hook(self)
 
     def cleanup_hook(self):
         """

@@ -14,7 +14,6 @@ Certificate Managerment Tools
 """
 # pylint: disable=invalid-name
 # pylint: disable=duplicate-code
-import os
 import sys
 import subprocess
 from pathlib import Path
@@ -54,12 +53,11 @@ def _options() -> str:
     if len(argv) > 0:
         cert_dir = argv[0]
 
-    cert_file = os.path.join(cert_dir, 'cert.pem')
-    if not os.path.isfile(cert_file):
+    cert_file_path = Path(cert_dir) / 'cert.pem'
+    if not cert_file_path.is_file():
         Msg.msg('Error', fg='red')
-        Msg.msg(f' : Missing cert file : {cert_file}\n')
+        Msg.msg(f' : Missing cert file : {cert_file_path}\n')
         sys.exit()
-
     return cert_dir
 
 
@@ -73,7 +71,9 @@ def _openssl_hash(cert_dir: str) -> str:
     # pylint: disable=consider-using-with
     tlsa_hash: str = ''
 
-    cert_file = os.path.join(cert_dir, 'cert.pem')
+    cert_file_path = Path(cert_dir) / 'cert.pem'
+    cert_file = str(cert_file_path)
+
     pargs_1 = ['/usr/bin/openssl', 'x509', '-in', cert_file, '-pubkey', '-noout']
     pargs_2 = ['/usr/bin/openssl', 'pkey', '-pubin', '-outform', 'der']
     pargs_3 = ['/usr/bin/openssl', 'dgst', '-sha256']

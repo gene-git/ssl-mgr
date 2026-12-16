@@ -26,7 +26,7 @@ for one or more domains.
 
 There are 3 kinds of configs.
 
-**ssl-mgr.conf**
+**ssl-mgr.yaml**
 
 This is the top level config which has the list of active apex domains and for each
 domain a list of services for that domain. Each service produces one certificate.
@@ -45,7 +45,7 @@ issued by Letsencrypt.
 
 The service configs reside in a directory under its apex domain.
 
-**ca-info.conf**
+**ca-info.yaml**
 
 Information about each Certifice Authority is defined in this file.
 

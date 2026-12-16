@@ -3,54 +3,58 @@
 """
 Certificate Tools
 """
-import os
+from pathlib import Path
 from typing import (Any)
 
 from ssl_mgr.utils import Log
-from ssl_mgr.utils import read_toml_file
+from ssl_mgr.utils import read_config_path
 from ssl_mgr.utils import get_file_time_ns
 
 from .dane_tls import DaneTls
 from .service_conf_data import (ServiceConfData)
 
 
-type SvcSubClass = (ServiceConfData.X509 | ServiceConfData.KeyOpts
-                    | ServiceConfData.CA
-                    )
+type SvcSubClass = ServiceConfData.X509 | ServiceConfData.KeyOpts | ServiceConfData.CA
+
+_DEPRECATED_KEYS = ('renew_expire_days', 'renew_expire_days_spread')
 
 
 def _do_subclass(svc: ServiceConfData, key: str, val: dict[str, Any]) -> bool:
     """
     Handle subclasses:
-     X609, KeyOPts and CA,
+     X509, KeyOpts and CA,
 
-    Returns True if sub class updated else False.
+    Returns True if key is one of these (and sub class was updated) else False.
 
     Note: sub_svc is svc.<key_lower>
-          So updating sub_svc updates svc itsef.
+          So updating sub_svc updates svc itself.
     """
-    sub_svc_updated: bool = False
+    sub_svc: SvcSubClass | None = None
 
-    sub_svc: SvcSubClass | None
-    key_low = key.lower()
+    if key == 'X509':
+        sub_svc = svc.x509
 
-    if key in ('X509', 'KeyOpts'):
-        sub_svc = getattr(svc, key_low)
+    elif key == 'KeyOpts':
+        sub_svc = svc.keyopts
 
     elif key == 'CA':
         svc.ca = svc.CA()
         sub_svc = svc.ca
 
-    if sub_svc:
-        #
-        # Fill sub class from sub dictionary
-        #
-        sub_svc_updated = True
-        for (subkey, subval) in val.items():
-            if subkey == 'rsa_bits' and isinstance(subval, str):
-                subval = int(subval)
-            setattr(sub_svc, subkey, subval)
-    return sub_svc_updated
+    if sub_svc is None:
+        return False
+
+    known = vars(sub_svc)
+    for (subkey, subval) in val.items():
+        if subkey not in known:
+            Log.logs(f'  Warning: {svc.group}/{svc.service}: unknown {key} item "{subkey}" ignored\n')
+            continue
+        if subkey in ('rsa_bits', 'sign_end_days') and isinstance(subval, str):
+            subval = int(subval)
+        if subkey == 'sans' and subval is None:
+            subval = []
+        setattr(sub_svc, subkey, subval)
+    return True
 
 
 def _parse_dane_tls(dane_config: list[list[str | int]] | list[dict[str, int | str]],
@@ -67,6 +71,7 @@ def _parse_dane_tls(dane_config: list[list[str | int]] | list[dict[str, int | st
 
     for item in dane_config:
         one = DaneTls()
+        # old uses list - can we delete?
         if isinstance(item, list):
             if not one.from_list(item):
                 return False
@@ -83,12 +88,11 @@ def _parse_dane_tls(dane_config: list[list[str | int]] | list[dict[str, int | st
 
 def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
     """
-    dic is read in from toml input file and mapped
+    dic is read in from yaml input file and mapped
     into instance of ServiceConf.
     keys 'Org', 'Ca' and 'Dane' are mapped to corresponding class
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not dic or not isinstance(dic, dict):
         logs('Error - missing dict - cannot map input to class\n')
@@ -100,11 +104,10 @@ def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
         #
         # key_low = key.lower()
         if isinstance(val, dict):
-            sub_svc_updated = _do_subclass(svc, key, val)
-            if sub_svc_updated:
-                # install it (already installed)
-                # setattr(svc, key_low, sub_svc)
+            if _do_subclass(svc, key, val):
                 continue
+            logs(f'  Warning: {svc.group}/{svc.service}: unknown section "{key}" ignored\n')
+            continue
 
         #
         # dane_tls map to list[DaenTls]
@@ -117,8 +120,15 @@ def _dict_to_ssl_svc(svc: ServiceConfData, dic: dict[str, Any]) -> bool:
             continue
 
         #
-        # all other variables
+        # all other variables (must be known)
         #
+        if key in _DEPRECATED_KEYS:
+            logs(f'  Note: {svc.group}/{svc.service}: "{key}" is no longer used (see renew_info)\n')
+            continue
+
+        if not hasattr(svc, key) or key in ('opts', 'x509', 'keyopts', 'ca'):
+            logs(f'  Warning: {svc.group}/{svc.service}: unknown item "{key}" ignored\n')
+            continue
         setattr(svc, key, val)
     return True
 
@@ -133,8 +143,7 @@ def _check_svc(svc: ServiceConfData, svc_dict: dict[str, Any]) -> bool:
     group_file = svc_dict.get('group')
     svc_file = svc_dict.get('service')
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not group_file:
         logs('  svc file missing "group"\n')
@@ -155,24 +164,32 @@ def _check_svc(svc: ServiceConfData, svc_dict: dict[str, Any]) -> bool:
     return True
 
 
-def read_svc(svc: ServiceConfData,
-             top_dir: str,
-             grp_name: str,
-             svc_name: str,
-             ) -> bool:
+def read_svc(svc: ServiceConfData, top_dir: str, grp_name: str, svc_name: str) -> bool:
     """
     read svc from file
-     - toml format
+     - yaml format
     """
     svc.group = grp_name
     svc.service = svc_name
     svc.file = svc_name
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
-    path = os.path.join(top_dir, 'conf.d', grp_name, svc.file)
-    svc_dict = read_toml_file(path)
+    group_path: Path = Path(top_dir) / 'conf.d' / grp_name
+
+    found: bool = False
+    path: Path = group_path
+    for ext in ('.yaml', ''):
+        path = group_path / f'{svc.file}{ext}'
+        if path.is_file():
+            found = True
+            break
+
+    if not found:
+        logs(f'Error: Failed to find svc file : {path}\n')
+        return False
+
+    svc_dict = read_config_path(path)
     if not svc_dict:
         logs(f'Error: Failed to read svc file : {path}\n')
         return False

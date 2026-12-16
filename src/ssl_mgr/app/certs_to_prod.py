@@ -4,7 +4,8 @@
 Push keys/certs to designated directory
  prod_cert_dir: defined in ssh-mgr.conf
 """
-import os
+import shlex
+from pathlib import Path
 
 from pyconcurrent import run_prog
 
@@ -20,23 +21,23 @@ def _copy_local_prod(ssl_mgr: SslMgrData) -> bool:
     """
     Copy from certs/group/svc -> prod_cert_dir
     """
-    logger = Log()
-    logs = logger.logs
-    logsv = logger.logsv
+    logs = Log.logs
+    logsv = Log.logsv
 
-    prod_cert_dir = ssl_mgr.opts.prod_cert_dir
-    if not os.path.exists(prod_cert_dir):
-        isok = make_dir_path(prod_cert_dir)
-        if not isok:
-            logs(f'Error - Failed to make dir {prod_cert_dir}\n')
+    prod_cert_dir_path = Path(ssl_mgr.opts.prod_cert_dir)
+    if not prod_cert_dir_path.exists():
+        if not make_dir_path(prod_cert_dir_path):
+            logs(f'Error - Failed to make dir {prod_cert_dir_path}\n')
             return False
 
+    #
     # copy groups 1 at a time
-    for (grp_name, group) in ssl_mgr.groups.items():
-        logsv(f'  -> prod {grp_name}\n')
-        prod_group_dir = os.path.join(prod_cert_dir, grp_name)
+    #
+    for (group_name, group) in ssl_mgr.groups.items():
+        logsv(f'     ➤➤ prod {group_name}\n')
+        prod_group_dir_path = prod_cert_dir_path / group_name
 
-        if not group.to_production(prod_group_dir):
+        if not group.to_production(prod_group_dir_path):
             return False
     return True
 
@@ -54,8 +55,7 @@ def _copy_local_to_remote(ssl_mgr: SslMgrData, host: str) -> bool:
         # skip as already copied to myself (local) host
         return True
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
     #
     # copy contents to same remote dir
     #
@@ -65,11 +65,10 @@ def _copy_local_to_remote(ssl_mgr: SslMgrData, host: str) -> bool:
     #
     # Cannot copy remote if cert_dir not absolute path:
     #
-    if cert_dir[0] == '.':
+    if not Path(cert_dir).is_absolute():
         logs(f'  Error: remote copy must be absolute path : {cert_dir}\n')
         return False
 
-    # pargs = ['/usr/bin/rsync', '-a', '--mkpath', cert_dir, remote_cert_dir]
     pargs = ['/usr/bin/rsync']
     pargs += ['-a', '--delete', '--mkpath', cert_dir, remote_cert_dir]
 
@@ -78,28 +77,55 @@ def _copy_local_to_remote(ssl_mgr: SslMgrData, host: str) -> bool:
     else:
         logs(f'  Copying certs to remote {host}\n')
         test = ssl_mgr.opts.debug
-        (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
+        (retc, _sout, serr) = run_prog(pargs, test=test, verb=True)
         if retc != 0:
-            logs(f'Error: copying certs to {remote_cert_dir}\n')
+            logs(f'Error: copying certs to {remote_cert_dir} : {serr}\n')
             return False
     return True
 
 
-def _copy_to_server(ssl_mgr: SslMgrData,
-                    serv_class: ConfServ,
-                    servers_done: set[str],
-                    ):
+def _pending_dir(ssl_mgr: SslMgrData) -> Path:
     """
-    Copy production cers to server
+    Directory of marker files - one per remote host whose last copy failed.
+    Lets the next run retry even when nothing else changed.
     """
-    logger = Log()
-    logs = logger.logs
+    return Path(ssl_mgr.opts.top_dir) / 'certs' / '.remote-pending'
+
+
+def _remote_pending_hosts(ssl_mgr: SslMgrData) -> list[str]:
+    """ hosts with a failed (pending) remote copy """
+    pdir = _pending_dir(ssl_mgr)
+    if not pdir.is_dir():
+        return []
+    return sorted(item.name for item in pdir.iterdir() if item.is_file())
+
+
+def _set_remote_pending(ssl_mgr: SslMgrData, host: str, pending: bool):
+    """ mark / clear host as needing a remote copy """
+    if ssl_mgr.opts.debug:
+        return
+    marker = _pending_dir(ssl_mgr) / host
+    try:
+        if pending:
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.touch()
+        else:
+            marker.unlink(missing_ok=True)
+    except OSError as exc:
+        Log.logs(f'Warning: remote pending marker {marker}: {exc}\n')
+
+
+def _copy_to_server(ssl_mgr: SslMgrData, serv_class: ConfServ, servers_done: set[str]):
+    """
+    Copy production certs to server
+    """
+    logs = Log.logs
 
     if not (serv_class and serv_class.servers):
         return True
 
     if serv_class.skip_prod_copy:
-        logs(' skip_prod_copy set - skipping\n')
+        logs('  skip_prod_copy set - skipping\n')
         return True
 
     okay = True
@@ -107,7 +133,10 @@ def _copy_to_server(ssl_mgr: SslMgrData,
         if host in servers_done:
             continue
         servers_done.add(host)
-        if not _copy_local_to_remote(ssl_mgr, host):
+        if _copy_local_to_remote(ssl_mgr, host):
+            _set_remote_pending(ssl_mgr, host, False)
+        else:
+            _set_remote_pending(ssl_mgr, host, True)
             okay = False
     return okay
 
@@ -123,8 +152,7 @@ def _post_copy_command(ssl_mgr: SslMgrData):
       command failures are treated as non-fatal. Log and continue
       We dont want one failure to prevent the remainder of things being done.
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     num_fails = 0
 
@@ -132,11 +160,11 @@ def _post_copy_command(ssl_mgr: SslMgrData):
         return 0
 
     for (host, cmd) in ssl_mgr.opts.post_copy_cmd:
-        pargs = [cmd, host]
+        pargs = shlex.split(cmd) + [host]
         if ssl_mgr.opts.debug:
             logs(f'  debug: {pargs}\n')
         else:
-            logs(f' Post Copy : [{host}, {cmd}]\n')
+            logs(f'  Post Copy : [{host}, {cmd}]\n')
             test = ssl_mgr.opts.debug
             (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
             if retc != 0:
@@ -153,8 +181,7 @@ def certs_to_production(ssl_mgr: SslMgrData) -> bool:
 
     2) Copy to all other servers (skipping _self)
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
     #
     # Check if any changes
     #
@@ -175,8 +202,18 @@ def certs_to_production(ssl_mgr: SslMgrData) -> bool:
         logs('    : production needs sync => copy certs/dns to production\n')
         do_copy = True
 
+    else:
+        pending = _remote_pending_hosts(ssl_mgr)
+        if pending:
+            #
+            # A previous remote copy failed - retry and restart servers
+            #
+            logs(f'    : retry failed remote copy => {pending}\n')
+            ssl_mgr.opts.force_server_restarts = True
+            do_copy = True
+
     if not do_copy:
-        logs('    : No changes\n')
+        logs(f'{"":8s} : No changes\n')
         return True
 
     #
@@ -193,14 +230,15 @@ def certs_to_production(ssl_mgr: SslMgrData) -> bool:
     for stype in server_types:
         server = getattr(ssl_mgr.opts, stype)
         if not _copy_to_server(ssl_mgr, server, servers_done):
+            logs('Error: remote copy failed - will retry on next run\n')
             return False
 
     #
     # Run any post copy commands
     #
-    logs('Running post_copy_cmd:\n')
+    logs('  Running post_copy_cmd:\n')
     num_fails = _post_copy_command(ssl_mgr)
     if num_fails > 0:
-        logs(f'Warning: post copy commands had {num_fails}\n')
+        logs(f'Warning: {num_fails} post copy command(s) failed\n')
 
     return True

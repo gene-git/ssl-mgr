@@ -25,7 +25,6 @@ class TaskList:
     new_csr: bool = False
     new_cert: bool = False
     renew_cert: bool = False
-    push_dns: bool = False
     certs_to_prod: bool = False
 
     # derived tasks
@@ -107,16 +106,15 @@ class TaskMgr:
             tasks.new_csr = True
 
         if opts.copy_csr:
+            # copy curr key + csr into a new next
             tasks.reuse = True
+            tasks.copy_curr_to_next = True
 
         if opts.new_cert:
             tasks.new_cert = True
 
         if opts.next_to_curr:
             tasks.next_to_curr = True
-
-        if opts.push_dns:
-            tasks.push_dns = True
 
         if opts.certs_to_prod:
             tasks.certs_to_prod = True
@@ -135,12 +133,14 @@ class TaskMgr:
         #
         # Derived tasks
         #
-        if (tasks.renew
-                or tasks.new_keys
-                or tasks.new_csr
-                or tasks.new_cert
-                or tasks.reuse):
+        #
+        # A fresh 'next' is only made when new keys are made (or curr keys copied).
+        # dev --new-csr / --new-cert alone work on the existing 'next'.
+        #
+        if tasks.renew or tasks.new_keys or tasks.reuse:
             tasks.new_next = True
+
+        if tasks.renew or tasks.new_keys or tasks.new_csr or tasks.new_cert or tasks.reuse:
             tasks.tlsa_update = True
 
         if tasks.roll:
@@ -159,8 +159,7 @@ class TaskMgr:
         """
         Checker
         """
-        logger = Log()
-        logs = logger.logs
+        logs = Log.logs
 
         tasks = self.tasks
         if tasks.renew and tasks.roll:

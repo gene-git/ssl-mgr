@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>7. Using the Tools : Details &mdash; ssl-mgr 8.6.0
+  <title>7. Using the Tools : Details &mdash; ssl-mgr 9.0.2
  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=09ed50dd"></script>
+      <script src="../_static/documentation_options.js?v=9893da7f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -144,7 +144,10 @@ by adding <em>dev</em> command as the first argument.</p>
 <tr class="row-even"><td><p>sslm-mgr</p></td>
 <td><p>primary tool for certificate management</p></td>
 </tr>
-<tr class="row-odd"><td><p>sslm-verify</p></td>
+<tr class="row-odd"><td><p>sslm-tlsa-hash</p></td>
+<td><p>generates the DANE TLSA hash of a cert both internally and with openssl and compares</p></td>
+</tr>
+<tr class="row-even"><td><p>sslm-verify</p></td>
 <td><p>verifies any cert.pem file using the public key from chain.pem</p></td>
 </tr>
 </tbody>
@@ -190,15 +193,16 @@ options:
     --help                    show help message
     --clean-all               Clean up all grps/svcs not just active domains
     --clean-keep   &lt;Num&gt;      Clean database keeping newest Num
+    --config-update           Update sll configs to yaml saving previous to conf.d.backup
     --debug                   debug mode : print but dont do it
-    --dns-refresh             dns: Use script to sign zones &amp; restart primary
-                              See config dns.restart_cmd
+    --dns-refresh             dns: copy TLSA files to dns tlsa_dirs, sign zones
+                              &amp; restart primary. See config dns.restart_cmd
     --force                   Forces renew / roll / prod check
     --dry-run                 Letsencrypt --dry-run
     --reuse                   Reuse curr key with renew.tlsa unchanged if
                               using selector=1 (pubkey)
     --renew                   Renew keys/csr/cert keep in next
-                              See also config setting renew_expire_days
+                              See also config section renew_info
     --roll                    Roll Phase : Make next be the new curr then
                                copy to production
                               Refresh dns if needed
@@ -245,14 +249,14 @@ test option.</p>
 <p>Config files are located in <em>conf.d</em>. There are 2 shared configs and
 one config for each group/service.  Service configs files reside under
 their <em>group</em> directory.</p>
-<p>The top level configs are <em>ssl-mgr.conf</em> and <em>ca-info.conf</em> which are used for
+<p>The top level configs are <em>ssl-mgr.yaml</em> and <em>ca-info.yaml</em> which are used for
 all groups and services.</p>
-<p><em>ssl-mgr.conf</em> is the main config file and we’ll go over it in detail.
+<p><em>ssl-mgr.yaml</em> is the main config file and we’ll go over it in detail.
 It contains the list of domains and their services.</p>
 <p>Groups can be marked active (active = true). In inactive group is not processed.
 <em>sslm-mgr</em> can optionally have 1 or more groups and services provided on the command line.
 Any groups/services specified on the command line are the only ones that are run.</p>
-<p><em>ca-info.conf</em> is a list of available CAs. Each CA name can be referenced
+<p><em>ca-info.yaml</em> is a list of available CAs. Each CA name can be referenced
 in the service configs to determine which CA is to provide the signed cert.</p>
 <p>As explained earlier, there are 2 kinds of groups: <em>CA*s and *Apex Domain</em> groups.
 The <em>CA</em> group is for self created CAs and an <em>Apex Group</em> contains 1 more services
@@ -348,13 +352,13 @@ for <em>curr</em> and <em>next</em></p>
 <p>The bundle.pem file, which has the priv key, is preferred by postfix to provide atomic udpate
 and avoid a potential race during updates.
 Such a race is conveivable if key and cert are read from separate files.</p>
-<p>In addition there are the acme challenge files. The <em>ssl-mgr.conf</em> file specifies where
+<p>In addition there are the acme challenge files. The <em>ssl-mgr.yaml</em> file specifies where
 these files are to be written.</p>
 <section id="dns-01-validation">
 <h3><span class="section-number">7.3.1. </span>DNS-01 Validation<a class="headerlink" href="#dns-01-validation" title="Link to this heading"></a></h3>
 <p>For dns-01 the location is specified as a directory:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[dns]
-    acme_dir = '...'
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>dns:
+  acme_dir: /etc/include-acme
 </pre></div>
 </div>
 <p>The acme challenges will be saved into a file under <em>&lt;acme_dir&gt;</em> with apex domain name as suffix:</p>
@@ -369,8 +373,8 @@ which ensures that there are no errors including it in the domain zone file.</p>
 <section id="http-01-validation">
 <h3><span class="section-number">7.3.2. </span>HTTP-01 Validation<a class="headerlink" href="#http-01-validation" title="Link to this heading"></a></h3>
 <p>For http-01 validation the location is specified by <em>server_dir</em> directory:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[web]
-    server_dir = '...'
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>web:
+  server_dir: /srv/http/...
 </pre></div>
 </div>
 <p>The individual challenge files, one per (sub)domain will be saved in a file following
@@ -397,17 +401,20 @@ RFC 8555 <a class="footnote-reference brackets" href="#rfc-8555-http" id="id4" r
 under <em>certs/&lt;apex-domain&gt;/&lt;service&gt;/tlsa.rr</em>. All service TLSA records for each apex domain
 are then aggregated under <em>certs/&lt;apex-domain&gt;/tlsa.&lt;apex-domain&gt;</em>.</p>
 <p>The apex domain TLSA file is then copied to one or more
-directories specified in the <em>[dns]</em> section of <em>ssl-mgr.conf</em>.</p>
-<p>This file is what can be included in the DNS zone file for that apex domain.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[dns]
-     ...
-     tlsa_dirs = [&lt;tlsa_1&gt;, &lt;tlsa_2&gt;, ...]
+directories specified in the <em>dns</em> section of <em>ssl-mgr.yaml</em>.</p>
+<p>This file is what can be included in the DNS zone file for that apex domain:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>dns:
+  ...
+  tlsa_dirs:
+     - &lt;tlsa_1&gt;
+     - &lt;tlsa_2&gt;
+      ...
 </pre></div>
 </div>
 <p>Each directory, <em>&lt;tlsa_1&gt;</em>, <em>&lt;tlsa_2&gt;</em> etc, will be populated with one file per apex_domain
 where each file contains the TLSA records for that domain. Each apex domain tlsa file will be
 named:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tlsa.&lt;apex_domain&gt;
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tlsa.&lt;apex_domain&gt;
 </pre></div>
 </div>
 <p>Each file should be included by the DNS zone file for that apex domain.</p>
@@ -421,7 +428,15 @@ for both of them. And there must be record for the apex domain as well as every 
 <h2><span class="section-number">7.4. </span>Service Config for TLSA<a class="headerlink" href="#service-config-for-tlsa" title="Link to this heading"></a></h2>
 <p>The service config allows DANE to be specified.</p>
 <p>The input field takes the form of a list, one item per port:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">dane_tls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[[</span><span class="m">25</span>,<span class="w"> </span><span class="s1">'tcp'</span>,<span class="w"> </span><span class="m">3</span>,<span class="w"> </span><span class="m">1</span>,<span class="w"> </span><span class="m">1</span><span class="o">]</span>,<span class="w"> </span><span class="o">[</span>...<span class="o">]</span>,<span class="w"> </span>...<span class="o">]</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dane_tls:
+<span class="w">  </span>-<span class="w"> </span>port:<span class="w"> </span><span class="m">25</span>
+<span class="w">    </span>proto:<span class="w"> </span>tcp
+<span class="w">    </span>usage:<span class="w"> </span><span class="m">3</span>
+<span class="w">    </span>selector:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>match_type:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>subtype:<span class="w"> </span>MX
+<span class="w">  </span>-<span class="w"> </span>port:<span class="w"> </span><span class="m">25</span>
+<span class="w">    </span>proto:<span class="w"> </span>...
 </pre></div>
 </div>
 <p>Each item has port (25 here), the network protocol (tcp) along with <em>usage</em> (3), <em>selector</em> (1)
@@ -431,7 +446,7 @@ and <em>hash_type</em> (also 1).</p>
 they contain both current and next ones, and after rollover completes, and
 next becomes current then we’re back to the normal case with only current TLSA records.</p>
 <p>Each apex domain has it’s own file of TLSA records, <em>tlsa.&lt;apex_domain&gt;</em>.</p>
-<p>The <em>ssl-mgr.conf</em> DNS section also specifies where these DNS TLSA record files should be
+<p>The <em>ssl-mgr.yaml</em> DNS section also specifies where these DNS TLSA record files should be
 copied to - so that the DNS tools can include them in the apex domain zone file.</p>
 <p>The best way to handle the dane resource records is by using $INCLUDE in dns zone file
 to picks up <em>tlsa.&lt;apex_domain&gt;</em> file.</p>
@@ -518,9 +533,9 @@ configuration files reside under <em>./conf.d</em>.</p>
 <h2><span class="section-number">7.7. </span>Log Files<a class="headerlink" href="#log-files" title="Link to this heading"></a></h2>
 <p>Logs are found in the log directory specified by the global config variable:</p>
 <blockquote>
-<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>globals<span class="o">]</span>
-<span class="w">    </span>...
-<span class="w">    </span><span class="nv">logdir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'xxx'</span>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>globals:
+<span class="w">  </span>...
+<span class="w">  </span>logdir:<span class="w"> </span>xxx
 </pre></div>
 </div>
 </div></blockquote>

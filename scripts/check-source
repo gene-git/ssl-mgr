@@ -2,14 +2,18 @@
 #
 # Source code checks.
 #
-# Run in top level directory
-# 
+# Run in top level directory. Exits non-zero if any check fails.
+#
 mod='src/ssl_mgr'
 export PYTHONPATH=$(/usr/bin/realpath ./src)
 
-/usr/bin/pylint $mod/*.py $mod/*/*py
-/usr/bin/ruff check $mod
+rc=0
+/usr/bin/pylint $mod/*.py $mod/*/*py || rc=1
+/usr/bin/ruff check $mod || rc=1
+/usr/bin/mypy --check-untyped-defs --follow-untyped-imports --warn-unused-ignores $mod || rc=1
 
-/usr/bin/mypy --check-untyped-defs --follow-untyped-imports --warn-unused-ignores $mod
+if [ -d src/tests ] ; then
+    /usr/bin/python -m pytest -q -c src/tests/pytest.ini src/tests || rc=1
+fi
 
-
+exit $rc

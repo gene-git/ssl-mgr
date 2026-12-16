@@ -47,5 +47,5 @@ echo " .. Local internediate signing certs"
 
 echo "Ready to create/renew certs configured in conf.d/ssl-mgr.conf"
 echo "Please run:"
-echo "  $apps/sslm-mgr.py -renew"
-echo "  $apps/sslm-mgr.py -roll"
+echo "  ./info-ca"
+echo "  ./refresh-certs"

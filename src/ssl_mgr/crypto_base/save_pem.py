@@ -3,7 +3,6 @@
 """
 Cert helpers
 """
-import os
 import stat
 from pathlib import Path
 from cryptography import x509
@@ -13,18 +12,8 @@ from ssl_mgr.utils import read_pem
 from ssl_mgr.utils import get_file_time_ns
 
 
-def _restrict_file_perms(fpath: str):
-    """
-    Restrictive permissions
-      owner = RW
-      group = none
-      other = none
-    """
-    perm = stat.S_IWUSR | stat.S_IRUSR
-    try:
-        os.chmod(fpath, perm)
-    except OSError:
-        pass
+# private keys (and anything containing them) : owner rw only
+_KEY_FILE_MODE = stat.S_IRUSR | stat.S_IWUSR
 
 
 def read_privkey_pem(db_dir: str) -> bytes:
@@ -34,16 +23,12 @@ def read_privkey_pem(db_dir: str) -> bytes:
     return privkey_pem
 
 
-def save_privkey_pem(chain_pem: bytes, db_dir: str) -> bool:
+def save_privkey_pem(privkey_pem: bytes, db_dir: str) -> bool:
     """
     Save privkey pem file into db_dir
-    Set restrictive permissions.
+    File is created with restrictive permissions (0600).
     """
-    keyname = 'privkey.pem'
-    okay = write_pem(chain_pem, db_dir, keyname)
-    fpath = os.path.join(db_dir, keyname)
-    _restrict_file_perms(fpath)
-    return okay
+    return write_pem(privkey_pem, db_dir, 'privkey.pem', mode=_KEY_FILE_MODE)
 
 
 def save_chain_pem(chain_pem: bytes, db_dir: str) -> bool:
@@ -96,7 +81,7 @@ def read_cert_pem(db_dir: str) -> bytes:
 
 def cert_file_time_ns(db_dir: str):
     """ return the cert file time in nanosecs"""
-    path = os.path.join(db_dir, 'cert.pem')
+    path = Path(db_dir) / 'cert.pem'
     return get_file_time_ns(path)
 
 
@@ -104,17 +89,11 @@ def save_bundle(key_pem: bytes, fullchain_pem: bytes, db_dir: str) -> bool:
     """
     Save bundle = key + fullchain
     """
-    filename = 'bundle.pem'
     bundle_pem = key_pem + fullchain_pem
-    okay = write_pem(bundle_pem, db_dir, filename)
-
-    fpath = os.path.join(db_dir, filename)
-    _restrict_file_perms(fpath)
-
-    return okay
+    return write_pem(bundle_pem, db_dir, 'bundle.pem', mode=_KEY_FILE_MODE)
 
 
-def read_cert(fpath: str) -> x509.Certificate:
+def read_cert(fpath: str) -> x509.Certificate | None:
     """
     Read pem file and return x509.Certificate
      - fpath = full path to certificate file
@@ -124,6 +103,9 @@ def read_cert(fpath: str) -> x509.Certificate:
     dirname = str(path.parents[0])
 
     cert_pem = read_pem(dirname, certname)
-    cert = load_pem_x509_certificate(cert_pem)
-
-    return cert
+    if not cert_pem:
+        return None
+    try:
+        return load_pem_x509_certificate(cert_pem)
+    except ValueError:
+        return None

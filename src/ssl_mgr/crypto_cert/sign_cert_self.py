@@ -1,120 +1,47 @@
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: © 2023-present Gene C <arch@sapience.com>
 """
 Crypto primative - certs
 """
-# pylint: disable=too-many-locals, too-many-statements
-# pylint: disable=too-many-return-statements, too-many-branches
-# pylint: disable=duplicate-code
-from datetime import datetime, timezone, timedelta
-
-from cryptography import x509
-
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
-from cryptography.exceptions import UnsupportedAlgorithm
 
 from ssl_mgr.utils import Log
-from ssl_mgr.crypto_base import valid_prvkey_type
-from ssl_mgr.crypto_base import sign_with_hash
 from ssl_mgr.crypto_base import (save_chain_pem, save_fullchain_pem, save_cert_pem)
-from ssl_mgr.crypto_hash import (HashAlgo, lookup_hash_algo)
 from ssl_mgr.crypto_csr import SslCsrData
 
 from ._cert_data import CertData
+from .cert_build import build_signed_cert
 
 
 def _sign_cert_self(ssl_cert: CertData, ssl_csr: SslCsrData) -> bytes:
     """
     Self signed root cert - not signed (other than self)
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     svc = ssl_cert.svc
-    if not ssl_cert.key:
-        logs('Error: Missing ssl_cert.key for self signed cert\n')
+    if not ssl_cert.key or not ssl_cert.key.privkey_pem:
+        logs('Error: Missing private key for self signed cert\n')
         return b''
-    #
-    # private key
-    #
-    privkey_pem = ssl_cert.key.privkey_pem
-    if not privkey_pem:
-        logs('Error: Missing private key from for self signed cert\n')
-        return b''
-    key = load_pem_private_key(privkey_pem, password=None)
 
-    #
-    # csr = x509.CertficateSigningRequest
-    #
+    key = load_pem_private_key(ssl_cert.key.privkey_pem, password=None)
+
     csr = ssl_csr.csr
     if not csr:
         logs('Error: Missing CSR for self signed cert\n')
         return b''
 
-    csr_subject = csr.subject
-    csr_pubkey = csr.public_key()   # should be same as key.public_key()
-
-    #
-    # Hash type
-    #
     if not svc.ca:
-        logs('Error: Missing svc.ca which has digest for self signed cert\n')
+        logs('Error: self signed cert requires a "CA" section in service config\n')
         return b''
 
-    digest = svc.ca.digest
-    if not digest:
-        digest = 'sha384'
-
-    hash_algo: HashAlgo | None = lookup_hash_algo(digest)
-    if not sign_with_hash(key):
-        hash_algo = None
-
-    #
-    # Make cert:
-    #
-    issuer = csr_subject
-
-    time_start = datetime.now(timezone.utc)
-    days_to_end = max(1, svc.ca.sign_end_days)
-    time_end = time_start + timedelta(days=days_to_end)
-
-    serial = x509.random_serial_number()
-
-    cert_bld = x509.CertificateBuilder()
-    cert_bld = cert_bld.issuer_name(issuer)
-    cert_bld = cert_bld.subject_name(csr_subject)
-    cert_bld = cert_bld.public_key(csr_pubkey)
-    cert_bld = cert_bld.serial_number(serial)
-    cert_bld = cert_bld.not_valid_before(time_start)
-    cert_bld = cert_bld.not_valid_after(time_end)
-
-    csr_extensions = csr.extensions
-    for extension in csr_extensions:
-        cert_bld = cert_bld.add_extension(extension.value, extension.critical)
-
-    if not valid_prvkey_type(key):
-        print('Err: private key type unsupported. Must be one of:')
-        print('  Ed25519 Ed448P RSA EllipticCurve')
+    digest = svc.ca.digest or 'sha384'
+    cert = build_signed_cert(csr, csr.subject, key, svc.ca.sign_end_days, digest=digest)
+    if not cert:
         return b''
 
-    try:
-        cert = cert_bld.sign(key, hash_algo)
-
-    except TypeError as exc:
-        print(f'Signing error with key type : {exc}')
-        return b''
-
-    except UnsupportedAlgorithm as exc:
-        print(f'Signing error with hash algo : {exc}')
-        return b''
-
-    #
-    # serialize to PEM
-    #
-    cert_pem = cert.public_bytes(encoding=serialization.Encoding.PEM)
-
-    return cert_pem
+    return cert.public_bytes(encoding=serialization.Encoding.PEM)
 
 
 def sign_cert_self(ssl_cert: CertData,
@@ -126,11 +53,12 @@ def sign_cert_self(ssl_cert: CertData,
     Its just a self-signed cert.
     """
     cert_pem = _sign_cert_self(ssl_cert, ssl_csr)
+    if not cert_pem:
+        return (b'', b'')
 
     #
     # Save cert, chain, fullchain
     #  - chain = cert (since self signed)
-    # fullchain can be cert or cert + cert
     #
     chain_pem = cert_pem
     fullchain_pem = chain_pem

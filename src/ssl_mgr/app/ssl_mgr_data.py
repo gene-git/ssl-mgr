@@ -42,35 +42,43 @@ class SslMgrData():
         #
         self.opts: SslOpts = SslOpts()
 
+        self.lock_acquired: bool = False
+        if not self.opts.okay:
+            Log.initialize(self.opts.logdir, verb=self.opts.verb, rollover=False)
+            self.okay = False
+            return
+
         #
-        # initialize logger (needs logdir from config)
+        # Get lock first - so a 2nd instance never touches (rotates) the
+        # log files of a running instance.
+        #
+        self.lockmgr = SslLockMgr(self.opts.conf_dir)
+        self.lock_acquired = self.lockmgr.acquire()
+
+        #
+        # initialize Log (needs logdir from config)
         #
         # Note: log.log -> logfile
         #       log.logs ->  logfile + stdout
         #       log.logsv -> logfile + stdout(if verbose)
         #
-        logger = Log()
-        logger.initialize(self.opts.logdir)
-        logger.set_verb(self.opts.verb)
+        Log.initialize(self.opts.logdir, verb=self.opts.verb, rollover=self.lock_acquired)
 
-        #
-        # Get lock - wait if not available
-        #
-        self.lockmgr = SslLockMgr(self.opts.conf_dir)
-        if not self.lockmgr.acquire():
-            # Shouldn't happen - should always be able to get lock
+        if not self.lock_acquired:
+            # Another sslm-mgr is running (e.g. cron overlap) or lock dir unusable
             self.okay = False
-            logger.logs('Error : failed to get lock\n')
+            Log.logs(f'Error : failed to get lock {self.lockmgr.get_lockfile()}'
+                     ' - is another sslm-mgr running?\n')
             return
 
         if not check_options(self.opts):
             self.okay = False
-            logger.logs('Error: with config/options\n')
+            Log.logs('Error: with config/options\n')
             return
 
         if not check_options_cbot_hook(self.opts):
             self.okay = False
-            logger.logs('Error: with Certbot config\n')
+            Log.logs('Error: with Certbot config\n')
             return
 
         #
@@ -86,10 +94,6 @@ class SslMgrData():
             if this_group.okay:
                 self.groups[grp_name] = this_group
             else:
-                logger.logs(f'Error: {grp_name} failed to initialize\n')
+                Log.logs(f'Error: {grp_name} failed to initialize\n')
                 self.okay = False
                 return
-
-    def __getattr__(self, name):
-        """ non-set items simply return None so easy to check existence"""
-        return None

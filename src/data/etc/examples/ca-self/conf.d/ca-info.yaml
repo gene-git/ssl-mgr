@@ -1,0 +1,16 @@
+#
+# Auto Converted on 20261213-13:59:48
+#
+---
+my-root:
+  ca_desc: 'my-root: self signed root : signs intermediate certs'
+  ca_type: self
+my-int:
+  ca_desc: 'my-int: intermediate : signs client certs'
+  ca_type: local
+my-root-mldsa:
+  ca_desc: 'my-root-mldsa: self signed root : signs intermediate certs'
+  ca_type: self
+my-int-mldsa:
+  ca_desc: 'my-int-mldsa: intermediate : signs client certs'
+  ca_type: local

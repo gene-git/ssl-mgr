@@ -6,11 +6,13 @@ load certbot config
 # pylint: disable=invalid-name, too-many-instance-attributes
 # pylint: disable=too-few-public-methods
 import os
+from pathlib import Path
 
 from ssl_mgr.db import SslDb
 from ssl_mgr.utils import get_my_hostname
 from ssl_mgr.utils import (Log, LogZone)
-from ssl_mgr.utils import set_restictive_file_perms
+from ssl_mgr.utils import set_restrictive_file_perms
+from ssl_mgr.utils import make_dir_path
 from ssl_mgr.config import SslOpts
 
 
@@ -49,20 +51,23 @@ class CertbotHookData:
         #
         called_from_certbot: bool = opts.called_from_certbot
 
-        logger = Log()
-        if not logger.is_initialized():
+        if not Log.is_initialized():
             # running as hook program
-            logger.initialize(self.opts.logdir, zone=LogZone.CERTBOT)
-            logger.logs('auth_hook: init logging\n')
+            Log.initialize(self.opts.logdir, zone=LogZone.CERTBOT, rollover=False)
+            Log.logs('auth_hook: init logging\n')
 
         #
         # certbot logdir (--logs-dir) (default /var/log/letsencrypt)
         #
-        self.logdir_letsencrypt = os.path.join(self.opts.logdir, 'letsencrypt')
-        os.makedirs(self.logdir_letsencrypt, exist_ok=True)
-        set_restictive_file_perms(self.logdir_letsencrypt)
+        logdir_lets_path = Path(self.opts.logdir) / 'letsencrypt'
+        if not make_dir_path(logdir_lets_path):
+            logdir_lets_path = Path('/tmp') / 'letsencrypt'
+            make_dir_path(logdir_lets_path)
+        self.logdir_letsencrypt = str(logdir_lets_path)
 
-        logger.log(f'Cerbothook: {grp_name} {svc_name}\n')
+        set_restrictive_file_perms(self.logdir_letsencrypt)
+
+        Log.log(f'Cerbothook: {grp_name} {svc_name}\n')
 
         self.db = SslDb(self.opts.top_dir, grp_name, svc_name)
         self.cb_dir = self.db.cb_dir
@@ -71,8 +76,9 @@ class CertbotHookData:
         #
         # certbot work dir (--work-dir)(default is /var/lib/letsencrypt)
         #
-        self.workdir_letsencrypt = os.path.join(self.cb_dir, 'work')
-        set_restictive_file_perms(self.workdir_letsencrypt)
+        workdir_path: Path = Path(self.cb_dir) / 'work'
+        set_restrictive_file_perms(workdir_path)
+        self.workdir_letsencrypt = str(workdir_path)
 
         (self.this_host, self.this_fqdn) = get_my_hostname()
 
@@ -92,6 +98,7 @@ class CertbotHookData:
             self.token: str = ''
             self.remaining_challenges: int = 0
             self.all_domains: list[str] = []
+
             #
             # for cleanup
             #

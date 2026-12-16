@@ -4,31 +4,40 @@
 Generate TLSA resource record file(s)
 """
 # pylint: disable=too-many-locals
-import os
+from pathlib import Path
 
-from ssl_mgr.utils import copy_file_atomic
+from ssl_mgr.utils import copy_path_text_atomic
 from ssl_mgr.utils import Log
 
 from .group_data import GroupData
 
 
-def tlsa_to_production(group: GroupData, prod_group_dir: str) -> bool:
+def tlsa_to_production(group: GroupData, prod_group_dir: str | Path) -> bool:
     """
     Copy the tlsa.<apex_domain> to production
     apex_domain dir (aka prod_group_dir)
     """
-    logger = Log()
-    log = logger.log
-    logsv = logger.logs
+    log = Log.log
+    logsv = Log.logsv
 
-    src_path = group.tlsa_path
-    filename = os.path.basename(src_path)
-    dst_path = os.path.join(prod_group_dir, filename)
+    src_path = Path(group.tlsa_path)
+    filename = src_path.name
+    dst_path = Path(prod_group_dir) / filename
+
+    #
+    # No tlsa file (no dane for this domain) is not an error.
+    # Keep production in sync by removing any old copy.
+    #
+    if not src_path.is_file():
+        if dst_path.exists() and not group.opts.debug:
+            dst_path.unlink()
+        return True
 
     if group.opts.debug:
-        logsv(f'  tlsa_to_production: {src_path} -> {dst_path}')
+        logsv(f'  tlsa_to_production: {src_path} -> {dst_path}\n')
     else:
-        okay = copy_file_atomic(src_path, dst_path, log=log)
-        if not okay:
+        err: str = copy_path_text_atomic(src_path, dst_path)
+        if err:
+            log(err)
             return False
     return True

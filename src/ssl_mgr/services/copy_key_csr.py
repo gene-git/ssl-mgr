@@ -4,9 +4,9 @@
 Copy existing private key and CSR
 """
 # pylint: disable=invalid-name
-import os
+from pathlib import Path
 
-from ssl_mgr.utils import copy_file_atomic
+from ssl_mgr.utils import copy_path_text_atomic
 from ssl_mgr.utils import Log
 from ssl_mgr.db import SslDb
 
@@ -19,21 +19,22 @@ def copy_key_csr(db: SslDb, db_src: str, db_dst: str) -> bool:
     records don't change as public key is same.
     Since state is from file time we copy that too.
     """
-    logger = Log()
-    log = logger.log
-    logs = logger.logs
+    log = Log.log
+    logs = Log.logs
 
-    src_dir = os.path.join(db.db_dir, db_src)
-    dst_dir = os.path.join(db.db_dir, db_dst)
+    db_dir_path = Path(db.db_dir)
+    src_dir_path = db_dir_path / db_src
+    dst_dir_path = db_dir_path / db_dst
 
     fnames = ('privkey.pem', 'csr.pem')
 
     for file in fnames:
-        src_file = os.path.join(src_dir, file)
-        dst_file = os.path.join(dst_dir, file)
+        src_file_path = src_dir_path / file
+        dst_file_path = dst_dir_path / file
 
-        okay = copy_file_atomic(src_file, dst_file, log=log)
-        if not okay:
-            logs(f'Error: Failed to copy {src_file} -> {dst_file}\n')
-
+        err: str = copy_path_text_atomic(src_file_path, dst_file_path)
+        if err:
+            log(err)
+            logs(f'Error: Failed to copy {src_file_path} -> {dst_file_path}\n')
+            return False
     return True

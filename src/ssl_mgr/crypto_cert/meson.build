@@ -1,6 +1,7 @@
 py.install_sources(
      'ca_local.py',
      'ca_self.py',
+     'cert_build.py',
      '_cert_data.py',
      'cert_verify.py',
      'class_cert.py',

@@ -4,6 +4,7 @@
 """
 Restart servers after cert update
 """
+import shlex
 
 from pyconcurrent import run_prog
 
@@ -11,69 +12,56 @@ from ssl_mgr.utils import Log
 from ssl_mgr.dns_base import dns_restart
 from ssl_mgr.config import (ConfServ, ConfDns, ConfSvcDep)
 from ssl_mgr.groups import (GroupChange, GroupChanges)
+from ssl_mgr.groups import (tlsa_copy_to_dns_serv, tlsa_dns_out_of_date)
 
 from .ssl_mgr_data import SslMgrData
 
 
-def _check_svc_deps(group_change: GroupChange,
-                    svc_names: list[str]
-                    ) -> tuple[bool, list[str]]:
+def _check_svc_deps(group_change: GroupChange | None, svc_names: list[str]) -> list[str]:
     """
-    Check if changed domain/service in svc_depends list
+    Return list of changed services that are in svc_names (empty if none).
     """
-    not_found: list[str] = []
-    if group_change and group_change.svc_names:
-        svc_changed = group_change.svc_names
-        found = [svc for svc in svc_changed if svc in svc_names]
-        if found:
-            return (True, found)
-    return (False, not_found)
+    if not (group_change and group_change.svc_names):
+        return []
+    return [svc for svc in group_change.svc_names if svc in svc_names]
 
 
 def check_depends(changes: GroupChanges, server: ConfDns | ConfServ) -> bool:
     """
-    Check if service changed thats listed as a svc_dep
+    Check if any service listed in svc_depends changed,
+    or any of the generic 'depends' (cert, tlsa, dns) changed.
 
     svc_depends: Only in ConfServ not ConfDns
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
-    svc_depends: list[ConfSvcDep] = getattr(server, 'svc_depends')
-    if svc_depends:
-        group_change: GroupChange | None
-        for svc_dep in svc_depends:
-            domain = svc_dep.domain
-            services = svc_dep.services
+    found_change = False
+    svc_depends: list[ConfSvcDep] = getattr(server, 'svc_depends', [])
+    for svc_dep in svc_depends or []:
+        domain = svc_dep.domain
+        services = svc_dep.services
 
-            found_change = False
-            if domain.lower() in ('*', 'all', 'any'):
-                # match any domain
-                for (group_name, group_change) in changes.group.items():
-                    (got_change, got_svc) = _check_svc_deps(group_change,
-                                                            services)
-                    if got_change:
-                        found_change = True
-                        txt = f'{domain} => {group_name} {got_svc}'
-                        logs(f' Changed svc_dep: {txt}\n')
-            else:
-                # match specific domain
-                group_change = changes.group.get(domain)
-                if group_change:
-                    (got_change, got_svc) = _check_svc_deps(group_change,
-                                                            services)
-                    if got_change:
-                        found_change = True
-                        logs(f'   Changed svc_dep: {domain} => {got_svc}\n')
+        if domain.lower() in ('*', 'all', 'any'):
+            # match any domain
+            for (group_name, group_change) in changes.group.items():
+                got_svc = _check_svc_deps(group_change, services)
+                if got_svc:
+                    found_change = True
+                    logs(f' Changed svc_dep: {domain} => {group_name} {got_svc}\n')
+        else:
+            # match specific domain
+            got_svc = _check_svc_deps(changes.group.get(domain), services)
+            if got_svc:
+                found_change = True
+                logs(f' Changed svc_dep: {domain} => {got_svc}\n')
 
-        if found_change:
-            return True
+    if found_change:
+        return True
 
     if server.depends and changes.any.depends:
-        server_depends_set = set(server.depends)
-        found = server_depends_set.intersection(changes.any.depends)
+        found = set(server.depends).intersection(changes.any.depends)
         if found:
-            logs(f'   depends triggered {found}\n')
+            logs(f' depends triggered {found}\n')
             return True
     return False
 
@@ -83,8 +71,7 @@ def _check_restart_needed(ssl_mgr: SslMgrData, server: ConfDns | ConfServ) -> bo
     Check if restart needed
     Return True if needed, otherwise False
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not server or not server.restart_cmd:
         return False
@@ -120,14 +107,13 @@ def _do_one_restart(ssl_mgr: SslMgrData, cmds: list[str], host: str | None = Non
         - the number of fails.
     For a list of commands each failing command adds to the count
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     num_fails = 0
     for restart_cmd in cmds:
-        this_cmd = restart_cmd.split()
         if not restart_cmd:
             continue
+        this_cmd = shlex.split(restart_cmd)
 
         pargs: list[str] = []
         if host:
@@ -148,15 +134,14 @@ def _do_one_restart(ssl_mgr: SslMgrData, cmds: list[str], host: str | None = Non
     return num_fails
 
 
-def _restart_server(ssl_mgr: SslMgrData, server: ConfDns | ConfServ) -> tuple[bool, int, int]:
+def _restart_server(ssl_mgr: SslMgrData, server: ConfServ) -> tuple[bool, int, int]:
     """
     Run restart command on host (local or remote)
     Return (num_fails, num_total)
     The restart command can be 1 item or a list of items to run.
     """
-    logger = Log()
-    logs = logger.logs
-    log = logger.log
+    logs = Log.logs
+    log = Log.log
 
     restart_needed = _check_restart_needed(ssl_mgr, server)
     if not restart_needed:
@@ -199,8 +184,7 @@ def server_restarts_non_dns(ssl_mgr: SslMgrData) -> bool:
     Restart any non-DNS servers requested in ssl-mgr.conf
      If one server fails to be restarted we continue
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     okay = True
     num_fails = 0
@@ -227,27 +211,68 @@ def server_restarts_non_dns(ssl_mgr: SslMgrData) -> bool:
     return okay
 
 
-def server_restarts_dns(ssl_mgr: SslMgrData) -> bool:
+def _update_dns_tlsa(ssl_mgr: SslMgrData) -> tuple[bool, list[str]]:
     """
-    Restart DNS servers
+    Copy each group tlsa.<apex_domain> into the dns tlsa_dirs
+    whenever the copy there is out of date (or --dns-refresh).
+
+    Returns (okay, domains whose tlsa file was copied)
     """
     opts = ssl_mgr.opts
     okay = True
-    logger = Log()
-    logs = logger.logs
-    dns_server: ConfDns = getattr(ssl_mgr.opts, 'dns')
+    copied: list[str] = []
+    for (grp_name, group) in ssl_mgr.groups.items():
+        if not (opts.dns_refresh or tlsa_dns_out_of_date(group)):
+            continue
+
+        if tlsa_copy_to_dns_serv(group):
+            spaces = 10 * ' '
+            Log.logsv(spaces)
+            copied.append(grp_name)
+
+        else:
+            okay = False
+    return (okay, copied)
+
+
+def server_restarts_dns(ssl_mgr: SslMgrData) -> bool:
+    """
+    Final DNS step:
+     - copy any updated TLSA files to the dns include dirs
+     - sign zones and restart primary (dns.restart_cmd) if needed
+    Done last so that DNS only advertises keys the servers already use.
+    """
+    opts = ssl_mgr.opts
+    logs = Log.logs
+    changes = ssl_mgr.changes
+    dns_server: ConfDns = opts.dns
+
+    logs(f'{"dns":>8s} :', fg='tan')
+
+    (okay, tlsa_domains) = _update_dns_tlsa(ssl_mgr)
+    for domain in tlsa_domains:
+        if domain not in changes.dns_domains_changed:
+            changes.dns_domains_changed.append(domain)
+    if tlsa_domains:
+        changes.any.depends.update(('tlsa', 'dns'))
 
     restart_needed = _check_restart_needed(ssl_mgr, dns_server)
+    if opts.dns_refresh and dns_server and dns_server.restart_cmd:
+        restart_needed = True
+
     if restart_needed:
-        domains = ssl_mgr.changes.dns_domains_changed
+        domains = changes.dns_domains_changed
+        if opts.dns_refresh and not domains:
+            domains = list(ssl_mgr.groups.keys())
 
         logs('  DNS restart', fg='tan')
         logs(f' : {domains}\n')
 
-        okay = dns_restart(domains, opts, debug=opts.debug)
-        if not okay:
+        if not dns_restart(domains, opts, debug=opts.debug):
+            okay = False
             logs('   Error', fg='red')
             logs(' : DNS restart failed (see logfile)\n')
+    logs('\n')
     return okay
 
 
@@ -262,14 +287,21 @@ def server_restarts(ssl_mgr: SslMgrData) -> bool:
      both curr + next are available via dns.
      So do dns last always.
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
-    logs('Check non-DNS server reload/restarts\n', fg='dark_goldenrod')
-    if not server_restarts_non_dns(ssl_mgr):
+    logs('Checking non-DNS server reload/restarts\n', fg='dark_goldenrod')
+    non_dns_okay = server_restarts_non_dns(ssl_mgr)
+
+    #
+    # After a roll, DNS must not drop the old TLSA records unless the
+    # servers have picked up the new keys. Outside a roll, DNS changes
+    # only add records (next) which is always safe.
+    #
+    if not non_dns_okay and (ssl_mgr.opts.roll or ssl_mgr.opts.next_to_curr):
+        logs('Skipping DNS update: non-DNS restarts failed during roll\n', fg='red')
         return False
 
     logs('Checking DNS server reload/restart\n', fg='dark_goldenrod')
     if not server_restarts_dns(ssl_mgr):
         return False
-    return True
+    return non_dns_okay

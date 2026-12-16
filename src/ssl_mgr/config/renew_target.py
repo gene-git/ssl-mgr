@@ -3,12 +3,14 @@
 """
 Given Original expiration days, Current expiration
 Return the days remaining to renew
-If remaining days is <= 0 then its tiem to renew now.
+If remaining days is <= 0 then its time to renew now.
 """
 
 
-def _pw_linear(x0, y0, x1, y1, x) -> float:
-
+def _pw_linear(x0: float, y0: float, x1: float, y1: float, x: float) -> float:
+    """ linear interpolation between (x0, y0) and (x1, y1) """
+    if x1 == x0:
+        return y0
     y = y0 + (y1 - y0) * (x - x0) / (x1 - x0)
     return y
 
@@ -35,7 +37,7 @@ def _func_lookup(func: list[tuple[float, float]], orig: float) -> float:
         frac = func[num - 1][1] / func[num - 1][0]
         return frac * orig
 
-    for i in range(num - 2, 0, -1):
+    for i in range(num - 2, -1, -1):
         lo = func[i]
         hi = func[i + 1]
 
@@ -43,7 +45,8 @@ def _func_lookup(func: list[tuple[float, float]], orig: float) -> float:
             days = _pw_linear(lo[0], lo[1], hi[0], hi[1], orig)
             return days
 
-    return -1
+    # not reachable: orig > func[0][0] so segment 0 always matches
+    return func[0][1]
 
 
 def renew_target(renew_func: list[tuple[float, float]],

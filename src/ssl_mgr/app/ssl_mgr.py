@@ -7,11 +7,8 @@
 """
 # pylint: disable=too-many-instance-attributes
 # pylint: disable=too-few-public-methods
-import os
 
 from ssl_mgr.utils import Log
-from ssl_mgr.utils import write_path_atomic
-# from ssl_mgr.utils import current_date_time_str
 
 from .ssl_mgr_data import SslMgrData
 from .clean import cleanup
@@ -24,63 +21,59 @@ class SslMgr(SslMgrData):
     """
     SSL manager class
     """
-    def do_tasks(self):
+    def do_tasks(self) -> bool:
         """
         Run whatever been tasked to do
         """
-        _check_production_synced(self)
-        okay = _execute_tasks(self)
-        return okay
+        try:
+            if not self.okay:
+                return False
+            _check_production_synced(self)
+            return _execute_tasks(self)
+        finally:
+            if self.lock_acquired:
+                self.lockmgr.release()
+                self.lock_acquired = False
+
+
+def _is_status_only(mgr: SslMgr) -> bool:
+    """
+    True if this run only reports status (no task can change certs/prod).
+    """
+    opts = mgr.opts
+    change_opts = ('renew', 'roll', 'new_keys', 'new_csr', 'new_cert', 'copy_csr',
+                   'next_to_curr', 'certs_to_prod', 'force_server_restarts', 'dns_refresh')
+    return not any(getattr(opts, opt, False) for opt in change_opts)
 
 
 def _check_production_synced(mgr: SslMgr) -> bool:
     """
-    Check produciton is up to date.
-    Can get our of date when there are problems
-    like failing to restart server after renew
+    Check production is up to date.
+    Can get out of date when there are problems
+    like failing to restart server after renew.
+
+    If out of sync: copy to production and restart servers -
+    except for status only runs, which never change anything.
+    Returns True if in sync.
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     in_sync = check_production_synced(mgr)
-    if not in_sync:
-        logs(' Production resync needed - will update & restart servers\n')
-        mgr.opts.force = True
-        mgr.opts.certs_to_prod = True
-        mgr.opts.force_server_restarts = True
+    if in_sync:
+        return True
 
-    #
-    # When a version requires some auto update.
-    # use semaphore file so indicate latest version run
-    #
-    # now = current_date_time_str()
-    # semaphore_file = f'{mgr.opts.top_dir}/.flags/6_1_updated'
-    # semaphore_data = f'6.1 Update: production dir sync done: {now}\n'
-    # have_semaphore = _have_semaphore_file(semaphore_file)
+    if _is_status_only(mgr):
+        logs(' Warning: production out of sync - run "sslm-mgr -renew" or '
+             '"sslm-mgr dev --certs-to-prod --force-server-restarts"\n', fg='gold1')
+        return False
 
-    # if not have_semaphore:
-    #     if not _create_semaphore_file(semaphore_data, semaphore_file):
-    #         logs(f'Warning: failed to create file : {semaphore_file}\n')
-
-    return True
+    logs(' Production resync needed - will update & restart servers\n')
+    mgr.opts.certs_to_prod = True
+    mgr.opts.force_server_restarts = True
+    return False
 
 
-def _have_semaphore_file(file: str) -> bool:
-    """
-    Return true if semaphore flag exists.
-    """
-    return os.path.exists(file)
-
-
-def _create_semaphore_file(data: str, file: str) -> bool:
-    """
-    Version 6.1 requires prod dir re-sync.
-    Use semaphore flag to indicate if run or not.
-    """
-    return write_path_atomic(data, file)
-
-
-def _execute_tasks(ssl_mgr: SslMgr):
+def _execute_tasks(ssl_mgr: SslMgr) -> bool:
     """
     execute all required tasks.
 
@@ -92,9 +85,9 @@ def _execute_tasks(ssl_mgr: SslMgr):
     - Tasks: status, renew, roll
     - dev options/tasks also supported.
     """
-    logger = Log()
-    logs = logger.logs
-    logsv = logger.logsv
+    logs = Log.logs
+    logsv = Log.logsv
+
     #
     # Each group executes its tasks
     #
@@ -140,8 +133,7 @@ def _execute_tasks(ssl_mgr: SslMgr):
     #
     # Cleanup
     #
-    logsv('Cleanup and release lock\n')
+    logsv('Cleanup and release lock\n', fg='dark_goldenrod')
     cleanup(ssl_mgr)
-    ssl_mgr.lockmgr.release()
 
     return ssl_mgr.okay

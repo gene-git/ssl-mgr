@@ -5,7 +5,7 @@ Certs, chains, clients
 """
 # pylint: disable=too-many-instance-attributes,invalid-name,too-many-arguments
 
-import os
+from pathlib import Path
 from cryptography.x509 import load_pem_x509_certificate
 
 from ssl_mgr.crypto_base import (read_chain_pem, read_cert_pem, read_fullchain_pem)
@@ -42,8 +42,7 @@ class SslCert(CertData):
         generate rsa and ec key pairs
          - new keys are always in 'next'
         """
-        logger = Log()
-        logs = logger.logs
+        logs = Log.logs
 
         if not self.svc or not self.key:
             logs('Error SslCert missing key/svc\n')
@@ -79,8 +78,8 @@ class SslCert(CertData):
         """
         return hash in hex
         """
-        if self.csr_pem:
-            return csr_hash(self.csr_pem, hash_type)
+        if self.csr and self.csr.csr_pem:
+            return csr_hash(self.csr.csr_pem, hash_type)
         return ''
 
     def get_pubkey_hash(self, hash_type: str = 'SHA256',
@@ -107,7 +106,7 @@ class SslCert(CertData):
         """
         csr = self.csr
         if not csr or not self.key:
-            print('Error new_csr: needs CSR and key')
+            Log.logs('Error new_csr: needs CSR and key\n')
             self.okay = False
             return False
 
@@ -128,8 +127,7 @@ class SslCert(CertData):
         - if not a signing ca then just create a cert
         """
         # certs/keys/chains saved in db_dir
-        logger = Log()
-        logs = logger.logs
+        logs = Log.logs
 
         if self.opts.verb:
             ca_name = ca_self.ca_info.ca_name
@@ -222,7 +220,7 @@ class SslCert(CertData):
         After any change to curr/next then we
         update to ensure path references up to date
         """
-        self.db_dir = os.path.join(self.db.db_dir, self.db_name)
+        self.db_dir = str(Path(self.db.db_dir) / self.db_name)
 
         self.key = SslKey(self.db_name, self.svc, self.db)
         self.csr = SslCsr(self.db_name, self.svc, self.db, is_ca=self.is_ca)

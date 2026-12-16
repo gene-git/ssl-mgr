@@ -5,6 +5,7 @@ Certificate Tools - CSR
 """
 # pylint: disable=too-many-instance-attributes,invalid-name
 
+from ssl_mgr.utils import Log
 from ssl_mgr.db import SslDb
 from ssl_mgr.config_service import ServiceConf
 
@@ -17,11 +18,7 @@ class SslCsr(SslCsrData):
     """
     Certificate Signing Request
     """
-    def __init__(self,
-                 db_name: str,
-                 svc: ServiceConf,
-                 db: SslDb,
-                 is_ca: bool = False):
+    def __init__(self, db_name: str, svc: ServiceConf, db: SslDb, is_ca: bool = False):
 
         super().__init__(db_name, svc, db, is_ca)
 
@@ -37,13 +34,13 @@ class SslCsr(SslCsrData):
          Output: CSR in PEM format
         """
         if not privkey_pem:
-            print('Error: Generate CSR requires private key')
+            Log.logs('Error: Generate CSR requires private key\n')
             self.okay = False
             return False
 
         (self.csr, self.csr_pem) = csr_generate(self, privkey_pem)
         if not self.csr:
-            print('Failed to make CSR')
+            Log.logs('Failed to make CSR\n')
             self.okay = False
             return False
         return True
@@ -59,6 +56,6 @@ class SslCsr(SslCsrData):
         """ write csr to it's file """
         is_okay = write_csr(self.csr_pem, self.db_dir, self.file)
         if not is_okay:
-            print(f'Error writing csr file to {self.db_dir}')
+            Log.logs(f'Error writing csr file to {self.db_dir}\n')
             self.okay = False
         return self.okay

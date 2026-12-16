@@ -94,194 +94,180 @@ Please see *certutil* man pages for more info.
 Sample Cron File
 ================
 
+The cron mail using html style has similar appearence to running in a terminal.
+
 .. code-block:: bash
 
     #
     # Renew certs
-    #  - certs renew (check) every Tue afternoon and roll 3 hours later
-    #
-    30 14 * * 2 root /usr/bin/sslm-mgr -renew
-    30 17 * * 2 root /usr/bin/sslm-mgr -roll
+    #  - certs renew (check) daily afternoon and roll 3 hours later
+    #    plus one extra roll in case of lags
 
-Config ca-info.conf
-===================
+    # Ascii
+    # 30 14 * * * root /usr/bin/sslm-mgr -renew
+    # 30 17 * * * root /usr/bin/sslm-mgr -roll
+    # 30 20 * * * root /usr/bin/sslm-mgr -roll
 
-.. code-block:: bash
+    # html
+    CONTENT_TYPE="text/html; charset=utf-8"
+    30 14 * * * root /usr/bin/sslm-mgr --style html -renew
+    30 17 * * * root /usr/bin/sslm-mgr --style html -roll
+    30 20 * * * root /usr/bin/sslm-mgr --style html -roll
+    CONTENT_TYPE="text/plain; charset=utf-8"
 
-    [le-dns]    # Used to sign client certs
-        ca_desc = 'Letsencrypt: dns-01 validation'
-        ca_type = 'certbot'
-        ca_validation = 'dns-01'
 
-    [le-http]    # Used to sign client certs
-        ca_desc = 'Letsencrypt: http-01 validation'
-        ca_type = 'certbot'
-        ca_validation = 'http-01'
 
-    [my-root] # To sign our own intermediate 'sub' certs
-        ca_desc = 'My Self signed root : EC signs my intermediate certs'
-        ca_type = 'self'
+Config conf.d/ca-info.yaml
+==========================
 
-    [my-sub]  # Used to sign client certs
-        ca_desc = 'My intermediate : EC signs client certs'
-        ca_type = 'local'
+.. code-block:: yaml
+
+    ---
+    le-dns:             # Used to sign client certs
+      ca_desc: 'Letsencrypt: dns-01 validation'
+      ca_type: certbot
+      ca_validation: dns-01
+      # ca_preferred_acme_profile: tlsserver     (default)
+
+    le-http:            # Used to sign client certs
+      ca_desc: 'Letsencrypt: http-01 validation'
+      ca_type: certbot
+      ca_validation: http-01
+
+    my-root:            # To sign our own intermediate certs
+      ca_desc: 'My Self signed root : EC signs my intermediate certs'
+      ca_type: self
+
+    my-int:             # Used to sign client certs
+      ca_desc: 'My intermediate : EC signs client certs'
+      ca_type: local
 
 
 .. _config-ssl-mgr:
 
-Config ssl-mgr.conf
-===================
+Config conf.d/ssl-mgr.yaml
+==========================
 
 .. code-block:: bash
 
-    [globals]
-        verb = true
-        sslm_auth_hook = '/usr/lib/ssl-mgr/sslm-auth-hook'      # For certbot
-        prod_cert_dir = '/etc/ssl-mgr/prod-certs'
-        logdir = '/var/log/ssl-mgr/ssl-mgr/Logs'
+    ---
+    globals:
+      verb: true
+      sslm_auth_hook: /usr/lib/ssl-mgr/sslm-auth-hook
+      prod_cert_dir: /etc/ssl-mgr/prod-certs
+      logdir: /var/log/ssl-mgr/ssl-mgr/Logs
+      clean_keep: 10
+      min_roll_mins: 90
+      dns_check_delay: 240
+      dns_xtra_ns:
+        - 1.1.1.1
+        - 8.8.8.8
+        - 9.9.9.9
+        - 208.67.222.222
+      post_copy_cmd:
+        -   - example.com
+            - /etc/ssl-mgr/tools/update-permissions
+        -   - voip.example.com
+            - /etc/ssl-mgr/tools/voip-checker
+    renew_info: {}
+    groups:
+      - active: true
+        domain: example.net
+        services:
+          - web-ec
+      - active: true
+        domain: example.com
+        services:
+          - mail-ec
+          - mail-rsa
+          - web-ec
+      - active: true
+        domain: ca
+        services:
+          - my-root
+          - my-sub
+    dns_primary:
+      - domain: default
+        server: 10.1.2.3
+        port: 10053
+      - domain: example.com
+        server: 10.1.2.3
+        port: 10053
+    dns:
+      restart_cmd: /etc/dns_tools/scripts/resign.sh
+      acme_dir: /etc/dns_tool/dns/external/staging/zones/include-acme
+      tlsa_dirs:
+        - /etc/dns_tool/internal/staging/zones/include-tlsa
+        - /etc/dns_tool/external/staging/zones/include-tlsa
+      depends:
+        - dns
+    smtp:
+      servers:
+        - s1.internal.example.com
+        - s2.internal.example.com
+      svc_depends:
+        -   - example.com
+            -   - mail-rsa
+                - mail-ec
+      restart_cmd: /usr/bin/postfix reload
+      depends:
+        - dns
+    imap:
+      servers:
+        - imap.internal.example.com
+      restart_cmd: /usr/bin/systemctl reload dovecot
+      svc_depends:
+        -   - example.com
+            -   - mail-rsa
+                - mail-ec
+    web:
+      servers:
+        - web.internal.example.com
+      restart_cmd: /usr/bin/systemctl reload nginx
+      server_dir: /srv/http/Sites
+      svc_depends:
+        -   - any
+            -   - web-ec
+    other:
+      servers:
+        - backup.internal.example.com
+        - voip.internal.example.com
 
-        clean_keep = 10
-        min_roll_mins = 90
-
-        #
-        # Letsencrypt profiles: classic, tlsserver, shortlived
-        # NB classic is going away.
-        #
-        preferred_acme_profile = 'tlsserver'
-
-        dns_check_delay = 240
-        dns_xtra_ns = ['1.1.1.1', '8.8.8.8', '9.9.9.9', '208.67.222.222']
-        
-        post_copy_cmd = [['example.com', '/etc/ssl-mgr/tools/update-permissions'],
-                         ['voip.example.com', '/etc/ssl-mgr/tools/voip-checker']
-                         ]
-                         
-    [renew_info]
-        # target times to expiration when to renew
-        target_90 = 30.0        # was renew_expire_days in globals section
-        target_60 = 20.0
-        target_45 = 10.0
-        target_10 = 5.0
-        target_6 = 2.0
-        target_2 = 1.0
-        target_1 = 0.5
-
-        # random variability days (0 means no variability)
-        rand_adj_90 = 3.0       # was renew_expire_days_spread in globals section
-        rand_adj_60 = 0.0
-        rand_adj_45 = 0.0
-        rand_adj_10 = 0.0
-        rand_adj_6 = 0.0
-        rand_adj_2 = 0.0
-        rand_adj_1 = 0.0
 
 
-    #
-    # Groups & Services
-    #
-    [[groups]]
-        active=true
-        domain='example.net'
-        services=['web-ec']
-
-    [[groups]]
-        active=true
-        domain = 'example.com'
-        services = ['mail-ec', 'mail-rsa', 'web-ec']
-
-    [[groups]]
-        active=true
-        domain = 'ca'
-        services = ['my-root', 'my-sub']
-
-    #
-    # DNS primary provides authorized NS (name servers) and MX hosts of apex_domain
-    # Must have at least one for acme dns-01
-    #
-    [[dns_primary]]
-        domain = 'default'
-        server = '10.1.2.3'
-        port = 11153
-
-    [[dns_primary]]
-        domain = 'example.com'
-        server = '10.1.2.3'
-        port = 11153
-
-    #
-    # Servers
-    #
-    [dns]
-        restart_cmd = '/etc/dns_tools/scripts/resign.sh'
-        acme_dir = '/etc/dns_tool/dns/external/staging/zones/include-acme'
-        tlsa_dirs = ['/etc/dns_tool/internal/staging/zones/include-tlsa',
-                    '/etc/dns_tool/external/staging/zones/include-tlsa',
-                    ]
-
-        # restart trigger when dns (TLSA) zones have changed.
-        depends = ['dns']
-
-    [smtp]
-        servers = ['smtp1.internal.example.com', 'smtp2.internal.example.com']
-        # If using sni_maps
-        #restart_cmd = ['/usr/bin/postmap -F lmdb:/etc/postfix/sni_maps', '/usr/bin/postfix reload']
-        restart_cmd = '/usr/bin/postfix reload'
-        svc_depends = [['example.com', ['mail-rsa', 'mail-ec']]]
-        depends = ['dns']
-
-    [imap]
-        servers = ['imap.internal.example.com']
-        restart_cmd = '/usr/bin/systemctl restart dovecot'
-        svc_depends = [['example.com', ['mail-rsa', 'mail-ec']]]
-    
-    [web]
-        servers = ['web.internal.example.com']
-        restart_cmd = '/usr/bin/systemctl reload nginx'
-        server_dir = '/srv/http/Sites'                  # Used for acme http-01 validation
-        svc_depends = [['any', ['web-ec']]]
-
-    [other]
-        # these servers get copies of certs
-        servers = ['backup.internal.example.com', 'voip.internal.example.com']
-        restart_cmd = ''
-
-Config Service : example.com/mail-ec
-====================================
+Config Service : example.com/mail-ec.yaml
+=========================================
 
 .. code-block:: bash
 
-    #
-    # example.com : mail-ec
-    #
-    name = 'Example.com Mail'
-    group = 'example.com'
-    service = 'mail-ec'
+    ---
+    name: Example.com Mail
+    group: example.com
+    service: mail-ec
+    signing_ca: le-dns
+    dane_tls:
+     - port: 25
+       proto: tcp
+       usage:  3
+       selector: 1
+       match_type: 1
+       subtype: MX
+    KeyOpts:
+      ktype: ec
+      ec_algo: secp384r1
+    X509:
+      CN: example.com
+      O: Example Company
+      OU: IT Mail
+      L: ''
+      ST: ''
+      C: US
+      email: hostmaster@example.com
+      sans:
+        - example.com
+        - smtp.example.com
+        - imap.example.com
 
-    #signing_ca = 'my-sub'
-    #signing_ca = 'le-http'
-    signing_ca = 'le-dns'
-    renew_expire_days = 30
-
-    # Include tls.example.com in zone file to use
-    #  => [[port, proto, usage, selector, match], ...]
-    # port 25 uses MX other ports use all SAN hostsnames.
-    dane_tls = [[25, 'tcp', 3, 1, 1]]
-
-    [KeyOpts]
-        ktype = 'ec'
-        ec_algo = 'secp384r1'
-
-    [X509]
-        # X509Name details
-        CN = 'example.com'
-        O = 'Example Company'
-        OU = 'IT Mail'
-        L = ''
-        ST = ''
-        C = 'US'
-        email = 'hostmaster@example.com'    # required to register with letsencrypt
-
-        sans = ['example.com', 'smtp.example.com', 'imap.example.com', 'mail.example.com']
 
 Directory tree structure
 ========================
@@ -295,20 +281,20 @@ Input:
 .. code-block:: bash
 
     conf.d/
-        ssl-mgr.conf
-        ca-info.conf
+        ssl-mgr.yaml
+        ca-info.yaml
         
         example.com/
-            mail-ec
-            mail-rsa
-            web-ec
+            mail-ec.yaml
+            mail-rsa.yaml
+            web-ec.yaml
 
         example.net/
-            web-ec
+            web-ec.yaml
 
         ca/
-            my-root
-            my-sub
+            my-root.yaml
+            my-int.yaml
         ...
 
 
@@ -404,14 +390,16 @@ Dependencies
   =================== ==================================
   Package             Comment
   =================== ==================================
-  python              3.14 or later
-  cryptography
-  dateutil
-  dnspython           
-  lockmgr             Ensures 1 app runs at a time
-  pyconcurrent       
   bash
-  tomli-w
+  certbot             The acme client
+  python              3.14 or later
+  pyconcurrent       
+  python-cryptography
+  python-dateutil
+  python-dnspython           
+  python-lockmgr      Ensure 1 app runs at a time
+  python-rich         
+  python-ruamel-yaml
   =================== ==================================
 
 * Optional

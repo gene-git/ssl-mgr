@@ -6,7 +6,6 @@ Certificate Managerment Tools
 - Take directory on command line in which cert.pem and chain.pem reside
 """
 # pylint: disable=invalid-name
-import os
 import sys
 from pathlib import Path
 
@@ -33,15 +32,18 @@ def _options() -> tuple[str, str]:
     Returns
       (cert_file: str, chain_file: str)
     """
+    cert_dir: str = ''
+
     if len(sys.argv) > 1:
         if sys.argv[1] in ('-h', '--help'):
             _help()
             sys.exit()
 
         cert_dir = sys.argv[1]
-        if not os.path.isdir(cert_dir):
-            if os.path.isfile(cert_dir):
-                cert_dir = os.path.dirname(cert_dir)
+        cert_dir_path = Path(cert_dir)
+        if not cert_dir_path.is_dir():
+            if cert_dir_path.is_file():
+                cert_dir_path = cert_dir_path.parent
     else:
         _help()
         sys.exit()
@@ -49,10 +51,13 @@ def _options() -> tuple[str, str]:
     cert_file = ''
     chain_file = ''
     if cert_dir:
-        cert_file = os.path.join(cert_dir, 'cert.pem')
-        chain_file = os.path.join(cert_dir, 'chain.pem')
+        cert_file_path = cert_dir_path / 'cert.pem'
+        chain_file_path = cert_dir_path / 'chain.pem'
 
-        if not (os.path.isfile(cert_file) and os.path.isfile(chain_file)):
+        if cert_file_path.is_file() and chain_file_path.is_file():
+            cert_file = str(cert_file_path)
+            chain_file = str(chain_file_path)
+        else:
             cert_file = ''
             chain_file = ''
 
@@ -72,13 +77,15 @@ def _print_cert_infos(cert_infos: list[CertInfo]):
         Msg.msg('\n')
 
 
-def read_pem_string(fpath: str) -> str:
+def read_pem_string(fpath: str | Path) -> str:
     """
     read in as string
     """
-    cert_dir = os.path.dirname(fpath)
-    cert_file = os.path.basename(fpath)
-    cert_bytes = read_pem(cert_dir, cert_file)
+    path = Path(fpath)
+    cert_dir_path = path.parent
+    cert_filename = path.name
+
+    cert_bytes = read_pem(cert_dir_path, cert_filename)
     cert_string = cert_bytes.decode()
     return cert_string
 
@@ -114,7 +121,7 @@ def main():
     pem = read_pem_string(chain_file)
     cert_infos = cert_info_from_pem_string(pem)
     _print_cert_infos(cert_infos)
-    Msg.initialize()
+    Msg.write_html()
 
 
 # -----------------------------------------------------

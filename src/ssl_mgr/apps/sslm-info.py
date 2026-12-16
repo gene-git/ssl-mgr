@@ -14,7 +14,7 @@ from pathlib import Path
 from pyconcurrent import run_prog
 
 from ssl_mgr.utils import Msg
-from ssl_mgr.utils import open_file
+from ssl_mgr.utils import read_path_text
 from ssl_mgr.crypto_base import (csr_pem_info, cert_pem_info, key_pem_info)
 from ssl_mgr.crypto_base import cert_split_pem_string
 
@@ -25,7 +25,7 @@ def _help():
     """
     me = Path(sys.argv[0]).name
     Msg.msg(f'{me} [-v] [-h] <pem file(s)>\n', fg='cyan')
-    Msg.msg('  Display info aboujt cert, key, chain or csr file(s) in pem format\n')
+    Msg.msg('  Display info about cert, key, chain or csr file(s) in pem format\n')
     Msg.msg('  Pem files read from stdin if not specified\n')
     Msg.msg('  By default uses internal code to display summary\n')
     Msg.msg('  -v :  provide additional verbose details using openssl\n')
@@ -60,19 +60,18 @@ def _read_cert(argv: list[str]) -> dict[str, str]:
     Read into buffer
     """
     data: dict[str, str] = {}
+    content: str | None = ''
     if argv:
         for file in argv:
-            fobj = open_file(file, 'r')
-            if fobj:
-                buf = fobj.read()
-                data[file] = buf
-                fobj.close()
+            content = read_path_text(file)
+            if content is not None:
+                data[file] = content
             else:
                 Msg.msg(f'Error reading {file}\n', fg='red')
     else:
-        fobj = sys.stdin
-        buf = fobj.read()
-        data['stdin'] = buf
+        content = sys.stdin.read()
+        if content:
+            data['stdin'] = content
 
     return data
 
@@ -81,19 +80,23 @@ def _show_one(label: str, pem_string: str):
     """
     Print content of one item
     Can handle:
-      Certificate       : 'cert'
-      Key (EC or RSA)   : 'key'
-      CSR               : 'req'
+      Certificate       : x509
+      Private/Public Key: pkey
+      CSR               : req
     """
-    if 'KEY' in label:
-        ssl_cmd = 'ec'
+    if 'PUBLIC KEY' in label:
+        pargs = ['/usr/bin/openssl', 'pkey', '-pubin', '-text', '-noout']
+
+    elif 'KEY' in label:
+        # pkey handles RSA, EC, EdDSA and ML-DSA keys
+        pargs = ['/usr/bin/openssl', 'pkey', '-text', '-noout']
 
     elif 'REQUEST' in label:
-        ssl_cmd = 'req'
-    else:
-        ssl_cmd = 'x509'
+        pargs = ['/usr/bin/openssl', 'req', '-text', '-noout']
 
-    pargs = ['/usr/bin/openssl', ssl_cmd, '-text', '-noout']
+    else:
+        pargs = ['/usr/bin/openssl', 'x509', '-text', '-noout']
+
     (retc, out, err) = run_prog(pargs, input_str=pem_string)
     if retc != 0:
         Msg.msg(f'Error : {retc}\n', fg='red')

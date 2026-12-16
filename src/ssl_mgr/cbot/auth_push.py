@@ -10,16 +10,16 @@ from .auth_push_http import auth_push_http
 from .certbothook_data import CertbotHookData
 
 
-def auth_push(certbot: CertbotHookData, auth_data_rows: list[str]):
+def auth_push(certbot: CertbotHookData, auth_data_rows: list[str]) -> bool:
     """
     Push acme validation
     Input : list of validations strings
     Push back to certbot for validation via:
-    http or rdns
+    http or dns
+    Returns True if all okay
     """
-    logger = Log()
-    logger.log(f'auth_push acme: {certbot.challenge_proto}\n', adash=True)
+    log = Log.log
+    log(f'auth_push acme: {certbot.challenge_proto}\n', adash=True)
     if certbot.challenge_proto == 'http':
-        auth_push_http(certbot, auth_data_rows)
-    else:
-        auth_push_dns(certbot, auth_data_rows)
+        return auth_push_http(certbot, auth_data_rows)
+    return auth_push_dns(certbot, auth_data_rows)

@@ -6,14 +6,64 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 8.6.0 (2026-12-10)
-	114 commits.
+	2.2.0 (2024-03-29) -> 9.0.2 (2026-12-16)
+	115 commits.
 
 Commits
 =======
 
 
-* 2026-12-10  : **8.6.0**
+* 2026-12-16  : **9.0.2**
+
+.. code-block:: text
+
+              - **9.0.2**
+            
+                * Code review, code improvements and bug fixes
+                  - Drop AKI from CSR
+                  - Fix: Local CA: AKI from issuer public key.
+                  - Improve KeyUsage elements.
+                  - Fix: Empty X509 attributes skipped
+                  - Fix: Leaf not_valid_after now clamped to issuing CAs not_valid_after
+                  - Fix: Bug with http-01 with local/remote mixed up.
+                  - Fix: Bug with some internal state change tracking.
+                  - Fix: With random renew option, random was inadvertently drawn twice.
+                  - Fix: Clean-all broken
+                  - Fix: Stale TLSA file when DANE is removed
+                  - Fix: Avoid possible duplicate apex domain record in TLSA file.
+                  - Fix: Handle hash name variations (e.g. SHA3_224 vs SHA3-224)
+                  - Fix: More secure file locks protecting against multiple runs at same time.
+                  - Fix: Improved handling of IP addresses used in SANs
+                  - Improve: input checks
+                  - Fix: Mixed case bug fixed by using lower case for all DNS.
+                  - Fix: Change certbot hook error exit to ensure certbot exits on hook errors.
+                  - Fix: Handle cert expirations < 1 day.
+                  - Fix: Option --dns-refresh
+                  - Fix: Eliminate short race setting restrictive file permissions (private keys for example)
+                  - Fix: Option --status could trigger a copy to production.
+                  - Fix: Dev option could create an empty "next" directory
+                  - Fix: Remove unused code.
+                  - Improve: File related tools.
+                  - Improve: Fine tune output format.
+            
+                * Assisted-by: Claude (Anthropic) <https://claude.ai>
+            
+                * Add test suite (thank you Claude)
+            
+                * Migrate config file format to yaml.
+                  Please update all config files to new format by running::
+            
+                        sslm-mgr --config-update
+            
+                  which moves the previous (toml) files to conf.d.backup.
+                  if the new version is run before doing this,
+                  then active configs are automatically converted as they are loaded.
+                  However, we do recommend running this first: *--config-update*
+            
+                  Note that comments are lost in the auto conversion process but they remain
+                  in the backed up original files.
+
+* 2026-12-10  : **8.6.0, origin/master**
 
 .. code-block:: text
 

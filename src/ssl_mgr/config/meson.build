@@ -12,6 +12,7 @@ py.install_sources(
      'renew_info.py',
      'renew_target.py',
      'services_list.py',
+     'update_to_yaml.py',
      'version.py',
   subdir: 'ssl_mgr/config'
 )

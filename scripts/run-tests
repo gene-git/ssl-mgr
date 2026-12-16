@@ -1,0 +1,28 @@
+#!/usr/bin/bash
+#
+# # Run the test suite with a clean environment.
+#
+#   scripts/run-tests [builddir] [meson test options ...]
+#
+# meson writes its own full environment (names AND values) into
+# <builddir>/meson-logs/testlog.txt ("Inherited environment").
+# Starting meson under "env -i" keeps secrets and other shell
+# settings out of the tests and out of that log.
+#
+builddir=${1:-build/release}
+shift
+
+if [ ! -d "$builddir" ] ; then
+    echo "No build dir $builddir - run: meson setup $builddir"
+    exit 1
+fi
+
+exec /usr/bin/env -i \
+    PATH=/usr/bin:/bin \
+    HOME="$HOME" \
+    LANG=C.UTF-8 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    /usr/bin/meson test -C "$builddir" "$@"
+
+exit 0
+

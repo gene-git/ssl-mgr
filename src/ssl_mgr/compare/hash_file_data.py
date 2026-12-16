@@ -3,13 +3,13 @@
 """
 hash of contents of file
 """
-import os
+from pathlib import Path
 
-from ssl_mgr.utils import open_file
+from ssl_mgr.utils import read_path_text
 from ssl_mgr.crypto_hash import (lookup_hash_algo, make_hash)
 
 
-def hash_file_data(fpath: str, comment_char: str = '') -> str:
+def hash_file_data(fpath: str | Path, comment_char: str = '') -> str:
     """
     Compute hash of contents of a text file.
 
@@ -35,27 +35,31 @@ def hash_file_data(fpath: str, comment_char: str = '') -> str:
     Note - comments here are lines beginning with the comment char.
     Comments at end of line are left alone.
     """
-    hash_str = ''
+    hash_str: str = ''
 
-    # no input
+    #
+    # no file input
+    #
     if not fpath:
         return hash_str
 
-    if not os.path.isfile(fpath):
+    path: Path = Path(fpath)
+    if not path.is_file():
         return hash_str
 
+    #
     # read file if exists
-    fob = open_file(fpath, 'r')
-    if not fob:
+    #
+    content: str | None = read_path_text(path)
+    if not content:
         return hash_str
 
-    rows = fob.readlines()
-    fob.close()
+    rows: list[str] = content.splitlines()
 
     #
     # Data stripped and optionally no comment lines
     #
-    data = ''
+    data: str = ''
     for row in rows:
         row_stripped = row.strip()
 
@@ -67,7 +71,9 @@ def hash_file_data(fpath: str, comment_char: str = '') -> str:
 
         data += row_stripped + '\n'
 
+    #
     # If data is non-empty then hash it
+    #
     if data:
         bdata = data.encode()
         hash_algo = lookup_hash_algo('sha3-224')

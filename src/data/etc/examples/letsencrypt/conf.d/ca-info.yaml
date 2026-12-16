@@ -1,0 +1,22 @@
+#
+# Auto Converted on 20261213-14:04:23
+#
+---
+my-root:
+  ca_desc: 'My Self signed root : sign my intermediate certs'
+  ca_type: self
+my-int:
+  ca_desc: 'My intermediate : signs client certs'
+  ca_type: local
+le-dns:
+  ca_desc: 'Letsencrypt: dns-01 validation'
+  ca_type: certbot
+  ca_validation: dns-01
+le-dns-X1:
+  ca_desc: 'Letsencrypt: dns-01 validation'
+  ca_type: certbot
+  ca_validation: dns-01
+le-http:
+  ca_desc: 'Letsencrypt: http-01 validation'
+  ca_type: certbot
+  ca_validation: http-01

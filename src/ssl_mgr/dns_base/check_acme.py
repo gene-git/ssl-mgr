@@ -6,7 +6,7 @@ DNS tools
 # pylint: disable=invalid-name,line-too-long,too-many-locals
 import time
 
-from ssl_mgr.utils import (Log)
+from ssl_mgr.utils import Log
 
 from .dns import dns_serial, dns_query
 from ._dns_data import SslDnsData
@@ -34,6 +34,18 @@ def _wait_time_by_try(num_tries: int) -> int:
     return 120
 
 
+def serial_newer_or_same(serial: int, reference: int) -> bool:
+    """
+    RFC 1982 serial number arithmetic (32 bit):
+    True if serial == reference or serial is newer than reference.
+    A newer serial can happen if the zone was updated again meanwhile.
+    """
+    if serial == reference:
+        return True
+    diff = (int(serial) - int(reference)) % (1 << 32)
+    return 0 < diff < (1 << 31)
+
+
 def check_acme_challenges(ssl_dns: SslDnsData, challenges: list[tuple[str, str]]) -> bool:
     """
     Wait until all authoritative servers have the correct acme-chellenge RR
@@ -50,8 +62,7 @@ def check_acme_challenges(ssl_dns: SslDnsData, challenges: list[tuple[str, str]]
     #
     # Pre check delay
     #
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     check_delay = ssl_dns.check_delay
     if check_delay > 0:
@@ -80,15 +91,12 @@ def check_acme_challenges(ssl_dns: SslDnsData, challenges: list[tuple[str, str]]
     return updated
 
 
-def check_primary_challenges(ssl_dns: SslDnsData,
-                             challenges: list[tuple[str, str]]
-                             ) -> bool:
+def check_primary_challenges(ssl_dns: SslDnsData, challenges: list[tuple[str, str]]) -> bool:
     """
     Confirm that primary server has all current challanges
     challenges is a list of (domain, validation) pairs
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
     logs('  check_acme: check primary has challenges\n')
 
     primary = ssl_dns.primary_resolver
@@ -113,9 +121,9 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
     """
     Check each nameserver has current serial
     """
-    logger = Log()
-    log = logger.log
-    logs = logger.logs
+    log = Log.log
+    logs = Log.logs
+
     logs('  check_acme: checking nameservers updated\n')
     #
     # Get primary serial
@@ -123,6 +131,9 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
     apex_domain = ssl_dns.apex_domain
     primary = ssl_dns.primary_resolver
     serial_primary = dns_serial(primary, apex_domain)
+    if not serial_primary:
+        logs(f'Err: unable to get SOA serial for {apex_domain} from primary\n')
+        return False
 
     #
     # Check all resolvers have correct serial
@@ -130,7 +141,7 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
     wait_time = 5
     max_tries = 50      # approx 1 hour
     all_done = False
-    pending = [ns for (ns, resolver) in ssl_dns.resolvers.items()]
+    pending = list(ssl_dns.resolvers.keys())
     done = []
 
     #
@@ -149,12 +160,12 @@ def check_nameservers_updated(ssl_dns: SslDnsData) -> bool:
 
             serial = dns_serial(resolver, apex_domain)
             if serial:
-                if serial == serial_primary:
+                if serial_newer_or_same(serial, serial_primary):
                     done.append(ns)
                     pending.remove(ns)
                     logs(f' {ns} ok {serial_primary}\n')
                 else:
-                    log(f' {ns} serial {serial} != {serial_primary}\n')
+                    log(f' {ns} serial {serial} older than {serial_primary}\n')
             else:
                 logs(f' ns {ns} failed to get serial\n')
 

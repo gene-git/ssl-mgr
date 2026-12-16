@@ -1,0 +1,30 @@
+#
+# Auto Converted on 20261213-13:59:48
+#
+---
+globals:
+  verb: true
+  sslm_auth_hook: ./libexec/sslm-auth-hook
+  prod_cert_dir: ./etc/prod-certs
+  logdir: ./Logs
+  clean_keep: 5
+  min_roll_mins: 0
+groups:
+  - domain: example.com
+    services:
+      - web-self
+      - web-mldsa-self
+    active: true
+  - domain: ca
+    services:
+      - my-root
+      - my-int
+      - my-root-mldsa
+      - my-int-mldsa
+    active: true
+web:
+  servers: []
+  skip_prod_copy: true
+  svc_depends:
+    -   - any
+        -   - web-self

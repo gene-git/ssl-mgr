@@ -42,6 +42,7 @@ Tool                    Purpose
 sslm-auth-hook          internal - used with certbot's manual hook option
 sslm-info               displays info about cert.pem, csr.pem, chain.pem, privkey.pem,  etc
 sslm-mgr                primary tool for certificate management
+sslm-tlsa-hash          generates the DANE TLSA hash of a cert both internally and with openssl and compares
 sslm-verify             verifies any cert.pem file using the public key from chain.pem
 ===================     ===========================================================
 
@@ -100,15 +101,16 @@ Help command for *sslm-mgr* ::
         --help                    show help message 
         --clean-all               Clean up all grps/svcs not just active domains
         --clean-keep   <Num>      Clean database keeping newest Num
+        --config-update           Update sll configs to yaml saving previous to conf.d.backup
         --debug                   debug mode : print but dont do it
-        --dns-refresh             dns: Use script to sign zones & restart primary
-                                  See config dns.restart_cmd
+        --dns-refresh             dns: copy TLSA files to dns tlsa_dirs, sign zones
+                                  & restart primary. See config dns.restart_cmd
         --force                   Forces renew / roll / prod check
         --dry-run                 Letsencrypt --dry-run
         --reuse                   Reuse curr key with renew.tlsa unchanged if 
                                   using selector=1 (pubkey)
         --renew                   Renew keys/csr/cert keep in next 
-                                  See also config setting renew_expire_days
+                                  See also config section renew_info
         --roll                    Roll Phase : Make next be the new curr then
                                    copy to production
                                   Refresh dns if needed
@@ -163,17 +165,17 @@ Config files are located in *conf.d*. There are 2 shared configs and
 one config for each group/service.  Service configs files reside under 
 their *group* directory.
 
-The top level configs are *ssl-mgr.conf* and *ca-info.conf* which are used for 
+The top level configs are *ssl-mgr.yaml* and *ca-info.yaml* which are used for 
 all groups and services.
 
-*ssl-mgr.conf* is the main config file and we'll go over it in detail.
+*ssl-mgr.yaml* is the main config file and we'll go over it in detail.
 It contains the list of domains and their services. 
 
 Groups can be marked active (active = true). In inactive group is not processed.
 *sslm-mgr* can optionally have 1 or more groups and services provided on the command line.
 Any groups/services specified on the command line are the only ones that are run.
 
-*ca-info.conf* is a list of available CAs. Each CA name can be referenced 
+*ca-info.yaml* is a list of available CAs. Each CA name can be referenced 
 in the service configs to determine which CA is to provide the signed cert.
 
 As explained earlier, there are 2 kinds of groups: *CA*s and *Apex Domain* groups. 
@@ -256,7 +258,7 @@ The bundle.pem file, which has the priv key, is preferred by postfix to provide 
 and avoid a potential race during updates.
 Such a race is conveivable if key and cert are read from separate files.
 
-In addition there are the acme challenge files. The *ssl-mgr.conf* file specifies where
+In addition there are the acme challenge files. The *ssl-mgr.yaml* file specifies where
 these files are to be written. 
 
 DNS-01 Validation
@@ -266,8 +268,8 @@ For dns-01 the location is specified as a directory:
 
 .. code-block:: text
 
-    [dns]
-        acme_dir = '...'
+    dns:
+      acme_dir: /etc/include-acme
 
 The acme challenges will be saved into a file under *<acme_dir>* with apex domain name as suffix:
 
@@ -287,8 +289,8 @@ For http-01 validation the location is specified by *server_dir* directory:
 
 .. code-block:: text
 
-    [web]
-        server_dir = '...'
+    web:
+      server_dir: /srv/http/...
 
 The individual challenge files, one per (sub)domain will be saved in a file following 
 RFC 8555 [#rfc_8555_http]_ spec:
@@ -312,21 +314,20 @@ under *certs/<apex-domain>/<service>/tlsa.rr*. All service TLSA records for each
 are then aggregated under *certs/<apex-domain>/tlsa.<apex-domain>*.
 
 The apex domain TLSA file is then copied to one or more 
-directories specified in the *[dns]* section of *ssl-mgr.conf*. 
+directories specified in the *dns* section of *ssl-mgr.yaml*. 
 
-This file is what can be included in the DNS zone file for that apex domain.
+This file is what can be included in the DNS zone file for that apex domain::
 
-.. code-block:: text
-    
-   [dns]
-        ...
-        tlsa_dirs = [<tlsa_1>, <tlsa_2>, ...]
+   dns:
+     ...
+     tlsa_dirs:
+        - <tlsa_1>
+        - <tlsa_2>
+         ...
 
 Each directory, *<tlsa_1>*, *<tlsa_2>* etc, will be populated with one file per apex_domain 
 where each file contains the TLSA records for that domain. Each apex domain tlsa file will be
-named:
-
-.. code-block:: text
+named::
 
    tlsa.<apex_domain> 
 
@@ -339,7 +340,6 @@ for both of them. And there must be record for the apex domain as well as every 
 We determine the MX hosts from DNS lookup of the apex domain.
 
 
-
 Service Config for TLSA
 =======================
 
@@ -349,7 +349,16 @@ The input field takes the form of a list, one item per port:
 
 .. code-block:: bash
 
-   dane_tls = [[25, 'tcp', 3, 1, 1], [...], ...]
+   dane_tls:
+     - port: 25
+       proto: tcp
+       usage: 3
+       selector: 1
+       match_type: 1
+       subtype: MX
+     - port: 25
+       proto: ...
+
 
 Each item has port (25 here), the network protocol (tcp) along with *usage* (3), *selector* (1)
 and *hash_type* (also 1).
@@ -362,7 +371,7 @@ next becomes current then we're back to the normal case with only current TLSA r
 
 Each apex domain has it's own file of TLSA records, *tlsa.<apex_domain>*.
 
-The *ssl-mgr.conf* DNS section also specifies where these DNS TLSA record files should be
+The *ssl-mgr.yaml* DNS section also specifies where these DNS TLSA record files should be
 copied to - so that the DNS tools can include them in the apex domain zone file.
 
 The best way to handle the dane resource records is by using $INCLUDE in dns zone file
@@ -480,9 +489,9 @@ Logs are found in the log directory specified by the global config variable:
 
  .. code-block:: bash
 
-    [globals]
-        ...
-        logdir = 'xxx'
+    globals:
+      ...
+      logdir: xxx
 
 There are 3 kinds of log files in the log directory. 
 

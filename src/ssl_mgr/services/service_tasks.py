@@ -71,8 +71,7 @@ def new_key_pair(service: ServiceData) -> bool:
     Make new key pairs
     - new always for 'next'
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     db_name = service.db.db_names['next']
     if not db_name:
@@ -110,8 +109,7 @@ def new_csr(service: ServiceData) -> bool:
      - since keys must come first, cert[db_name] must existo
      - should we confirmn?
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not service.state.next.csr_ready:
         logs('    Error: Make csr requires keys\n')
@@ -132,11 +130,10 @@ def new_cert(service: ServiceData) -> bool:
     Make new certs
      - new always is done in 'next'
     """
-    logger = Log()
-    logs = logger.logs
-    logsv = logger.logsv
+    logs = Log.logs
+    logsv = Log.logsv
 
-    logsv(f'    New cert : {service.svc_name}\n')
+    # logsv(f'    New cert : {service.svc_name}\n')
 
     if not service.state.next.cert_ready:
         logs('    Error: Cert generation not ready - requires csr\n')
@@ -176,8 +173,7 @@ def renew_cert(service: ServiceData) -> bool:
     """
     Make new cert if current cert expring, expired or non-existent
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     (is_time_to_renew, expires_text) = time_to_renew(service)
 
@@ -196,8 +192,7 @@ def svc_tlsa_generate(service: ServiceData) -> bool:
     """
     Generate DNS TLSA records for next
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not service.state.next.tlsa_ready:
         logs('    Error: Not ready to make tlsa - missing cert\n')
@@ -239,22 +234,21 @@ def roll_next_to_curr(service: ServiceData) -> bool:
      - check for next being cert/keys being older > min_roll_mins
        wont run without force
     """
-    logger = Log()
-    logs = logger.logs
-    logsv = logger.logsv
+    logs = Log.logs
+    logsv = Log.logsv
 
-    spaces = 12 * ' '
+    spaces = 6 * ' '
     (cert_age, ok_to_roll) = time_to_roll(service)
     if cert_age < 0:
-        logsv('    Nothing to roll: no next cert')
+        logsv(f'{spaces}Nothing to roll: no next cert\n')
         return True     # not an error
 
     msg = f'cert is {cert_age} mins old'
     if ok_to_roll:
-        logs(spaces + f'Okay to roll: {msg}\n')
+        logs(f'{spaces}Okay to roll: {msg}\n')
     else:
         txt = f'{msg} < {service.opts.min_roll_mins} mins'
-        logs(spaces + f'Too soon to roll: {txt}\n')
+        logs(f'{spaces}Too soon to roll: {txt}\n')
         return True         # not an error
 
     return next_to_curr(service)
@@ -266,8 +260,7 @@ def next_to_curr(service: ServiceData) -> bool:
      - for standard options this is 'roll'
      - for dev options its same as roll + force
     """
-    logger = Log()
-    logger.logsv('    Moving next to curr')
+    Log.logsv(f'{"":14s}Moving next to curr\n')
 
     if not service.db.next_to_curr():
         service.okay = False
@@ -292,8 +285,13 @@ def _tlsa_generate_file(service: ServiceData, lname: str) -> bool:
     """
     Wrap call to tlsa_generate_file()
     """
-    if not service.svc.dane_tls or not service.ssl_dns:
+    if not service.svc.dane_tls:
         return True
+
+    if not service.ssl_dns:
+        Log.logs(f'Error: {service.grp_name}/{service.svc_name} has dane_tls but'
+                 ' no dns_primary is configured (needed for TLSA records)\n')
+        return False
 
     tlsa_item = TlsaItem()
 

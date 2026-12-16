@@ -5,10 +5,10 @@
     needs python >= 3.11
 """
 from typing import (Any)
-import os
+from pathlib import Path
 import tomllib as toml
-import tomli_w
-from .read_write import open_file
+
+from .read_path import read_path_text
 
 
 def _dict_remove_none(dic: dict[str, Any]) -> dict[str, Any]:
@@ -31,44 +31,17 @@ def _dict_remove_none(dic: dict[str, Any]) -> dict[str, Any]:
     return clean
 
 
-def dict_to_toml_string(dic: dict[str, Any]) -> str:
-    """
-    Returns a toml formatted string from a dictionary
-      - Keys with None values are removed/ignored
-    """
-    clean_dict = _dict_remove_none(dic)
-    txt = tomli_w.dumps(clean_dict)
-    return txt
-
-
-def read_toml_file(fpath: str) -> dict[str, Any]:
+def read_toml_file(fpath: str | Path) -> dict[str, Any]:
     """
     read toml file and return a dictionary
     """
     this_dict: dict[str, Any] = {}
-    if os.path.exists(fpath):
-        fobj = open_file(fpath, 'r')
-        if fobj:
-            data = fobj.read()
-            fobj.close()
-            this_dict = toml.loads(data)
+    path = Path(fpath)
+    if path.exists():
+        content: str | None = read_path_text(path)
+        if content:
+            try:
+                this_dict = toml.loads(content)
+            except toml.TOMLDecodeError:
+                this_dict = {}
     return this_dict
-
-
-def write_toml_file(dic: dict[str, Any], fpath: str) -> bool:
-    """
-    read toml file and return a dictionary
-    """
-    okay = True
-    if not dic or not fpath:
-        return okay
-
-    txt = dict_to_toml_string(dic)
-    if txt:
-        fobj = open_file(fpath, 'w')
-        if fobj:
-            fobj.write(txt)
-            fobj.close()
-        else:
-            okay = False
-    return okay

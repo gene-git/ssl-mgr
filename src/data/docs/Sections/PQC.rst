@@ -37,7 +37,7 @@ These are created by running the script::
 
     ./make-ca
 
-To vewi the cert information run:
+To view the cert information run:
 
     ./info-ca
 
@@ -45,7 +45,7 @@ These intermediate local CA certs are then used to sign certs for example.com.
 To create the two certs for example.com:
 
 - web-self
-- test-mldsa-self
+- web-mldsa-self
 
 run::
     

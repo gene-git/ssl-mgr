@@ -3,12 +3,12 @@
 """
 Check if an LE account exists
 """
-import os
+from pathlib import Path
 
 from ssl_mgr.utils import dir_list
 
 
-def acct_registered(cb_dir: str, staging: bool = False) -> bool:
+def acct_registered(cb_dir: str | Path, staging: bool = False) -> bool:
     """
     Determine if have LE account
     (can always pass down reg info)
@@ -17,15 +17,19 @@ def acct_registered(cb_dir: str, staging: bool = False) -> bool:
        <cb_dir>/<domain>/accounts/acme-v02.api.letsencrypt.org/directory/???
          meta.json, private_key.json
     """
-    stage = ''
     if staging:
         stage = '-staging'
+    else:
+        stage = ''
+    #
+    # See:
+    # - RFC 8555
+    # - https://letsencrypt.org/docs/acme-protocol-updates/
+    #
+    url_lets = f'acme{stage}-v02.api.letsencrypt.org'
 
-    lets = f'acme{stage}-v02.api.letsencrypt.org'
-
-    dir_1 = os.path.join(cb_dir, 'accounts', lets, 'directory')
-
-    if not os.path.isdir(dir_1):
+    dir_1 = Path(cb_dir) / 'accounts' / url_lets / 'directory'
+    if not dir_1.is_dir():
         return False
 
     #
@@ -36,8 +40,8 @@ def acct_registered(cb_dir: str, staging: bool = False) -> bool:
         return False
 
     for fpd in fp_dirs:
-        meta = os.path.join(fpd, 'meta.json')
-        pkey = os.path.join(fpd, 'private_key.json')
-        if os.path.exists(meta) and os.path.exists(pkey):
+        meta = Path(fpd) / 'meta.json'
+        pkey = Path(fpd) / 'private_key.json'
+        if meta.exists() and pkey.exists():
             return True
     return False

@@ -4,7 +4,7 @@
 Push curr keys/certs to designated directory
 """
 # pylint: disable=duplicate-code, too-many-locals
-import os
+from pathlib import Path
 
 from pyconcurrent import run_prog
 
@@ -15,7 +15,7 @@ from ssl_mgr.utils import Log
 from ._service_data import ServiceData
 
 
-def service_to_production(svc: ServiceData, prod_svc_dir: str) -> bool:
+def service_to_production(svc: ServiceData, prod_svc_dir: str | Path) -> bool:
     """
     Keys/certs are copied to prod_svc_dir
      - saved to: <svc_dir>/<service>/xxx.pem
@@ -26,37 +26,39 @@ def service_to_production(svc: ServiceData, prod_svc_dir: str) -> bool:
        If dont want this just copy 'curr'.
     """
     opts = svc.opts
-    if not os.path.exists(prod_svc_dir):
-        isok = make_dir_path(prod_svc_dir)
-        if not isok:
+    prod_svc_dir_path = Path(prod_svc_dir)
+
+    if not prod_svc_dir_path.exists():
+        if not make_dir_path(prod_svc_dir):
             return False
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     logs(f'  {svc.svc_name} :\n', fg='cyan2')
 
     for lname in svc.db.link_names:
         db_name = svc.db.db_names[lname]
 
-        dst = os.path.join(prod_svc_dir, lname)
-        dst = os.path.abspath(dst)
-        dst = f'{dst}/'
+        dst_path: Path = prod_svc_dir_path / lname
+        dst_path = dst_path.resolve()
 
         if not db_name:
             # remove lname from production
             # Need to stay in sync.
-            okay = remove_path(dst)
-            if not okay:
-                logs(f'**warning** - error removeing {dst}\n')
+            if not remove_path(dst_path):
+                logs(f'**warning** - error removing {dst_path}\n')
             continue
-        db_dir = os.path.join(svc.db.db_dir, db_name)
 
         #
         # copy contents to production
+        # - use trailing "/" on source and destination so
+        #   refer to dir content.
         #
-        src = os.path.abspath(db_dir)
-        src = f'{src}/'
+        db_dir_path = Path(svc.db.db_dir) / db_name
+        db_dir_path = db_dir_path.resolve()
+
+        src = str(db_dir_path) + '/'
+        dst = str(dst_path) + '/'
 
         pargs = ['/usr/bin/rsync', '-a', '--delete', '--mkpath', src, dst]
 
@@ -66,8 +68,8 @@ def service_to_production(svc: ServiceData, prod_svc_dir: str) -> bool:
             logs(f'    {lname}', fg='magenta3')
             logs(f' {db_name}\n')
 
-            test = opts.debug
-            (ret, _out, _err) = run_prog(pargs, test=test, verb=True)
+            (ret, _out, err) = run_prog(pargs, verb=True)
             if ret != 0:
+                logs(f'    Error: rsync {src} -> {dst} : {err}\n')
                 return False
     return True

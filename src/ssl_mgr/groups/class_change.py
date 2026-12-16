@@ -16,11 +16,12 @@ class GroupChange:
     cert_changed: bool = False                           # any service change
     tlsa_changed: bool = False
     dns_changed: bool = False
-    depends: set = field(default_factory=set)
+    depends: set[str] = field(default_factory=set)
 
     def add_svc_name(self, svc_name: str):
-        """ add one service name to list """
-        self.svc_names.append(svc_name)
+        """ add one (changed) service name to list """
+        if svc_name not in self.svc_names:
+            self.svc_names.append(svc_name)
         self.cert_changed = True
         self.depends.add('cert')
 
@@ -60,7 +61,7 @@ class GroupChanges:
         if group_change.curr_cert_changed:
             self.any.curr_cert_changed = True
 
-        if self.any.dns_changed:
+        if group_change.dns_changed and group_name not in self.dns_domains_changed:
             self.dns_domains_changed.append(group_name)
 
         if group_change.depends:

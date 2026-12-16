@@ -14,6 +14,7 @@ from typing import (Any)
 import argparse
 from rich_argparse import RawTextRichHelpFormatter
 
+from ssl_mgr.utils import Log
 from .opts import get_available_options
 
 
@@ -52,7 +53,8 @@ def _parse_groups_services(all_grps_svcs: list[str]) -> dict[str, list[str]]:
 
     for grp_svcs in all_grps_svcs:
         (group, svcs) = _split_group_services(grp_svcs)
-        if not svcs:
+        if not group or not svcs:
+            Log.logs(f'Warning: ignoring "{grp_svcs}" - use group:svc1,svc2 or group:ALL\n')
             continue
         if group not in group_svcs:
             group_svcs[group] = []
@@ -61,7 +63,7 @@ def _parse_groups_services(all_grps_svcs: list[str]) -> dict[str, list[str]]:
     return group_svcs
 
 
-def parse_options(defaults: dict[str, Any]) -> dict[str, Any]:
+def parse_options() -> dict[str, Any]:
     """
     Parse command line and return dictionary of options
       Support for dev mode which adds more options.
@@ -72,7 +74,7 @@ def parse_options(defaults: dict[str, Any]) -> dict[str, Any]:
     #
     # Get available options
     #
-    (prog, desc, epilog, argv, avail_opts) = get_available_options(defaults)
+    (prog, desc, epilog, argv, avail_opts) = get_available_options()
 
     #
     # Parse options used
@@ -81,6 +83,7 @@ def parse_options(defaults: dict[str, Any]) -> dict[str, Any]:
                                   epilog=epilog,
                                   prog=prog,
                                   formatter_class=RawTextRichHelpFormatter,
+                                  argument_default=argparse.SUPPRESS,
                                   )
 
     for opt in avail_opts:
@@ -92,6 +95,8 @@ def parse_options(defaults: dict[str, Any]) -> dict[str, Any]:
 
     #
     # Save as dictionary
+    #  - argument_default=SUPPRESS means only options actually given
+    #    on the command line are present. This lets them override config.
     #
     parsed = par.parse_args(argv)
     opt_dict: dict[str, Any] = {}
@@ -102,19 +107,22 @@ def parse_options(defaults: dict[str, Any]) -> dict[str, Any]:
     #
     # Positional args are list of [groups:services, ...]
     #
-    grps_svcs = opt_dict.get('grps_svcs')
+    grps_svcs = opt_dict.pop('grps_svcs', None)
     if grps_svcs:
-        opt_dict['grps_svcs'] = _parse_groups_services(grps_svcs)
-    else:
-        opt_dict['grps_svcs'] = defaults['grps_svcs']
+        parsed_grps_svcs = _parse_groups_services(grps_svcs)
+        if parsed_grps_svcs:
+            opt_dict['grps_svcs'] = parsed_grps_svcs
+        else:
+            par.error('groups must be given as group:svc1,svc2 (or group:ALL)')
 
     #
     # 3.14 deprecated argparse.add_argument 'type' field
     #
-    if opt_dict.get('clean_keep'):
-        opt_dict['clean_keep'] = int(opt_dict['clean_keep'])
-
-    if opt_dict.get('min_roll_mins'):
-        opt_dict['min_roll_mins'] = int(opt_dict['min_roll_mins'])
+    for key in ('clean_keep', 'min_roll_mins'):
+        if key in opt_dict:
+            try:
+                opt_dict[key] = int(opt_dict[key])
+            except (TypeError, ValueError):
+                par.error(f'--{key.replace("_", "-")} must be an integer')
 
     return opt_dict

@@ -2,13 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (c) 2026 Gene C <arch@sapience.com>
 #
-project('ssl-mgr', ['c'],
+project('ssl-mgr',
   version: files('src/version.txt'),
   meson_version: '>=1.10.0',
   default_options: [
-    'c_std=c23',
-    'warning_level=3',
-    'b_pie=true',
     'prefix=/usr',
     'mandir=share/man',
     ],
@@ -20,13 +17,12 @@ d_bin = get_option('bindir')
 d_man = get_option('mandir')
 d_share = get_option('datadir')
 
+#
+# Pure python package - no C toolchain required
+#
 py_mod = import('python')
-py = py_mod.find_installation(pure: false)
+py = py_mod.find_installation(pure: true)
 src_root = meson.project_source_root()
-py_dep = py.dependency(embed: true)
-
-inc_dir = []
-lib_sources = []
 
 #
 # top-level files
@@ -36,6 +32,11 @@ lib_sources = []
 # Python submodules
 #
 subdir('src/ssl_mgr')
+
+#
+# Tests (not installed)
+#
+subdir('src/tests')
 
 #
 # Deps
@@ -51,13 +52,6 @@ configure_file(
   install_dir: d_bin,
   install_mode: 'rwxr-xr-x'
 )
-#configure_file(
-#  input: 'src/ssl_mgr/apps/sslm-dhparm.py',
-#  output: 'sslm-dhparm',
-#  copy: true,
-#  install_dir: d_bin,
-#  install_mode: 'rwxr-xr-x'
-#)
 configure_file(
   input: 'src/ssl_mgr/apps/sslm-info.py',
   output: 'sslm-info',
@@ -115,20 +109,30 @@ install_subdir(
 # 
 # /usr/share/ssl-mgr/docs
 # 
-install_data(
-  [
-    s_docs / manual,
-  ],
-  install_dir: d_share / 'ssl-mgr/docs'
-)
+# Docs are prebuilt (src/data/docs/build-manual.sh) - install if present
+fs = import('fs')
+if fs.is_file(s_docs / manual)
+  install_data(
+    [
+      s_docs / manual,
+    ],
+    install_dir: d_share / 'ssl-mgr/docs'
+  )
+else
+  warning('Manual ' + s_docs / manual + ' not built - skipped')
+endif
 
-install_subdir(
-  [
-    s_docs / 'html',
-  ],
-  install_dir: d_share / 'ssl-mgr/docs',
-  strip_directory: false
-)
+if fs.is_dir(s_docs / 'html')
+  install_subdir(
+    [
+      s_docs / 'html',
+    ],
+    install_dir: d_share / 'ssl-mgr/docs',
+    strip_directory: false
+  )
+else
+  warning('HTML docs not built - skipped')
+endif
 
 # 
 # /usr/share/ssl-mgr 

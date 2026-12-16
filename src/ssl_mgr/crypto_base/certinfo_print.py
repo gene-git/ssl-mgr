@@ -6,6 +6,7 @@ Print cert info
 # from collections.abc import (Callable)
 
 from ssl_mgr.utils import Msg
+from ssl_mgr.utils import wrap_text_lines
 from .certinfo_data import CertInfoData
 
 
@@ -16,18 +17,7 @@ def _sans_format(sans: list[str], max_width: int, leader: str) -> str:
     """
     if not sans:
         return ''
-
-    san_fmt = ''
-    this_width = 0
-    for item in sans:
-        this_width += len(item)
-        if this_width > max_width:
-            san_fmt += '\n' + leader + item + ', '
-            this_width = 0
-        else:
-            san_fmt += item + ', '
-
-    return san_fmt
+    return wrap_text_lines(sans, max_width, leader)
 
 
 # def certinfo_print(info: CertInfoData, log: Callable[..., None] = print):
@@ -48,7 +38,7 @@ def certinfo_print(info: CertInfoData):
 
     if info.issuer_rfc4514:
         Msg.msg('Issuer   : ', fg='tan')
-        Msg.msg(f'Issuer   : {info.issuer_rfc4514}\n')
+        Msg.msg(f'{info.issuer_rfc4514}\n')
 
     if info.subject_rfc4514:
         Msg.msg('Subject  : ', fg='tan')
@@ -56,7 +46,7 @@ def certinfo_print(info: CertInfoData):
 
     if info.sans:
         leader = 11 * ' '
-        san_fmt = _sans_format(info.sans, 60, leader)
+        san_fmt = _sans_format(info.sans, 80, leader)
         Msg.msg('Sans     : ', fg='tan')
         Msg.msg(f'{san_fmt}\n')
 
@@ -69,7 +59,7 @@ def certinfo_print(info: CertInfoData):
         Msg.msg(f'{info.sig_algo}\n')
 
     # if info.sig_hash:
-    #     print(f'Sig hash : {info.sig_hash}')
+    #     Msg.msg(f'Sig hash : {info.sig_hash}\n')
 
     if info.key_algo_str:
         Msg.msg('Key algo : ', fg='tan')

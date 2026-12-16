@@ -197,10 +197,17 @@ def csr_info(csr: CertificateSigningRequest) -> CertInfo:
     # signature
     # algo is really same info as pubkey + hash
     # we dont have pubkey of signer only pubkey of subject
+    #
     if csr.signature_hash_algorithm:
         info.sig_hash = csr.signature_hash_algorithm.name
-        info.sig_algo = csr.signature_algorithm_oid._name
-    # info.sig_algo = f'{info.pubkey_info}-{info.sig_hash}'
+
+    info.sig_algo = csr.signature_algorithm_oid._name
+
+    if not info.sig_algo:
+        info.sig_algo = type(csr.public_key()).__name__
+
+    if info.sig_algo:
+        info.sig_algo = info.sig_algo.lower()
 
     return info
 
@@ -259,10 +266,22 @@ def cert_info(cert: x509.Certificate) -> CertInfo:
     # sig
     # algo is really same info as pubkey + hash
     # we dont have pubkey of signer only pubkey of subject
+    #
+    info.sig_hash = ''
+    info.sig_algo = ''
     if cert.signature_hash_algorithm:
         info.sig_hash = cert.signature_hash_algorithm.name
-        info.sig_algo = cert.signature_algorithm_oid._name
+    info.sig_algo = cert.signature_algorithm_oid._name      # no API
+
     # info.sig_algo = f'{info.pubkey_info}-{info.sig_hash}'
+    if not info.sig_algo:
+        info.sig_algo = type(cert.public_key()).__name__
+
+    if info.sig_algo:
+        info.sig_algo = info.sig_algo.lower()
+
+    # cert.public_key_algorithm_oid
+    # cert.public_key_algorithm_oid.oid
 
     return info
 

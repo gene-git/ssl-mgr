@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>6. Configs: Getting Started &mdash; ssl-mgr 8.6.0
+  <title>6. Configs: Getting Started &mdash; ssl-mgr 9.0.2
  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=09ed50dd"></script>
+      <script src="../_static/documentation_options.js?v=9893da7f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -98,7 +98,7 @@ picked up. These are provided via the top level config file.</p>
 needs to be done. They specify everything needed to obtain one or more certificates
 for one or more domains.</p>
 <p>There are 3 kinds of configs.</p>
-<p><strong>ssl-mgr.conf</strong></p>
+<p><strong>ssl-mgr.yaml</strong></p>
 <p>This is the top level config which has the list of active apex domains and for each
 domain a list of services for that domain. Each service produces one certificate.</p>
 <p>It also specifes the commands to be used to restart servers (e.g. web, mail)
@@ -110,7 +110,7 @@ control to the issuing CA.</p>
 For example a service might be a mail server using elliptic curve algorithm where certificate is
 issued by Letsencrypt.</p>
 <p>The service configs reside in a directory under its apex domain.</p>
-<p><strong>ca-info.conf</strong></p>
+<p><strong>ca-info.yaml</strong></p>
 <p>Information about each Certifice Authority is defined in this file.</p>
 <p>Sample configs in examples/conf.d can be used as a template to get started.</p>
 </section>

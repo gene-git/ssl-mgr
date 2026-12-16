@@ -4,19 +4,19 @@
 (Re)New cert from letsencrypt
 """
 # pylint: disable=too-many-locals
-import os
-
+# pylint: disable=too-many-return-statements
+from pathlib import Path
 from pyconcurrent import run_prog
 
 from ssl_mgr.utils import read_pem
 from ssl_mgr.utils import Log
-
 from ssl_mgr.config import check_dns_primary
 from ssl_mgr.crypto_csr import (SslCsr)
 from ssl_mgr.ca_sign import (CACertbot)
 
 from .acme_register import certbot_acct_check
 from .certbothook_data import CertbotHookData
+from .auth_hook import auth_data_reset
 
 
 def _domains(csr: SslCsr):
@@ -39,8 +39,7 @@ def _challenge_type(ca_validation: str) -> str:
         http-01 dns-01
     Extract type.
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not ca_validation:
         logs(f'Err: Missing ca validation {ca_validation}\n')
@@ -77,6 +76,7 @@ def certbot_options(certbot: CertbotHookData,
     # cert_dir is ours - we ask certbot to put cert and (full)chain there.
     #
     cb_dir = certbot.db.cb_dir
+    # cb_dir_path = Path(certbot.db.cb_dir)
 
     group = certbot.apex_domain
     service = ssl_csr.svc.service
@@ -90,7 +90,6 @@ def certbot_options(certbot: CertbotHookData,
     #
     if ca_certbot.debug or certbot.debug:
         auth_hook_w_args = f'{auth_hook_w_args} debug'
-    #    cleanup_hook_w_args = f'{cleanup_hook_w_args} debug'
 
     opts = ['certonly', '--manual']
     opts += ['--logs-dir', certbot.logdir_letsencrypt]
@@ -111,15 +110,17 @@ def certbot_options(certbot: CertbotHookData,
     #
     # Where to save all the certs and chains
     #
-    cert_path = os.path.join(cert_dir, 'cert.pem')
-    key_path = os.path.join(cert_dir, 'key.pem')
-    chain_path = os.path.join(cert_dir, 'chain.pem')
-    fullchain_path = os.path.join(cert_dir, 'fullchain.pem')
+    cert_dir_path = Path(cert_dir)
 
-    opts += ['--cert-path', cert_path]
-    opts += ['--key-path', key_path]
-    opts += ['--chain-path', chain_path]
-    opts += ['--fullchain-path', fullchain_path]
+    cert_path = cert_dir_path / 'cert.pem'
+    key_path = cert_dir_path / 'key.pem'
+    chain_path = cert_dir_path / 'chain.pem'
+    fullchain_path = cert_dir_path / 'fullchain.pem'
+
+    opts += ['--cert-path', str(cert_path)]
+    opts += ['--key-path', str(key_path)]
+    opts += ['--chain-path', str(chain_path)]
+    opts += ['--fullchain-path', str(fullchain_path)]
 
     #
     # Older:
@@ -159,14 +160,14 @@ def certbot_options(certbot: CertbotHookData,
     #
     domains = _domains(ssl_csr)
 
-    csr_path = os.path.join(cert_dir, ssl_csr.file)
+    csr_path = cert_dir_path / ssl_csr.file
 
     #
     # dont need key type as we use our own and public key is in csr.
     #
     opts += ['--config-dir', cb_dir]
     opts += ['--domains', domains]
-    opts += ['--csr', csr_path]
+    opts += ['--csr', str(csr_path)]
     opts += [f'--preferred-challenges={challenge_type}']
 
     return opts
@@ -176,10 +177,13 @@ def _check_input(certbot: CertbotHookData, challenge_type: str) -> bool:
     """
     Check have whats needed
     """
-    logger = Log()
-    logs = logger.logs
-    logsv = logger.logsv
+    logs = Log.logs
+    logsv = Log.logsv
     opts = certbot.opts
+
+    if challenge_type not in ('http', 'dns'):
+        logs(f'Error: unsupported acme challenge type "{challenge_type}"\n')
+        return False
 
     if challenge_type == 'http':
         if not (opts.web and opts.web.server_dir):
@@ -202,32 +206,29 @@ def _check_input(certbot: CertbotHookData, challenge_type: str) -> bool:
         if not opts.dns.tlsa_dirs:
             logsv('Warning: acme dns tlsa needs tlsa_dirs\n')
 
-        if not check_dns_primary(opts):
+        if not opts.dns_primary or not check_dns_primary(opts):
             logs('Error: acme dns needs dns_primary - missing config\n')
             return False
 
     return True
 
 
-def certbot_sign_cert(certbot: CertbotHookData,
-                      ca_certbot: CACertbot,
-                      ssl_csr: SslCsr
-                      ) -> tuple[bytes, bytes]:
+def certbot_sign_cert(certbot: CertbotHookData, ca_certbot: CACertbot, ssl_csr: SslCsr) -> tuple[bytes, bytes]:
     """
     Request a new cert
      - both Certbot Class and here we sym link name 'next'
        to get the right db_name
      - acct is registered is determined by presence of account info files
     """
-    logger = Log()
-    logs = logger.logs
-    log = logger.log
+    logs = Log.logs
+    log = Log.log
 
     cb_dir = certbot.db.cb_dir
 
     db_name = ssl_csr.db_name
     db_dir = certbot.db.db_dir
-    cert_dir = os.path.join(db_dir, db_name)
+    cert_dir_path = Path(db_dir) / db_name
+    cert_dir = str(cert_dir_path)
 
     #
     # sanity check
@@ -266,7 +267,13 @@ def certbot_sign_cert(certbot: CertbotHookData,
 
     log(f'Certbot command: {pargs}\n')
     if not ca_certbot.debug:
-        (_ret, _sout, _serr) = run_prog(pargs)
+        auth_data_reset(cb_dir)
+        (ret, _sout, serr) = run_prog(pargs)
+        if ret != 0:
+            logs(f'  Error: certbot failed ({ret}) - see {certbot.logdir_letsencrypt}\n')
+            if serr:
+                log(f'{serr}\n')
+            return (b'', b'')
 
     #
     # Read cert and chain and pass back

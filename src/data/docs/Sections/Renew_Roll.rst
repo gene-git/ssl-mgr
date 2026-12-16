@@ -84,6 +84,6 @@ Once config is setup, a cron/timer to run *renew* followed by *roll* 2 or 3 hour
 should take care of everything. Can be run daily or weekly. 
 
 The *curr/next* directories are copied to the production directory, 
-as specified in *conf.d/ssl-mgr.conf* by the variable *prod_cert_dir*.
+as specified in *conf.d/ssl-mgr.yaml* by the variable *prod_cert_dir*.
 This directory can be copied to whatever servers need key/cert access.
 

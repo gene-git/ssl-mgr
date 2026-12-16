@@ -4,22 +4,34 @@
 Read the ca-info.conf file
 """
 # pylint: disable=too-few-public-methods
-import os
-from ssl_mgr.utils import read_toml_file
+from pathlib import Path
+
+from ssl_mgr.utils import read_config_path
+from ssl_mgr.utils import Log
 
 
-def _read_ca_info_conf(top_dir: str):
+def _read_ca_info_conf(top_dir: str | Path):
     """
-    Read the conf.d/ca-info.conf
+    Read the conf.d/ca-info.yaml (or .conf)
     Return dictionary of CAInfo
       { 'name_1' : ca_info1, 'name_2' : ca_info2,.... }
     """
-    file = 'ca-info.conf'
-    cainfo_path = os.path.join(top_dir, 'conf.d', file)
 
-    ca_info_dic = read_toml_file(cainfo_path)
+    top_dir_path: Path = Path(top_dir)
+    cainfo_path: Path = top_dir_path
+    found: bool = False
+    for ext in ('yaml', 'conf'):
+        cainfo_path = top_dir_path / 'conf.d' / f'ca-info.{ext}'
+        if cainfo_path.is_file():
+            found = True
+            break
+
+    if not found:
+        return None
+
+    ca_info_dic = read_config_path(cainfo_path)
     if not ca_info_dic:
-        print(f'Failed to read {file}')
+        Log.logs(f'Failed to read {cainfo_path}\n')
         return None
 
     return ca_info_dic

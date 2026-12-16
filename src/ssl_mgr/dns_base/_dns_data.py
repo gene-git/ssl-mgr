@@ -4,6 +4,7 @@
 DNS tools
 """
 # pylint: disable=invalid-name, too-many-instance-attributes
+# pylint: disable=too-many-branches
 # pylint: disable=too-many-positional-arguments, too-many-arguments
 # pylint: disable=too-few-public-methods
 import dns
@@ -24,8 +25,17 @@ def _mx_host_dict(mx_hosts_raw: list[str]) -> dict[str, str]:
     """
     mx_hosts = {}
     for item in mx_hosts_raw:
-        (prio, host) = item.split()
-        mx_hosts[prio] = host
+        parts = item.split()
+        if len(parts) != 2:
+            continue
+        (prio, host) = parts
+        # several MX can share a priority - keep them all
+        key = prio
+        num = 1
+        while key in mx_hosts:
+            key = f'{prio}.{num}'
+            num += 1
+        mx_hosts[key] = host
     return mx_hosts
 
 
@@ -81,6 +91,9 @@ class SslDnsData:
         dns_ips: list[str] = [dns_primary]
         if not is_valid_cidr(dns_primary):
             dns_ips = dns_query(self.stub_resolver, dns_primary, 'A')
+            if not dns_ips:
+                Log.logs(f'Error: unable to resolve dns primary server {dns_primary}\n')
+                self.okay = False
 
         self.primary_resolver = dns_resolver(dns_ips, dns_port)
 
@@ -89,9 +102,7 @@ class SslDnsData:
                                         self.primary_resolver,
                                         self.stub_resolver)
         if not self.auth_ns:
-            logger = Log()
-            logs = logger.logs
-            logs(f'Warning: unable to get auth nameservers for {apex_domain}\n')
+            Log.logs(f'Warning: unable to get auth nameservers for {apex_domain}\n')
             # self.okay = False
             # return
 

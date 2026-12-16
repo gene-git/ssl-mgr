@@ -17,10 +17,12 @@ configs are ServiceConf files locatd in:
 """
 # pylint: disable=too-many-instance-attributes
 # pylint: disable=too-few-public-methods
-from typing import (Any)
+from typing import Any
+from pathlib import Path
 import os
 from dataclasses import (dataclass, field)
 
+from ssl_mgr.utils import Log
 from ssl_mgr.db import get_conf_dir
 
 from .class_cainfo import CAInfos
@@ -39,7 +41,7 @@ class ConfSvcDep:
 
 @dataclass
 class ConfServ:
-    """ data for dns """
+    """ data for a server type (smtp, imap, web, other) """
     servers: list[str] = field(default_factory=list)
     depends: list[str] = field(default_factory=list)
     svc_depends: list[ConfSvcDep] = field(default_factory=list)
@@ -52,15 +54,26 @@ class ConfServ:
         Parse dictionary and save values
         """
         for (key, val) in data_dict.items():
+            if not hasattr(self, key):
+                Log.logs(f'Warning: config: unknown server setting {key} - ignored\n')
+                continue
+
             if key == 'svc_depends':
-                one_dep = ConfSvcDep()
-                for (domain, services) in val:
-                    one_dep.domain = domain
-                    one_dep.services = services
-                self.svc_depends.append(one_dep)
+                #
+                # list of [domain, [svc1, svc2, ...]] - one ConfSvcDep each
+                #
+                self.svc_depends = []
+                for item in val or []:
+                    if not isinstance(item, (list, tuple)) or len(item) != 2:
+                        Log.logs(f'Warning: svc_depends item must be [domain, [services]] : {item}\n')
+                        continue
+                    (domain, services) = item
+                    if isinstance(services, str):
+                        services = [services]
+                    self.svc_depends.append(ConfSvcDep(domain=str(domain), services=list(services)))
 
             elif key == 'restart_cmd' and isinstance(val, str):
-                setattr(self, key, [val])
+                setattr(self, key, [val] if val else [])
             else:
                 setattr(self, key, val)
 
@@ -75,16 +88,17 @@ class ConfDns:
     # svc_depends: list[ConfSvcDep] = field(default_factory=list)
     skip_prod_copy: bool = False
 
-    def __getattr__(self, name):
-        return None
-
     def from_dict(self, data_dict: dict[str, Any]):
         """
         Parse dictionary and save values
         """
         for (key, val) in data_dict.items():
-            if key == 'restart_cmd' and isinstance(val, str):
-                setattr(self, key, [val])
+            if not hasattr(self, key):
+                Log.logs(f'Warning: config: unknown dns setting {key} - ignored\n')
+                continue
+
+            if key in ('restart_cmd', 'tlsa_dirs') and isinstance(val, str):
+                setattr(self, key, [val] if val else [])
             else:
                 setattr(self, key, val)
 
@@ -97,13 +111,17 @@ def _top_dir(conf_dir: str) -> str:
     """
     top_dir = ''
     if conf_dir:
-        top_dir = os.path.dirname(conf_dir)
+        top_dir = str(Path(conf_dir).parent)
     return top_dir
 
 
 class SslOptsData:
     """
     Input options/config data for ssl manger.
+    - Options that may override the config file (ssl-mgr.yaml)
+      --min-roll-mins
+      --clean-keep
+      grps_svcs / groups and services
     """
     def __init__(self):
         self.okay: bool = True
@@ -117,23 +135,20 @@ class SslOptsData:
         self.style: str = ''
         self.force: bool = False
         self.force_server_restarts: bool = False
-        self.reuse_keys: bool = False     # reuse curr/{key,csr}
+        self.reuse: bool = False          # reuse curr/{key,csr}
         self.dry_run: bool = False
+        self.config_update: bool = False
 
         # task command options
         self.status: bool = False
         self.new_csr: bool = False
         self.new_keys: bool = False
         self.new_cert: bool = False
-        self.renew_cert: bool = False
-        self.refresh_cert: bool = False
-        self.renew_cert_now: bool = False
 
-        # renew_expire_days -> renew_time.target_90
-        # renew_expire_days_spread -> renew_time.rand_adj_90
-        # self.renew_expire_days: int = 30
-        # self.renew_expire_days_spread: int = 0
+        # renew timing - defaults unless config has renew_info
+        # (renew_expire_days / _spread are migrated to renew_info target_90 / rand_adj_90)
         self.renew_info: RenewInfo = RenewInfo()
+        self.renew_info.from_dict({})
 
         self.copy_csr: bool = False
         self.clean_keep: int = 10
@@ -175,8 +190,4 @@ class SslOptsData:
         #
         # Read ca-info.conf for Certificate authority info on all CAs
         #
-        self.ca_infos = CAInfos(self.top_dir)
-
-    def __getattr__(self, name):
-        """ non-set items simply return None so easy to check existence"""
-        return None
+        self.ca_infos: CAInfos  # (self.top_dir)

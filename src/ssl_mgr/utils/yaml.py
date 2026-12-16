@@ -5,13 +5,15 @@ yaml helper functions
 - yaml handles None values as "null"
 - we can keep or strip from dictionary
 """
-# pylint disable=duplicate-code
+# pylint: disable=duplicate-code
 from typing import (Any)
 from io import StringIO
+from pathlib import Path
 from ruamel.yaml import (YAML, YAMLError)
 
-from .read_write import write_path_atomic
-from .read_write import read_file_path
+from .write_atomic import write_path_text_atomic
+from .read_path import read_path_text
+from .text import Msg
 
 
 def dict_to_yaml_string(dic: dict[str, Any]) -> str:
@@ -43,7 +45,7 @@ def dict_to_yaml_string(dic: dict[str, Any]) -> str:
     yaml = YAML()
     try:
         yaml.explicit_start = True
-        yaml.indent(mapping=2, sequence=2, offset=2)
+        yaml.indent(mapping=2, sequence=4, offset=2)
         yaml.default_flow_style = flow_style
 
         with StringIO() as string_stream:
@@ -56,34 +58,56 @@ def dict_to_yaml_string(dic: dict[str, Any]) -> str:
     return txt
 
 
-def read_yaml_file(fpath: str) -> dict[str, Any]:
+def read_yaml_file(fpath: str | Path, quiet: bool = False) -> dict[str, Any]:
     """
-    read yaml file and return a dictionary
+    read yaml file and return a dictionary.
+
+    Returns empty dict if file is missing, empty, fails to parse or
+    the top level is not a mapping. Parse errors are reported unless quiet.
     """
     this_dict: dict[str, Any] = {}
-    data: str = ''
-    data = read_file_path(fpath)
-    if data:
-        try:
-            yaml = YAML()
-            this_dict = yaml.load(data)
-        except YAMLError as _exc:
-            # print(f'File format error {_exc}')
-            this_dict = {}
+    path = Path(fpath)
+    data = read_path_text(path)
+    if not data:
+        return this_dict
+
+    try:
+        yaml = YAML(typ='safe', pure=True)
+        loaded = yaml.load(data)
+    except YAMLError as exc:
+        if not quiet:
+            Msg.msg2('Error', f' : YAML parse error in {path}:\n{exc}\n', fg='red')
+        return this_dict
+
+    if loaded is None:
+        return this_dict
+
+    if not isinstance(loaded, dict):
+        if not quiet:
+            Msg.msg2('Error', f' : {path} must contain a YAML mapping at top level\n', fg='red')
+        return this_dict
+
+    this_dict = dict(loaded)
     return this_dict
 
 
-def write_yaml_file(dic: dict[str, Any], fpath: str) -> bool:
+def write_yaml_file(header: str, dic: dict[str, Any], fpath: str | Path) -> bool:
     """
     write yaml file and return success/fail
+    If header is provided (must be comment lines)
+    then print that at the top.
     flow style defaults to block
     """
-    okay = True
     if not dic or not fpath:
-        return okay
+        return False
 
-    txt = dict_to_yaml_string(dic)
+    txt: str = header
+    body = dict_to_yaml_string(dic)
+    if not body:
+        return False
+    txt += body
 
-    if txt and not write_path_atomic(txt, fpath):
-        okay = False
-    return okay
+    error: str = write_path_text_atomic(txt, fpath)
+    if error:
+        return False
+    return True

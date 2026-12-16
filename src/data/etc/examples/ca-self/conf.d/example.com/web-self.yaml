@@ -1,0 +1,25 @@
+#
+# Auto Converted on 20261213-14:00:20
+#
+---
+name: Example Web
+group: example.com
+service: web-self
+signing_ca: my-int
+KeyOpts:
+  ktype: ec
+  ec_algo: secp384r1
+X509:
+  CN: example.com
+  O: Example IT Dept
+  OU: IT web
+  L: ''
+  ST: ''
+  C: US
+  email: hostmaster@example.com
+  sans:
+    - example.com
+    - int.example.com
+    - xxx.int.example.com
+    - 10.1.1.10
+    - 10.1.1.11

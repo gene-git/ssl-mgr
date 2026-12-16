@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: © 2023-present Gene C <arch@sapience.com>
 """
 Text messages with support for ascii, ascii.color, unicode and html
 """
@@ -11,21 +13,29 @@ from typing import TextIO
 import io
 
 from rich.console import Console
+from rich.markup import escape
 from rich.terminal_theme import MONOKAI
 
 # ---------- PUBLIC -------------
 
 
-def make_ascii_stream(target: TextIO | None = None) -> io.TextIOWrapper:
+def make_ascii_stream(target: TextIO | None = None) -> TextIO:
     """
-    Construct IO stream for ascii output
+    Construct IO stream for ascii output.
+
+    Uses a new file object on the same file descriptor with closefd=False,
+    so when this stream is discarded (e.g. Msg re-initialized) it does
+    NOT close the underlying stdout.
     """
     if target is None:
         target = sys.stdout
-    buffer = getattr(target, "buffer", None)
-    if buffer is not None:
-        return io.TextIOWrapper(buffer, encoding="ascii", errors="replace", write_through=True)
-    return io.TextIOWrapper(io.BytesIO(), encoding="ascii", errors="replace")
+    target.flush()
+    try:
+        fileno = target.fileno()
+    except (AttributeError, OSError, ValueError):
+        return target
+    return open(fileno, 'w', encoding='ascii', errors='replace',   # pylint: disable=consider-using-with
+                closefd=False, buffering=1)
 
 
 class Text:
@@ -41,7 +51,7 @@ class Text:
 
     def _init_console(self, style: str):
         """
-        Set up the rioch console
+        Set up the rich console
         """
         is_tty = sys.stdout.isatty()
         if style:
@@ -50,7 +60,7 @@ class Text:
         elif is_tty:
             self.style = 'unicode'
         else:
-            self.style = 'escii'
+            self.style = 'ascii'
 
         match self.style:
             case 'html':
@@ -91,7 +101,7 @@ class Text:
 
         data = self.get_html()
         if path:
-            with open(path, 'w', encoding='utf=8') as fob:
+            with open(path, 'w', encoding='utf-8') as fob:
                 fob.write(data)
         else:
             sys.stdout.write(data)
@@ -107,11 +117,12 @@ class Text:
                 fmt += ' '
             fmt += 'bold'
 
-        content: str = ''
+        #
+        # escape: text such as "[a, b]" must not be treated as rich markup
+        #
+        content: str = escape(txt)
         if fmt:
-            content = f'[{fmt}]{txt}[/{fmt}]'
-        else:
-            content = txt
+            content = f'[{fmt}]{content}[/{fmt}]'
 
         self.console.print(content, end='')
 

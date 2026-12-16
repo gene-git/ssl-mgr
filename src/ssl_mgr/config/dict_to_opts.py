@@ -6,6 +6,7 @@ Convert data dictionary to class instance
 # pylint: disable=too-many-instance-attributes
 from typing import (Any)
 
+from ssl_mgr.utils import Log
 from ._opts_data import (SslOptsData)
 
 
@@ -28,16 +29,31 @@ def dict_to_opts(opts: SslOptsData, data_dict: dict[str, Any]):
                 dns.from_dict(val)
                 continue
 
-            if key in ('group', 'grps_svcs'):
+            if key == 'grps_svcs':
                 setattr(opts, key, val)
                 continue
 
-            if key in 'renew_info':
+            if key == 'renew_info':
                 renew_info = getattr(opts, key)
                 renew_info.from_dict(val)
                 continue
 
             # ignore any unknown dictionary
-            print(f'Config parser : uknown {key} {val}')
+            Log.logs(f'Config parser : unknown section {key} - ignored\n')
+            continue
+
+        if not hasattr(opts, key):
+            Log.logs(f'Config parser : unknown setting {key} - ignored\n')
             continue
         setattr(opts, key, val)
+
+
+def dict_to_opts_overrides(opts: SslOptsData, data_dict: dict[str, Any]):
+    """
+    Command line options override configuration files.
+    data_dict only holds options explicitly given on the command line
+    (see parse_options), so every one of them is re-applied after the
+    config files have been read.
+    """
+    if data_dict:
+        dict_to_opts(opts, data_dict)

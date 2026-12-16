@@ -4,16 +4,12 @@
 DNS support tools
 """
 # pylint: disable=duplicate-code
-import os
+from pathlib import Path
+from ssl_mgr.utils import Log
+from ssl_mgr.utils import copy_path_text_atomic
 
-from ssl_mgr.utils import (Log)
-from ssl_mgr.utils import copy_file_atomic
 
-
-def dns_zone_update(dns_path: str,
-                    dns_dir: str | list[str],
-                    debug: bool = False
-                    ) -> bool:
+def dns_zone_update(dns_path: str, dns_dir: str | list[str], debug: bool = False) -> bool:
     """
     Copies dns_path to one or more directories dns_dir
      - The dns_dir/dns_path(s) are then included by the dns zone file
@@ -23,9 +19,8 @@ def dns_zone_update(dns_path: str,
     #
     # Logzone should be set for process
     #
-    logger = Log()
-    log = logger.log
-    logsv = logger.logsv
+    log = Log.log
+    logsv = Log.logsv
     #
     # save DNS RR file
     #
@@ -45,13 +40,17 @@ def dns_zone_update(dns_path: str,
     if isinstance(dns_dir, str):
         dns_dirs = [dns_dir]
 
-    filename = os.path.basename(dns_path)
+    dns_path_path: Path = Path(dns_path)
+    filename: str = dns_path_path.name
+
     for dest_dir in dns_dirs:
-        dst_path = os.path.join(dest_dir, filename)
+        dst_path = Path(dest_dir) / filename
+
         if debug:
             logsv(f'debug dns_zone_update : {dns_path} -> {dst_path}')
         else:
-            okay = copy_file_atomic(dns_path, dst_path, log=log)
-            if not okay:
+            err: str = copy_path_text_atomic(dns_path_path, dst_path)
+            if err:
+                log(err)
                 return False
     return True

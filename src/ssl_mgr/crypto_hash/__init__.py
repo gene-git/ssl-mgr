@@ -3,5 +3,5 @@
 """
 Hashing
 """
-from .hash import (HashAlgo, lookup_hash_algo, make_hash)
+from .hash import (HashAlgo, lookup_hash_algo, make_hash, is_known_hash)
 from .cert_hash import (cert_hash, csr_hash, pubkey_hash)

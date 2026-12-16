@@ -4,11 +4,12 @@
 auth push for dns-01
 """
 # pylint: disable=too-many-locals
-import os
+# pylint: disable=too-many-return-statements
+from pathlib import Path
 import time
 
-from ssl_mgr.utils import open_file
-from ssl_mgr.utils import (Log)
+from ssl_mgr.utils import Log
+from ssl_mgr.utils import write_path_text
 from ssl_mgr.dns_base import (init_primary_dns_server, dns_zone_update, dns_restart)
 from ssl_mgr.dns_base import (dns_txt_record_format)
 
@@ -37,7 +38,10 @@ def _acme_challenges(apex_domain: str, auth_data_rows: list[str]):
         if row == '' or row.startswith('#') or row.startswith(';'):
             continue
 
-        (domain, validation) = row.split()
+        parts = row.split()
+        if len(parts) != 2:
+            continue
+        (domain, validation) = parts
         if domain.startswith('*.'):
             #
             # wildcards validate using apex_domain
@@ -66,20 +70,18 @@ def _save_dns_acme_file(cb_dir: str, apex_domain: str, dns_rr: str) -> str:
       <cb_dir>/acme-challenge.<apex_domain>
     Returns : path to saved dns file
     """
-    dns_file = f'acme-challenge.{apex_domain}'
-    dns_path = os.path.join(cb_dir, dns_file)
-    fobj = open_file(dns_path, 'w')
-    if fobj:
-        fobj.write(f';; acme-challenge for : {apex_domain}\n')
-        fobj.write(dns_rr)
-        fobj.close()
-        return dns_path
-    return ''
+    dns_path = Path(cb_dir) / f'acme-challenge.{apex_domain}'
+
+    data = f';; acme-challenge for : {apex_domain}\n'
+    data += dns_rr
+
+    error: str = write_path_text(data, dns_path)
+    if error:
+        return ''
+    return str(dns_path)
 
 
-def auth_push_dns(certbot: CertbotHookData,
-                  auth_data_rows: list[str],
-                  check_nameservers: bool = True):
+def auth_push_dns(certbot: CertbotHookData, auth_data_rows: list[str], check_nameservers: bool = True) -> bool:
     """
     Send acme-challenges to dns so letsencrypt can validate.
     Create DNS acme-challenge TXT records in single file.
@@ -90,13 +92,14 @@ def auth_push_dns(certbot: CertbotHookData,
       each row : domain validation
     Used only for dns:
      - acme-challenge validation
+    Returns False if challenges could not be published (the hook then exits
+    non-zero so certbot stops rather than failing validation at letsencrypt).
     """
     #
     # Dont need logger.set_zone(LogZone.CERTBOT)
     # As should be already set at the top
     #
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     logs('    auth_push_dns\n')
 
@@ -119,6 +122,9 @@ def auth_push_dns(certbot: CertbotHookData,
     #  TXT records to file : <cb_dir/acme-challenge.<apex-domain>
     #
     dns_path = _save_dns_acme_file(cb_dir, apex_domain, dns_rr)
+    if not dns_path:
+        logs('Error saving acme challenge file\n')
+        return False
 
     #
     # Copy acme challenge file (dns_path) to dns acme directory / directories
@@ -129,6 +135,7 @@ def auth_push_dns(certbot: CertbotHookData,
     isokay = dns_zone_update(dns_path, dns_acme_dir, debug=deb)
     if not isokay:
         logs('Error with dns_zone_update (see log file)\n')
+        return False
 
     #
     # DNS update = (sign zone and restart primary)
@@ -138,6 +145,8 @@ def auth_push_dns(certbot: CertbotHookData,
     isokay = dns_restart(domains, certbot.opts, debug=deb)
     if not isokay:
         logs('Error with dns_restart (see log file)\n')
+        if check_nameservers:
+            return False
 
     #
     # Cleanup doesn't need any nameserver checks
@@ -145,7 +154,7 @@ def auth_push_dns(certbot: CertbotHookData,
     #
     if not check_nameservers:
         logs('    auth_push_dns - skipping nameserver checks\n')
-        return
+        return isokay
 
     #
     # Wait and only return after all auth nameservers have
@@ -157,15 +166,20 @@ def auth_push_dns(certbot: CertbotHookData,
     # - get serial of primary NS
     # - check each ns has current serial
     #
-    dns = init_primary_dns_server(certbot.opts, apex_domain)
+    try:
+        dns = init_primary_dns_server(certbot.opts, apex_domain)
+    except ValueError as exc:
+        logs(f'Error setting up primary DNS server: {exc}\n')
+        return False
+
     if not dns.okay:
         logs('Error setting up primary DNS server\n')
-        return
+        return False
 
     if deb:
         subdoms = [sub for (sub, _val) in challenges]
         logs(f'Debug skip: dns acme check {apex_domain} : {subdoms}\n')
-        return
+        return True
 
     ns_updated = dns.check_acme_challenges(challenges)
     if not ns_updated:
@@ -176,3 +190,5 @@ def auth_push_dns(certbot: CertbotHookData,
         ns_updated = dns.check_acme_challenges(challenges)
         if not ns_updated:
             logs('  Still Failed to validate all nameservers.  Fatal error\n')
+            return False
+    return True

@@ -18,12 +18,12 @@ service  = ca: "ca-sub1".  client domain: "mail" "web" ...
   work_dir = <top><group>/<service>
 """
 # pylint: disable=too-many-instance-attributes,invalid-name
-import os
+from pathlib import Path
 
-from ._db_data import SslDbData
+from .db_data import SslDbData
 from .new_next import new_next
 from .next_to_curr import next_to_curr
-from .init_service_dirs import init_service_dirs
+from .init_work_dir import init_work_dir
 
 
 class SslDb(SslDbData):
@@ -36,37 +36,48 @@ class SslDb(SslDbData):
         """
         super().__init__(top_dir, grp_name, svc_name)
 
+        if not self.okay:
+            return
+
         #
         # Service info directories
         #
-        if svc_name:
-            init_service_dirs(self, svc_name)
+        if not init_work_dir(self):
+            self.okay = False
 
-    def get_curr_path(self):
-        """ return what curr link points to """
-        pcurr = None
+    def get_curr_path(self) -> str:
+        """
+        return where curr link points
+        """
+        curr_targ: str = ''
         dcurr = self.db_names.get('curr')
         if dcurr:
-            pcurr = os.path.join(self.db_dir, dcurr)
-        return pcurr
+            curr_targ_path: Path = Path(self.db_dir) / dcurr
+            curr_targ = str(curr_targ_path)
+        return curr_targ
 
-    def get_next_path(self):
-        """ return what curr link points to """
-        pnext = None
+    def get_next_path(self) -> str:
+        """
+        return where curr link points
+        """
+        next_targ: str = ''
         dnext = self.db_names.get('next')
         if dnext:
-            pnext = os.path.join(self.db_dir, dnext)
-        return pnext
+            next_targ_path = Path(self.db_dir) / dnext
+            next_targ = str(next_targ_path)
+        return next_targ
 
-    def get_path(self, lname):
-        """ returns path to db_name for lname (curr, next) """
+    def get_path(self, lname) -> str:
+        """
+        returns path to db_name for lname ~ (curr, next)
+        """
         if lname == 'curr':
             return self.get_curr_path()
 
         if lname == 'next':
             return self.get_next_path()
 
-        return None
+        return ''
 
     def new_next(self, date_str: str = '') -> bool:
         """

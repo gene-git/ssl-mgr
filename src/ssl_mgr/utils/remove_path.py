@@ -3,26 +3,31 @@
 """
  file utils
 """
+# pylint: disable=too-many-return-statements
 import os
 import shutil
+from pathlib import Path
 
 from .class_log import Log
 
 
-def remove_path(path: str) -> bool:
+def remove_path(path: str | Path) -> bool:
     """
     Remove file or directory and its contents.
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
-    if not path or not os.path.exists(path):
+    if not path:
+        return False
+
+    path = Path(path)
+    if not path.exists():
         return True
 
     #
     # Handle not a directory
     #
-    if os.path.islink(path) or os.path.isfile(path):
+    if path.is_symlink() or path.is_file():
         try:
             os.unlink(path)
         except OSError as exc:
@@ -33,7 +38,7 @@ def remove_path(path: str) -> bool:
     #
     # not file or dir - bail
     #
-    if not os.path.isdir(path):
+    if not path.is_dir():
         logs(f' Error removing {path} - unkown file type.\n')
         return False
 

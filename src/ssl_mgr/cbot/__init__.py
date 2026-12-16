@@ -3,5 +3,5 @@
 """
 Certbot Class
 """
-from .certbot import (Certbot, CertbotHook)
+from .certbothook import CertbotHook
 from .sign_cert_wrap import sign_cert_wrap

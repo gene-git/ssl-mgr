@@ -27,7 +27,7 @@ class CALocal(CABase):
     """
     def __init__(self, ca_info: CAInfo, opts: SslOpts):
 
-        self.cert: CertData
+        self.cert: CertData | None = None
 
         ca_sign_type = CaSignType.LOCAL
         super().__init__(ca_sign_type, ca_info, opts)
@@ -37,11 +37,15 @@ class CALocal(CABase):
         #
         ca_name = ca_info.ca_name
         self.svc = ServiceConf(opts, self.group, ca_name)
+        if not self.svc.okay:
+            Log.logs(f'Error: local CA {ca_name} has a bad or missing service config\n')
+            self.okay = False
+            return
+
         self.db = SslDb(opts.top_dir, self.group, ca_name)
         db_name = self.db.db_names['curr']
-        logger = Log()
         if not db_name:
-            logger.logs('Error: CASelf has no current cert/keys\n')
+            Log.logs(f'Error: local CA {ca_name} has no current cert/keys (create it first)\n')
             self.okay = False
             return
 

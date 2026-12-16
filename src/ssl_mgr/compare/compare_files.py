@@ -3,11 +3,11 @@
 """
 Compare 2 files
 """
-
+from pathlib import Path
 from .hash_file_data import hash_file_data
 
 
-def compare_files(fpath1: str, fpath2: str, comment_char: str = ''):
+def compare_files(fpath1: str | Path, fpath2: str | Path, comment_char: str = ''):
     """
     Compare 2 files.
 

@@ -99,14 +99,6 @@ class RenewInfo:
         return (is_renew_time, days_to_renew, adj_size)
 
 
-def _bounds_check(lo: float, hi: float, targ: float) -> float:
-    """
-    Make sure lo <= targ <= hi
-    """
-    target = min(hi, max(lo, targ))
-    return target
-
-
 def _rand_adj(size: float) -> float:
     """
     If size > 0 draw uniform random -size <= x <= size

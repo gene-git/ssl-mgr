@@ -11,18 +11,17 @@ from .certinfo import (CertInfo)
 def _extract_label(line: str) -> tuple[str, str]:
     """
     Takes: -----BEGIN [LABEL]-----
-    Returns (BEGIN, LABEL) or
-    or (None, None)
+    Returns (BEGIN, LABEL) or (END, LABEL)
+    or ('', '') if not a PEM boundary line
     """
-    line_split = line.split('-----')
-    if len(line_split) != 3:
+    line = line.strip()
+    if not (line.startswith('-----') and line.endswith('-----')):
         return ('', '')
 
-    key = ''
-    label = ''
-    key_label = line_split[1]
-    (key, label) = key_label.split(' ', 1)
-
+    key_label = line.strip('-').strip()
+    (key, _sep, label) = key_label.partition(' ')
+    if key not in ('BEGIN', 'END'):
+        return ('', '')
     return (key, label)
 
 
@@ -30,8 +29,7 @@ def cert_split_pem_string(pemstring: str) -> list[tuple[str, str]]:
     """
     Certificate pem files are often concatenated.
     chain.pem for example contains multiple certs.
-    Separate the components and return cert info for each
-    Each item can be cert, key or csr
+    Separate the components.
     We mark the "type" based on header:
     -----BEGIN [LABEL]-----
     ... data
@@ -42,6 +40,9 @@ def cert_split_pem_string(pemstring: str) -> list[tuple[str, str]]:
     Input: string with 1 or more PEM components
     Output: list of (label, pem)
     where label is one of the RFC 7468 labels
+
+    Any text outside BEGIN/END blocks is ignored (e.g. "Bag Attributes"
+    from pkcs12 exports or openssl text output).
     NB:
     For openssl trusted certificates there is ExtraData after the cert -
       which has the trust data.
@@ -52,25 +53,25 @@ def cert_split_pem_string(pemstring: str) -> list[tuple[str, str]]:
     if not pemstring:
         return pem_items
 
-    pem_lines = pemstring.splitlines()
-    for line in pem_lines:
-        if line.startswith('#') or line.strip().startswith('\n'):
-            continue
-
+    in_block = False
+    this_label = ''
+    this_data = ''
+    for line in pemstring.splitlines():
         (key, label) = _extract_label(line)
 
         if key == 'BEGIN':
-            this_data = line + '\n'
+            in_block = True
             this_label = label
+            this_data = line.strip() + '\n'
 
-        elif key == 'END':
-            this_data += line + '\n'
-            this_item = (this_label, this_data)
-            pem_items.append(this_item)
+        elif key == 'END' and in_block:
+            this_data += line.strip() + '\n'
+            pem_items.append((this_label, this_data))
+            in_block = False
             this_data = ''
 
-        else:
-            this_data += line + '\n'
+        elif in_block:
+            this_data += line.strip() + '\n'
 
     return pem_items
 
@@ -98,7 +99,7 @@ def cert_info_from_pem_string(pemstring: str) -> list[CertInfo]:
     for (label, pem) in pem_items:
 
         pem_bytes = pem.encode()
-        if 'KEY' in label:
+        if 'KEY' in label and 'ENCRYPTED' not in label:
             info = key_pem_info(pem_bytes)
 
         elif 'REQUEST' in label:

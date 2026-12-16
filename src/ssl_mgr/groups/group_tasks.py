@@ -3,7 +3,7 @@
 """
   group tasks
 """
-import os
+from pathlib import Path
 
 from ssl_mgr.dns_base import dns_file_hash
 from ssl_mgr.services import Service
@@ -12,7 +12,6 @@ from ssl_mgr.utils import Log
 from .group_data import GroupData
 from .tlsa_update_domain import tlsa_update_domain
 from .tlsa_to_prod import tlsa_to_production
-from .tlsa_to_dns_serv import tlsa_copy_to_dns_serv
 
 
 def check_tlsa_changed(group: GroupData) -> bool:
@@ -25,19 +24,20 @@ def check_tlsa_changed(group: GroupData) -> bool:
     return False
 
 
-def group_to_production(group: GroupData, prod_group_dir: str) -> bool:
+def group_to_production(group: GroupData, prod_group_dir: str | Path) -> bool:
     """
     Copy all certs/keys -> production area:
         <prod_group_dir>/<service>/xxx.pem
     """
-    logger = Log()
-    logger.logs(f'\n{group.grp_name} : to production\n', fg='green3')
-    logger.logs('\n')
+    logs = Log.logs
+    logs(f'\n{group.grp_name} : to production\n', fg='green3')
+    logs('\n')
 
     for svc in group.services:
         svc_name = svc.svc_name
-        svc_dir = os.path.join(prod_group_dir, svc_name)
-        svc.to_production(svc_dir)
+        svc_dir_path = Path(prod_group_dir) / svc_name
+
+        svc.to_production(svc_dir_path)
         if not svc.okay:
             group.okay = False
 
@@ -66,8 +66,7 @@ def execute_tasks_one_svc(group: GroupData, svc: Service) -> bool:
     #
     # Order tasks: key, csr, cert then next-to-curr
     #
-    logger = Log()
-    logsv = logger.logsv
+    logsv = Log.logsv
     tasks = group.task_mgr.tasks
 
     if tasks.status:
@@ -91,7 +90,7 @@ def execute_tasks_one_svc(group: GroupData, svc: Service) -> bool:
             return False
 
     if tasks.new_csr:
-        logsv('    new CSR\n')
+        logsv('    new csr\n')
         if not svc.new_csr():
             return False
 
@@ -126,9 +125,8 @@ def execute_tasks(group: GroupData) -> bool:
     if not group.okay:
         return False
 
-    logger = Log()
-    logs = logger.logs
-    logsv = logger.logsv
+    logs = Log.logs
+    logsv = Log.logsv
 
     logs('\n')
     logs(f'{group.grp_name}\n', fg='green3')
@@ -143,16 +141,17 @@ def execute_tasks(group: GroupData) -> bool:
     change = group.change
 
     spaces: str = 12 * ' '
+    spaces2: str = 14 * ' '
     for svc in group.services:
         logs(f'  {svc.svc_name}\n', fg='cyan2')
 
         if tasks.renew_cert:
             (is_time_to_renew, expires_text) = svc.time_to_renew()
 
+            # renew_cert() logs the expiration when renewing
             if not is_time_to_renew:
                 logs(spaces + expires_text + '\n')
                 continue
-            logsv(spaces + expires_text + '\n')
 
         if not execute_tasks_one_svc(group, svc):
             group.okay = False
@@ -167,13 +166,11 @@ def execute_tasks(group: GroupData) -> bool:
             change.next_cert_changed = True
 
         if curr_changed or next_changed:
-            change.cert_changed = True
-
-        if change.cert_changed:
+            # add_svc_name() marks group cert_changed as well
             change.add_svc_name(svc.svc_name)
             txt1 = f'{svc.svc_name} (curr, next)'
-            txt2 = f' ({curr_changed}, {next_changed})'
-            logsv(f'  cert changed: {txt1} = {txt2}' + '\n')
+            txt2 = f'({curr_changed}, {next_changed})'
+            logsv(f'{spaces2}cert changed: {txt1} = {txt2}' + '\n')
 
     #
     # update domain level tlsa  file
@@ -189,11 +186,10 @@ def execute_tasks(group: GroupData) -> bool:
     if check_tlsa_changed(group):
         change.set_tlsa_changed()
 
-    if change.tlsa_changed:
-        logsv('  TLSA changed - updating server dns zone fileu' + '\n')
-        if not tlsa_copy_to_dns_serv(group):
-            group.okay = False
-            return False
+    #
+    # NB: copying tlsa to dns server dirs is done by the application
+    # in the final DNS step (after production copy and server restarts).
+    #
 
     # group.cleanup()
 

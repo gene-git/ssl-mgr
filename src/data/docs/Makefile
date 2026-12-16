@@ -1,5 +1,5 @@
 #
-# wg_tool:
+# ssl-mgr:
 # src/data/docs/Makefile
 #
 PKG = ssl-mgr

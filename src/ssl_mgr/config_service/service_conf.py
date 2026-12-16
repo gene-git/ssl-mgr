@@ -21,12 +21,9 @@ class ServiceConf(ServiceConfData):
      - key crypto options
      N.B. first san_name must be the primary domain for non-CA certs
     """
-    def __init__(self,
-                 opts: SslOpts,
-                 grp_name: str,
-                 svc_name: str):
+    def __init__(self, opts: SslOpts, grp_name: str, svc_name: str):
         """
-        Ssl serbive
+        Ssl service
         """
         super().__init__(opts, grp_name, svc_name)
 
@@ -37,7 +34,3 @@ class ServiceConf(ServiceConfData):
         if not check_svc(self):
             self.okay = False
             return
-
-    def __getattr__(self, name):
-        """ non-set items simply return None so easy to check existence"""
-        return None

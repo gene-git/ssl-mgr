@@ -14,14 +14,13 @@ def cert_status(svc: ServiceData) -> bool:
     Display cert status
     Add info about production cert? Has to be at app level not here
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     space = 8 * ' '
 
     for lname in ['curr', 'next']:
         db_name = svc.db.db_names[lname]
-        if db_name and svc.cert[db_name]:
+        if db_name and svc.cert.get(db_name):
             info = svc.cert[db_name].cert_info()
 
             if not info:

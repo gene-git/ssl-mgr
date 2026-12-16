@@ -5,7 +5,7 @@
 """
 # pylint: disable=too-many-instance-attributes
 # pylint disable=invalid-name
-
+from pathlib import Path
 from .group_tasks import group_to_production
 from .group_tasks import execute_tasks
 from .group_data import GroupData
@@ -27,7 +27,7 @@ class SslGroup(GroupData):
         """
         return execute_tasks(self)
 
-    def to_production(self, prod_group_dir: str) -> bool:
+    def to_production(self, prod_group_dir: str | Path) -> bool:
         """
         Copy certs/keys, tlsa file -> <prod_group_dir>/<service>/xxx.pem
         ssl_mgr requests this if all groups comeplete without error

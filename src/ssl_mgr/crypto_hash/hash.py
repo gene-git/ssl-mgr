@@ -1,8 +1,10 @@
-# SPDX-License-Identtifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: © 2023-present Gene C <arch@sapience.com>
 """
 Certificate Hash
 """
+import sys
+
 from cryptography.hazmat.primitives import hashes
 # from cryptography.hazmat.primitives.hashes import HashAlgorithm
 # from cryptography.hazmat.primitives.hashes import HashContext
@@ -29,47 +31,50 @@ type HashAlgo = (
                  )
 
 
+_HASHES: dict[str, type[HashAlgo]] = {
+    'SHA224': hashes.SHA224,
+    'SHA256': hashes.SHA256,
+    'SHA384': hashes.SHA384,
+    'SHA512': hashes.SHA512,
+    'SHA3_224': hashes.SHA3_224,
+    'SHA3_256': hashes.SHA3_256,
+    'SHA3_384': hashes.SHA3_384,
+    'SHA3_512': hashes.SHA3_512,
+}
+
+
+def normalize_hash_name(hash_name: str) -> str:
+    """
+    Accept common spellings: sha384, SHA-384, sha3-256, SHA3_256 ...
+    """
+    name = hash_name.strip().upper().replace('-', '_')
+    if name.startswith('SHA_'):         # SHA-384 -> SHA384
+        name = 'SHA' + name[4:]
+    return name
+
+
+def is_known_hash(hash_name: str) -> bool:
+    """ True if hash name is supported """
+    return bool(hash_name) and normalize_hash_name(hash_name) in _HASHES
+
+
 def lookup_hash_algo(hash_name: str) -> HashAlgo:
     """
-     hash type string mapped to hashes.xxx()
+    hash type string mapped to hashes.xxx()
      e.g.
         sha384 => hashes.SHA384()
+    Empty name => SHA256.
+    Unknown name => SHA256 with a warning (use is_known_hash() to validate config).
     NB: SM3 is a CN govt hash and unsupported by hashlib or us
-    replaces lookup_hash()
     """
-    # pylint: disable=too-many-return-statements
     if not hash_name:
         return hashes.SHA256()
 
-    match hash_name.upper():
-        case 'SHA224':
-            return hashes.SHA224()
-
-        case 'SHA256':
-            return hashes.SHA256()
-
-        case 'SHA384':
-            return hashes.SHA384()
-
-        case 'SHA512':
-            return hashes.SHA512()
-
-        case 'SHA3_224':
-            return hashes.SHA3_224()
-
-        case 'SHA3_256':
-            return hashes.SHA3_256()
-
-        case 'SHA3_384':
-            return hashes.SHA3_384()
-
-        case 'SHA3_512':
-            return hashes.SHA3_512()
-
-        case _:
-            return hashes.SHA256()
-
-    return hashes.SHA256()
+    algo = _HASHES.get(normalize_hash_name(hash_name))
+    if algo is None:
+        print(f'Warning: unknown hash "{hash_name}" - using SHA256', file=sys.stderr)
+        return hashes.SHA256()
+    return algo()
 
 
 def make_hash(data: bytes, hash_algo: HashAlgo) -> bytes:

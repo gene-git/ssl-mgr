@@ -32,8 +32,8 @@ class DaneTls:
             return True
 
         if len(items) < 5:
-            print('Error: dane tls must have 5 or 6 elements')
-            print(f'  : {items}')
+            Log.logs('Error: dane tls must have 5 or 6 elements\n')
+            Log.logs(f'  : {items}\n')
             return False
 
         self.port = int(items[0])
@@ -62,12 +62,13 @@ class DaneTls:
         value: int | str | None = ''
         num_values: int = 0
         for key in keys:
-            if value := items.get(key) is not None:
+            value = items.get(key)
+            if value is not None:
                 setattr(self, key, value)
                 num_values += 1
 
         if num_values < 5:
-            Log().logs('Warnning', fg='yellow')
-            Log().logs(f' : dane_tls has {num_values} elemnts, but should be >= 5\n')
+            Log.logs('Warnning', fg='yellow')
+            Log.logs(f' : dane_tls has {num_values} elemnts, but should be >= 5\n')
 
         return True

@@ -5,19 +5,18 @@ Read / Write file with 'action time' file
 one action per file.
 These are saved in certs/<domain>/service/state/<action>
 """
-import os
+from pathlib import Path
 
 
-def read_state_time(fdir: str, fname: str) -> int:
+def read_state_time(fdir: str | Path, fname: str | Path) -> int:
     """
-    Get last modified time for each "work_dir/name"
+    Get last modified time for "fdir/name"
     """
-    if not fdir:
+    if not fdir or not fname:
         return 0
 
-    fpath = os.path.join(fdir, fname)
+    path: Path = Path(fdir) / fname
     try:
-        stat = os.stat(fpath)
+        return path.stat().st_mtime_ns
     except OSError:
         return 0
-    return stat.st_mtime_ns

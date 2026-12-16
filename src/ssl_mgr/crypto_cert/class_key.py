@@ -4,8 +4,7 @@
 Crypto primative - keys
 """
 # pylint: disable=invalid-name,too-many-instance-attributes
-
-import os
+from pathlib import Path
 
 from ssl_mgr.db import SslDb
 from ssl_mgr.crypto_base import save_privkey_pem
@@ -32,22 +31,17 @@ class SslKey():
         self.privkey_pem: bytes = b''
         self.pubkey_pem: bytes = b''
 
-        self.db_dir = os.path.join(db.db_dir, db_name)
+        self.db_dir = str(Path(db.db_dir) / db_name)
 
         # Not an error if there is no key to read
         self.read_privkey()
-
-    def __getattr__(self, name: str):
-        """ non-set items simply return None so easy to check existence"""
-        return None
 
     def refresh_paths(self) -> bool:
         """
         After any change to curr/next update to ensure
         path references up to date
         """
-        db_name = self.db_name
-        self.db_dir = os.path.join(self.db.db_dir, db_name)
+        self.db_dir = str(Path(self.db.db_dir) / self.db_name)
         self.read_privkey()
         return self.okay
 

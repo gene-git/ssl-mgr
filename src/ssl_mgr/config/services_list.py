@@ -4,28 +4,18 @@
 Generate list of services in a directory
  - used when services config set to "*"
 '''
-import os
-import re
+from typing import Any
+from pathlib import Path
 
-from ssl_mgr.utils import (dir_list, open_file)
-
-
-def read_file(file: str) -> list[str]:
-    '''
-    Read and return rows
-    '''
-    fob = open_file(file, 'r')
-    data: list[str] = []
-    if fob:
-        data = fob.readlines()
-        fob.close()
-    return data
+from ssl_mgr.utils import dir_list
+# from ssl_mgr.utils import read_path_text
+from ssl_mgr.utils import read_yaml_file
 
 
 def is_wildcard_services(services: str | list[str]) -> bool:
-    '''
+    """
     Check if wild card (* or ALL)
-    '''
+    """
     if not services:
         return False
 
@@ -38,57 +28,55 @@ def is_wildcard_services(services: str | list[str]) -> bool:
     return False
 
 
-def check_is_service(group: str, file: str) -> bool:
+def check_is_service(path: Path) -> bool:
+    """
+    Check file is a service config (yaml format) file
+    """
+    keys = ['name', 'group', 'service', 'KeyOpts', 'X509']
+    num_needed = len(keys)
+
+    content: dict[str, Any] = read_yaml_file(path, quiet=True)
+    if not content:
+        return False
+
+    num_found: int = 0
+    for key in keys:
+        if key in content:
+            num_found += 1
+
+    if num_found == num_needed:
+        return True
+    return False
+
+
+def _service_name_from_filename(filename: str | Path) -> str:
+    """
+    Service filenames: <name>.yaml
+    """
+    path = Path(filename)
+    if path.suffix == '.yaml':
+        path = path.with_suffix('')
+    return str(path)
+
+
+def services_from_group_conf_dir(group_conf_dir: str | Path) -> list[str]:
     '''
-    Check file is a service config
+    Generate list of service configs located in conf_dir/group_dir/
     '''
-    checks = ['name=', 'group=', 'service=', '[KeyOpts]', '[X509]']
-    checks_todo = list(checks)
-    found = {}
-    num_checks = len(checks)
+    service_names: list[str] = []
+    group_conf_dir_path = Path(group_conf_dir)
 
-    for check in checks:
-        found[check] = False
-
-    path = os.path.join(group, file)
-    rows = read_file(path)
-
-    num_checks_found = 0
-    is_service_config = False
-    for row in rows:
-        # strip all white space
-        row = re.sub(r"\s+", '', row)
-        if row == '' or row.startswith('#'):
-            continue
-
-        checks = list(checks_todo)
-        for check in checks:
-            if not found[check] and row.startswith(check):
-                found[check] = True
-                num_checks_found += 1
-                checks_todo.remove(check)
-                break
-
-        if num_checks_found == num_checks:
-            is_service_config = True
-            break
-
-    return is_service_config
-
-
-def service_list_from_dir(conf_dir: str, group: str) -> list[str]:
-    '''
-    Generate list of service configs located in conf_dir/group_dir
-    '''
-    group_dir = os.path.join(conf_dir, group)
-    (files, _dirs, _links) = dir_list(group_dir)
+    (files, _dirs, _links) = dir_list(group_conf_dir_path, path_type='name')
     if not files:
-        return []
+        return service_names
 
-    # checks that file is a service config
-    service_files = []
+    #
+    # Determine if file is a service config
+    # TODO: After all users on version 9.x+, then can skip check for name.yanl
+    #
     for file in files:
-        if check_is_service(group_dir, file):
-            service_files.append(file)
-
-    return service_files
+        path = group_conf_dir_path / file
+        if check_is_service(path):
+            service_name = _service_name_from_filename(file)
+            service_names.append(service_name)
+    return service_names

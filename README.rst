@@ -37,12 +37,14 @@ Key Features
   preliminary coding before its actually available :). 
   See :ref:`Post_Quantum_Crypto`
 
+* Code review and fixes thanks to `Claude (Anthropic) <https://claude.ai>`_
+
 
 Documentation
 =============
 
 The manual provides detailed information and is available in both HTML and PDF formats.
-Both are installed under */usr/share/cidrtools/docs*.
+Both are installed under */usr/share/ssl-mgr/docs*.
 
 The manual is also available at: `readthedocs <https://ssl-mgr.readthedocs.io>`_.
 
@@ -100,7 +102,6 @@ then these commands can be run out of cron:
 
 Clean and simple. 
 
-
 Rolling of certs is strictly only needed when certs are advertised 
 via DNS (for example) and some time is required for DNS caches to flush through.  
 This is true for DANE, since it provides certs via DNS *TLSA* records.
@@ -127,7 +128,6 @@ and made available the tool we use to simplify DNS/DNSSEC management [#dnstool]_
 
 * When activating DANE for the first time it's important to only include DANE TLSA records
   after the *roll*. See :ref:`DANE_TLSA_FIRST_USE` for more detail. 
-
 
 .. [#dnstool] dns_tools : https://github.com/gene-git/dns_tools
 

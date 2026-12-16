@@ -1,0 +1,27 @@
+---
+name: Example.com Mail
+group: example.com
+service: mail-rsa
+signing_ca: le-dns
+dane_tls:
+  - port: 25
+    proto: tcp
+    usage: 3
+    selector: 1
+    match_type: 1
+KeyOpts:
+    ktype: rsa
+    rsa_bits: 4096
+X509:
+    CN: example.com
+    O: Example Company
+    OU: IT Mail
+    L: ''
+    ST: ''
+    C: US
+    email: hostmaster@example.com    # required to register with letsencrypt
+    sans: 
+     - example.com
+     - smtp.example.com
+     - imap.example.com
+     - mail.example.com

@@ -16,10 +16,10 @@ certbot auth hook
    use to trigger sending all acme-challenges out
    (to web or dns server as appropriate)
 """
-import os
-# from .class_certbot import Certbot
-from ssl_mgr.utils import open_file
-from ssl_mgr.utils import read_file
+from pathlib import Path
+
+from ssl_mgr.utils import append_path_text
+from ssl_mgr.utils import read_path_text
 from ssl_mgr.utils import rename_backup
 from ssl_mgr.utils import Log
 
@@ -27,14 +27,23 @@ from .certbothook_data import CertbotHookData
 from .auth_push import auth_push
 
 
-def auth_hook(certbot: CertbotHookData):
+def auth_data_reset(cb_dir: str | Path):
+    """
+    Remove any stale auth-data left by an interrupted run.
+    Called before certbot is invoked.
+    """
+    auth_data_path = Path(cb_dir) / 'auth-data'
+    auth_data_path.unlink(missing_ok=True)
+
+
+def auth_hook(certbot: CertbotHookData) -> bool:
     """
     Auth hook handler
+    Returns False on error (hook program then exits non-zero).
     """
-    logger = Log()
-    log = logger.log
+    log = Log.log
 
-    result = ''
+    result = True
     certbot.env.refresh()
     domain = certbot.env.domain
     validation = certbot.env.validation
@@ -65,9 +74,11 @@ def auth_hook(certbot: CertbotHookData):
     #  - We pass down group-service to hook - use to keep
     #    our data has domain as apex dir
     #
-    cb_dir = certbot.db.cb_dir
-    auth_data_file = 'auth-data'
-    auth_data_path = os.path.join(cb_dir, auth_data_file)
+    # cb_dir = certbot.db.cb_dir
+    # auth_data_file = 'auth-data'
+
+    cb_dir_path = Path(certbot.db.cb_dir)
+    auth_data_path = cb_dir_path / 'auth-data'
 
     if token:
         # http challenge
@@ -76,38 +87,39 @@ def auth_hook(certbot: CertbotHookData):
         # dns challenge
         data = f'{domain} {validation}\n'
 
-    if os.path.exists(auth_data_path):
-        # subsequent calls for this cert => Append each (sub)domain
-        fobj = open_file(auth_data_path, 'a')
-        if not fobj:
-            log(f'Fatal error opening file {auth_data_path}\n')
-            raise OSError(f'Fatal error opening file {auth_data_path}')
-    else:
-        # first call for this cert => create new auth_data file
-        fobj = open_file(auth_data_path, 'w')
-        if not fobj:
-            log(f'Fatal error opening file {auth_data_path}\n')
-            raise OSError(f'Fatal error opening file {auth_data_path}')
-        hdr = f'# {domain} {certbot.challenge_proto}\n'
-        hdr += f'# Domains = {certbot.env.all_domains}\n'
-        fobj.write(hdr)
+    #
+    # Save (or append) this (sub)domain challenge into auth_data
+    #
+    if not auth_data_path.exists():
+        #
+        # First call for this cert => create new auth_data file with header
+        #
+        header: str = ''
+        header = f'# {domain} {certbot.challenge_proto}\n'
+        header += f'# Domains = {certbot.env.all_domains}\n'
+        data = header + data
 
-    # Save this (sub)domain's challenge into auth_data
-    fobj.write(data)
-    fobj.close()
+    error: str | None = append_path_text(data, auth_data_path)
+    if error:
+        log(error)
+        error = f'auth_hook: Fatal error writing {auth_data_path}'
+        log(error)
+        raise OSError(error)
 
-    # When all done => push them out
+    #
+    # When all (sub)domains done => push them out
+    #
     if remaining_challenges == 0:
         log('auth_hook: last challenge => auth_push\n')
 
         #
         # Read back all the challenges
         #
-        auth_data = read_file(cb_dir, auth_data_file)
+        auth_data = read_path_text(auth_data_path)
 
         #
         # rename auth_data file so is not reused
-        # (could also remove os.unlink(auth_data_path))
+        # (another option is to remove auth_data_path.unlink())
         #
         rename_backup(auth_data_path, ".prev")
 
@@ -116,8 +128,9 @@ def auth_hook(certbot: CertbotHookData):
         #
         if auth_data:
             auth_data_rows = auth_data.splitlines()
-            auth_push(certbot, auth_data_rows)
+            result = auth_push(certbot, auth_data_rows)
         else:
-            log(f'empty auth data - wow, not possible! {auth_data_path}\n')
+            log(f'empty auth data - not possible! {auth_data_path}\n')
+            result = False
 
     return result

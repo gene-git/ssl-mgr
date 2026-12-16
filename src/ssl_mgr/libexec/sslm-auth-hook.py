@@ -45,7 +45,7 @@ web server and push dns out
 """
 # pylint: disable=invalid-name
 # pylint: disable=R0801
-import os
+from pathlib import Path
 import sys
 
 from ssl_mgr.cbot import CertbotHook
@@ -58,8 +58,7 @@ def _group_service() -> tuple[str, str, str, bool]:
     Returns:
         (prog: str, group: str, service: str, debug: bool)
     """
-    prog = sys.argv[0]
-    prog = os.path.basename(prog)
+    prog: str = Path(sys.argv[0]).name
     (group, service, debug) = ('', '', False)
 
     if len(sys.argv) < 3:
@@ -84,7 +83,9 @@ def main():
     opts = SslOpts(called_from_certbot=True)
     certbot = CertbotHook('next', group, service, opts, debug=deb)
 
-    certbot.auth_hook()
+    if not certbot.auth_hook():
+        # non-zero exit makes certbot stop instead of failing at letsencrypt
+        sys.exit(1)
 
 
 if __name__ == '__main__':

@@ -3,11 +3,22 @@
 """
 Basic checks on config and options
 """
-import os
-
+import re
+from pathlib import Path
 from ssl_mgr.utils import Log
 
 from ._opts_data import SslOptsData
+
+#
+# group (apex domain or "ca") and service names are used in paths and in
+# the certbot --manual-auth-hook command line (run via a shell).
+#
+_NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+
+
+def valid_name(name: str) -> bool:
+    """ True if name is safe for use as group/service name """
+    return bool(name) and bool(_NAME_RE.match(name)) and '..' not in name
 
 
 def _check_dns(opts: SslOptsData):
@@ -15,8 +26,7 @@ def _check_dns(opts: SslOptsData):
     need server/port
     """
     okay = True
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
     if not opts.dns:
         txt = 'TLSA, acme DNS-01 et al not supported'
         logs(f'Warning: DNS Missing from config: {txt}\n')
@@ -29,12 +39,16 @@ def check_dns_primary(opts: SslOptsData):
     need server/port
     """
     okay = True
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
-    if not opts.dns_primary or not isinstance(opts.dns_primary, list):
-        logs('Warning: Missing dns_primary tables in config\n')
+    if not opts.dns_primary:
+        # DNS is optional (only needed for dns-01 and DANE TLSA)
+        Log.logsv('Note: no dns_primary in config (needed for dns-01 / DANE)\n')
         return True
+
+    if not isinstance(opts.dns_primary, list):
+        logs('Error: config dns_primary must be a list of tables\n')
+        return False
 
     for primary in opts.dns_primary:
         domain = primary.get('domain')
@@ -51,8 +65,7 @@ def _check_post_copy_command(opts: SslOptsData):
     """
     Check copy command syntax
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not opts.post_copy_cmd:
         return True
@@ -63,7 +76,7 @@ def _check_post_copy_command(opts: SslOptsData):
 
     okay = True
     for item in opts.post_copy_cmd:
-        if not isinstance(item, list):
+        if not (isinstance(item, list) and len(item) == 2 and all(item)):
             txt = f'[host, cmd] not {item}'
             logs(f'Error: post_copy_cmd element must be {txt}\n')
             okay = False
@@ -75,8 +88,7 @@ def check_cainfo(opts: SslOptsData) -> bool:
     """
     Check at least one CA is in ca-info.conf
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not opts.ca_infos:
         logs('Error: no certicate authority infos found (ca-info.conf)\n')
@@ -99,8 +111,7 @@ def check_options(opts: SslOptsData):
     if not check_cainfo(opts):
         okay = False
 
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     if not opts.prod_cert_dir:
         logs('Error: Missing prod_cert_dir in config\n')
@@ -132,51 +143,49 @@ def check_options_cbot_hook(opts: SslOptsData):
     if not check_dns_primary(opts):
         okay = False
 
-    logger = Log()
-    logs = logger.logs
-
-    if opts.dns:
-        if not opts.dns.acme_dir:
-            logs('Warning: Missing dns.acme_dir in config\n')
-    else:
-        logs('Warning: Missing opts.dns in config\n')
+    if not (opts.dns and opts.dns.acme_dir):
+        Log.logsv('Note: no dns.acme_dir in config (needed for acme dns-01)\n')
 
     return okay
 
 
-def check_options_group(group_name: str,
-                        services: list[str],
-                        opts: SslOptsData) -> bool:
+def check_options_group(group_name: str, services: list[str], opts: SslOptsData) -> bool:
     """
     Confirm group has service configs
     SslMgr() ignores any group with no services.
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
     okay = True
 
-    group_dir = os.path.join(opts.conf_dir, group_name)
-    if not os.path.isdir(group_dir):
-        logs(f'Error: No such group - directory missing {group_dir}\n')
+    if not valid_name(group_name):
+        logs(f'Error: invalid group name "{group_name}" (allowed: letters digits . _ -)\n')
+        return False
+
+    group_dir_path = Path(opts.conf_dir) / group_name
+
+    if not group_dir_path.is_dir():
+        logs(f'Error: No such group - directory missing {group_dir_path}\n')
         okay = False
 
     if not services:
         logs(f'Error: Group {group_name} missing services\n')
         okay = False
 
-    if not (opts.web and opts.web.server_dir):
-        txt = 'missing web.server_dir'
-        logs(f'Warning: acme HTTP-01 not available - {txt}\n')
-
     if not check_dns_primary(opts):
-        txt = 'missing dns primary server / port'
-        logs(f'Warning: acme dns not available: {txt}\n')
+        okay = False
 
     for svc_name in services:
         if svc_name in ('*', 'ALL'):
             continue
-        svc_file = os.path.join(group_dir, svc_name)
-        if not os.path.exists(svc_file):
+
+        if not valid_name(svc_name):
+            logs(f'Error: invalid service name "{svc_name}" (allowed: letters digits . _ -)\n')
+            okay = False
+            continue
+
+        svc_file_toml = group_dir_path / svc_name
+        svc_file = svc_file_toml.with_name(f'{svc_name}.yaml')
+        if not (svc_file.is_file() or svc_file_toml.is_file()):
             logs(f'Error No config for {group_name}:{svc_name}\n')
             okay = False
     return okay

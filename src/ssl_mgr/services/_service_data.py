@@ -5,7 +5,9 @@
 """
 # pylint: disable=invalid-name
 # pylint: disable=too-few-public-methods, too-many-instance-attributes
+import copy
 import time
+from typing import TYPE_CHECKING
 
 from ssl_mgr.utils import Log
 from ssl_mgr.config import (SslOpts, CAInfo)
@@ -16,6 +18,9 @@ from ssl_mgr.ca_sign import (CACertbot)
 from ssl_mgr.crypto_cert import CASelf
 from ssl_mgr.crypto_cert import CALocal
 from ssl_mgr.crypto_cert import SslCert
+
+if TYPE_CHECKING:
+    from .class_state import SvcState
 
 
 class ServiceData():
@@ -63,9 +68,7 @@ class ServiceData():
         self.cert: dict[str, SslCert] = {}
         for (_lname, db_name) in self.db.db_names.items():
             if db_name:
-                self.cert[db_name] = SslCert(db_name, self.svc, self.db,
-                                             grp_name, svc_name, opts)
-
+                self.cert[db_name] = SslCert(db_name, self.svc, self.db, grp_name, svc_name, opts)
         #
         # save initial next cert time
         # Cert changed => either next-to-curr
@@ -75,9 +78,13 @@ class ServiceData():
         self.curr_cert_changed = False
         self.next_cert_changed = False
 
-    def __getattr__(self, name):
-        """ Unknown attribs return None instead of error """
-        return None
+        # set by Service (subclass) once the service is initialized
+        self.state: SvcState
+        self.curr_cert_time: int = -1
+        self.next_cert_time: int = -1
+
+        # renew decision is made once per cert (see service_time.time_to_renew)
+        self.renew_cache: dict[str, tuple[bool, str]] = {}
 
     def ca_init(self) -> bool:
         """
@@ -107,8 +114,7 @@ class ServiceData():
         self.ca_local = None
         self.ca_certbot = None
 
-        logger = Log()
-        logs = logger.logs
+        logs = Log.logs
 
         #
         # Which CA will sign the cert.
@@ -119,8 +125,8 @@ class ServiceData():
         ca_info = self.opts.ca_infos.get_info(ca_name)
 
         if not ca_name or ca_name == 'self':
-            if not ca_info:
-                ca_info = CAInfo()
+            # copy: never modify the shared CAInfo instance
+            ca_info = copy.copy(ca_info) if ca_info else CAInfo()
             ca_info.ca_name = 'self'
             ca_info.ca_type = 'self'
             self.ca_self = CASelf(ca_info, self.opts)
@@ -135,6 +141,9 @@ class ServiceData():
             ca_info_type = ca_info.ca_type.lower()
             if ca_info_type in ('self', 'local'):
                 self.ca_local = CALocal(ca_info, self.opts)
+                if not self.ca_local.okay:
+                    logs(f'Error: signing CA {ca_name} is not available\n')
+                    return False
                 self.ca_local.test = self.opts.test
                 self.ca_local.debug = self.opts.debug
 
@@ -145,7 +154,7 @@ class ServiceData():
                 self.ca_certbot.debug = self.opts.debug
 
             else:
-                logs(f'Error: unkown ca_info type : {ca_info_type}\n')
+                logs(f'Error: unknown ca_info type : {ca_info_type}\n')
                 return False
 
         if self.opts.debug:

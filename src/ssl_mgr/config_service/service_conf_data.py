@@ -50,7 +50,8 @@ class ServiceConfData:
 
         self.x509 = self.X509()
         self.keyopts = self.KeyOpts()
-        self.ca = self.CA()
+        # CA section only present for CA services (self signed root / local intermediate)
+        self.ca: ServiceConfData.CA | None = None
 
         self.ftime_ns: int = 0
 
@@ -61,10 +62,6 @@ class ServiceConfData:
         # self.renew_expire_days = opts.renew_expire_days
         # self.renew_expire_days_spread = opts.renew_expire_days_spread
         # self.renew_info: RenewInfo = opts.renew_info
-
-    def __getattr__(self, name):
-        """ non-set items simply return None so easy to check existence"""
-        return None
 
     class KeyOpts:
         """

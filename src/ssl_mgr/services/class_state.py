@@ -5,17 +5,13 @@
 """
 # pylint: disable=too-few-public-methods
 # pylint: disable=invalid-name
-import os
-
-# from services import Service
+from pathlib import Path
 from ._service_data import ServiceData
 
 from .state_time import read_state_time
 
 
-def _check_ready_done(predicates: list[tuple[bool, int]],
-                      my_time: int
-                      ) -> tuple[bool, bool]:
+def _check_ready_done(predicates: list[tuple[bool, int]], my_time: int) -> tuple[bool, bool]:
     """
     check if my is ready or done
     predicates = [(pred1_done, pred1_time), ...]
@@ -147,7 +143,8 @@ class SvcState:
         self.next = SvcStatus()
 
         # NB status key is filename with extension removed
-        self.fnames = ['privkey.pem', 'csr.pem', 'cert.pem', 'tlsa.rr']
+        self.fnames: list[str] = ['privkey.pem', 'csr.pem', 'cert.pem', 'tlsa.rr']
+        self.exts: list[str] = ['.pem', '.rr']
 
         self.update()
 
@@ -170,8 +167,8 @@ class SvcState:
         pnext = db.get_next_path()
 
         # get latest file times
-        read_state_times(pcurr, self.fnames, self.curr)
-        read_state_times(pnext, self.fnames, self.next)
+        read_state_times(pcurr, self.fnames, self.exts, self.curr)
+        read_state_times(pnext, self.fnames, self.exts, self.next)
 
         #
         # Get svc file file at program start - program doesn't change it
@@ -195,14 +192,23 @@ class SvcState:
         self.next.update_ready_done()
 
 
-def read_state_times(state_dir: str, fnames: list[str], status: SvcStatus):
+def read_state_times(state_dir: str, fnames: list[str], exts: list[str], status: SvcStatus):
     """
     For each state component, check file exists and get its mtime
     status name is filename with extension stripped off
     store result in status.
+    extensions are .rr and .pem (see above)
     """
     for fname in fnames:
-        key_name = os.path.splitext(fname)[0]
+        #
+        # fname ~ <key_name><suffix>
+        #
+        path = Path(fname)
+        if path.suffix in exts:
+            key_name = path.with_suffix('').name
+        else:
+            key_name = path.name
+
         key_name = f'{key_name}_time'
         mtime_ns = read_state_time(state_dir, fname)
         setattr(status, key_name, mtime_ns)

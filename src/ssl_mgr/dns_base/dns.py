@@ -35,12 +35,20 @@ def auth_nameservers(apex_domain: str,
     if response.rrset:
         for rec in response.rrset:
             this_ns = rec.to_text()
-            # primary then stub - if returns multiepl IPs
+            #
+            # primary then stub - if returns multiple IPs
             # then we take the first. We want a 1-1 map
             # of nameserver -> ip (no alternates)
+            #
             ips = dns_query(primary_resolver, this_ns, 'A')
             if not ips:
                 ips = dns_query(stub_resolver, this_ns, 'A')
+
+            if not ips:
+                ips = dns_query(primary_resolver, this_ns, 'AAAA')
+
+            if not ips:
+                ips = dns_query(stub_resolver, this_ns, 'AAAA')
 
             if ips:
                 ns_list[this_ns] = ips[0]
@@ -88,7 +96,7 @@ def dns_query(resolver: dns.resolver.Resolver,
     if not (res and res.rrset):
         return rrs
 
-    if rr_type == 'A':
+    if rr_type in ('A', 'AAAA'):
         ips = []
         for rec in res.rrset:
             ip = rec.address
@@ -102,11 +110,12 @@ def dns_query(resolver: dns.resolver.Resolver,
 
 
 def dns_serial(resolver: dns.resolver.Resolver,
-               apex_domain: str) -> str:
+               apex_domain: str) -> int:
     """
-    Check resolvert for SOA serial of apex_domain
+    Check resolver for SOA serial of apex_domain.
+    Returns 0 if not available.
     """
-    serial = ''
+    serial = 0
 
     try:
         res = resolver.resolve(apex_domain, 'SOA')
@@ -115,5 +124,5 @@ def dns_serial(resolver: dns.resolver.Resolver,
 
     if res and res.rrset:
         # only 1 SOA record
-        serial = res.rrset[0].serial
+        serial = int(res.rrset[0].serial)
     return serial

@@ -9,10 +9,7 @@ from ssl_mgr.config import SslOpts
 from ssl_mgr.utils import Log
 
 
-def dns_restart(domains: list[str],
-                opts: SslOpts,
-                debug: bool = False
-                ) -> bool:
+def dns_restart(domains: list[str], opts: SslOpts, debug: bool = False) -> bool:
     """
     Bump serials, sign zones and restart dns server
     Inputs:
@@ -30,19 +27,18 @@ def dns_restart(domains: list[str],
      - Used by application to update TLSA RRs refresh
        (sign and restart primary)
     """
-    logger = Log()
-    logsv = logger.logsv
+    log = Log.log
     #
     # Check have permission:
     #
     if not opts.root_privs:
-        logsv('   Need root privs to restart dns server')
+        log('   Need root privs to restart dns server')
         if opts.debug:
             return True
         return False
 
     if not opts.dns:
-        logsv(' restart dns: missing opts.dns - fatal')
+        log(' restart dns: missing opts.dns - fatal')
         return False
 
     #
@@ -80,8 +76,7 @@ def _dns_restart_one(restart_cmd: str,
      - Used by application to update TLSA RRs refresh
        (sign and restart primary)
     """
-    logger = Log()
-    logsv = logger.logsv
+    logsv = Log.logsv
     #
     # save DNS RR file
     #

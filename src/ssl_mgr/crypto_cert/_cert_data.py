@@ -7,8 +7,7 @@ Certs, chains, clients
 # pylint: disable=too-many-arguments, too-few-public-methods
 #
 #
-
-import os
+from pathlib import Path
 
 from ssl_mgr.db import SslDb
 from ssl_mgr.config import SslOpts
@@ -35,7 +34,7 @@ class CertData():
         self.group: str = grp_name
         self.service = svc_name
         self.db = db
-        self.db_dir = os.path.join(db.db_dir, db_name)
+        self.db_dir = str(Path(db.db_dir) / db_name)
         self.okay = True
         self.keyopts = svc.keyopts
         self.opts = opts
@@ -50,14 +49,12 @@ class CertData():
         #
         # read existing certs, chains etc
         #  All in PEM format
-        # todo: change attrib name: self.cert -> cert->cert_pem
+        # TODO: change attrib name: self.cert -> cert->cert_pem
         #
         self.cert: bytes = b''
         self.chain: bytes = b''
         self.fullchain: bytes = b''
-        self.csr: SslCsr                # Data
         self.csr_pem: bytes = b''
-        self.key: SslKey
 
         if self.db_dir:
             self.cert = read_cert_pem(self.db_dir)
@@ -67,14 +64,3 @@ class CertData():
         self.key = SslKey(self.db_name, self.svc, self.db)
         self.csr = SslCsr(self.db_name, self.svc,
                           self.db, is_ca=self.is_ca)
-
-        #
-        # If svc newer than cert - cert out of date
-        #
-        if (self.cert_ftime_nanosecs
-                and svc.ftime_nanosecs < self.cert_ftime_nanosecs):
-            self.cert_out_of_date = False
-
-    def __getattr__(self, name: str):
-        """ Unknown attribs return None instead of error """
-        return None

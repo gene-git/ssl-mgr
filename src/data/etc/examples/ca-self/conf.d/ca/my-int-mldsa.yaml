@@ -1,0 +1,22 @@
+#
+# Auto Converted on 20261213-14:00:20
+#
+---
+name: my-int-mldsa
+group: ca
+service: my-int-mldsa
+signing_ca: my-root-mldsa
+dane_tls: []
+KeyOpts:
+  ktype: ml-dsa
+  ml_dsa_algo: ml-dsa-65
+X509:
+  CN: My-Int-mldsa
+  O: My IT Certs
+  C: US
+  L: ''
+  ST: ''
+  email: hostmaster@example.com
+  sans: []
+CA:
+  sign_end_days: 1825

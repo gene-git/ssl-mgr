@@ -16,8 +16,7 @@ from .certbothook_data import CertbotHookData
 from .acct_registered import acct_registered
 
 
-def _certbot_register_options(certbot: CertbotHookData, ssl_csr: SslCsr
-                              ) -> list[str]:
+def _certbot_register_options(certbot: CertbotHookData, ssl_csr: SslCsr) -> list[str]:
     """
     Construct options to pass to certbot
      - Cerbot puts account info into 'config-dir'
@@ -53,9 +52,8 @@ def certbot_acct_check(certbot: CertbotHookData, ca_certbot: CACertbot,
     returns True if account already registered or success registering now.
             False if failed to register new account
     """
-    logger = Log()
-    logs = logger.logs
-    log = logger.log
+    logs = Log.logs
+    log = Log.log
 
     cb_dir = certbot.db.cb_dir
     apex_domain = certbot.apex_domain
@@ -82,10 +80,9 @@ def certbot_acct_check(certbot: CertbotHookData, ca_certbot: CACertbot,
 
     log(f'Certbot command: {pargs}\n')
     if not ca_certbot.debug:
-        test = certbot.opts.debug
-        (ret, _sout, _serr) = run_prog(pargs, test=test, verb=True)
+        (ret, _sout, serr) = run_prog(pargs, verb=True)
         if ret != 0:
-            logs(f'  Error registering account {apex_domain}/{service}\n')
+            logs(f'  Error registering account {apex_domain}/{service}: {serr}\n')
             return False
 
         #

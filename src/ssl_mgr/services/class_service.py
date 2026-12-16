@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: © 2023-present Gene C <arch@sapience.com>
 """
-  CA class
+Service class
 """
 # pylint: disable=invalid-name
 # pylint: disable=too-many-instance-attributes
+from pathlib import Path
 
 from ssl_mgr.config import SslOpts
 from ssl_mgr.dns_base import SslDns
@@ -61,7 +62,7 @@ class Service(ServiceData):
         next_changed = check_next_cert_changed(self)
         return (curr_changed, next_changed)
 
-    def to_production(self, prod_svc_dir: str) -> bool:
+    def to_production(self, prod_svc_dir: str | Path) -> bool:
         """
         Copy certs/keys to production
         """
@@ -85,11 +86,10 @@ class Service(ServiceData):
 
     def new_cert(self) -> bool:
         """ generate a new cert for next """
-        logger = Log()
         spaces = 12 * ' '
         expiration_text = get_expiration_text(self, 'curr')
         if expiration_text:
-            logger.logs(spaces + expiration_text + '\n')
+            Log.logs(spaces + expiration_text + '\n')
 
         return new_cert(self)
 

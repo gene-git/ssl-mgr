@@ -12,9 +12,7 @@ from ssl_mgr.config import SslOpts
 from .class_dns import SslDns
 
 
-def init_primary_dns_server(opts: SslOpts,
-                            apex_domain: str,
-                            ) -> SslDns:
+def init_primary_dns_server(opts: SslOpts, apex_domain: str,) -> SslDns:
     """
     Initialize dns server for current domain.
     this server is used to look up:
@@ -26,9 +24,9 @@ def init_primary_dns_server(opts: SslOpts,
     if apex_domain == 'ca':
         # CA means our self sign CA - use our own domain
         apex_domain = get_domain()
+    apex_domain = apex_domain.lower()
 
-    logger = Log()
-    log = logger.logs
+    log = Log.logs
 
     #
     # Config provides dns server name/port
@@ -53,13 +51,13 @@ def init_primary_dns_server(opts: SslOpts,
     for primary in dns_primary:
         server = primary.get('server')
         port = primary.get('port')
-        domain = primary.get('domain')
+        domain = str(primary.get('domain') or '').lower()
 
-        if domain.lower() in ('*', 'default'):
+        if domain in ('*', 'default'):
             default_server = server
             default_port = port
 
-        if domain.lower() == apex_domain:
+        if domain == apex_domain:
             dns_server = server
             dns_port = port
             break

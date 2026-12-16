@@ -7,12 +7,12 @@ py.install_sources(
      'auth_push.py',
      'certbothook_data.py',
      'certbothook.py',
-     'certbot.py',
      'cleanup_dns.py',
      'cleanup_hook.py',
      'cleanup_http.py',
      '__init__.py',
      'sign_cert.py',
      'sign_cert_wrap.py',
+     'unlink_file.py',
   subdir: 'ssl_mgr/cbot'
 )

@@ -5,27 +5,9 @@ service level tasks
 """
 # pylint: disable=too-many-locals
 # import time
-import random
-
 from ssl_mgr.utils import Log
 
 from ._service_data import ServiceData
-
-
-def _get_rand_adjust_days(spread: int | None) -> tuple[int, int]:
-    '''
-    If using renew_expire_days_spread > 0 then
-    Generate and return random integer in range:
-        [-spread, spread]
-    Return
-        (spread, adjustment)
-        returned spread is set to 0 if input is negative
-    '''
-    if not spread or spread <= 0:
-        return (0, 0)
-
-    adjust = random.randrange(-spread, spread + 1)
-    return (spread, adjust)
 
 
 def _renew_in_text(spread: float, days_to_renew: float) -> str:
@@ -41,8 +23,7 @@ def _renew_in_text(spread: float, days_to_renew: float) -> str:
     return when
 
 
-def time_to_renew(service: ServiceData,
-                  lname: str = 'curr') -> tuple[bool, str]:
+def time_to_renew(service: ServiceData, lname: str = 'curr') -> tuple[bool, str]:
     """
     Check if time to renew
     renew when:
@@ -50,11 +31,15 @@ def time_to_renew(service: ServiceData,
      - days to expiration < ssl_svc.renew_expire_days
     Returns:
         (istime, expiration_string)
+
+    The decision includes a random adjustment (if configured) so it is
+    made once per cert and cached - asking again must give the same answer.
     """
-    #
-    # If renew_expire_days_spread > 0 then get a random number
-    # of days between -spread and + spread
-    #
+    db_name = service.db.db_names[lname]
+    cache_key = f'{lname}:{db_name}'
+    if cache_key in service.renew_cache:
+        return service.renew_cache[cache_key]
+
     renew_info = service.opts.renew_info
     #
     # Have cert - check if ready or too new to renew/refresh
@@ -62,8 +47,7 @@ def time_to_renew(service: ServiceData,
     renew_now = True
     cert_expires = None
 
-    db_name = service.db.db_names[lname]
-    if db_name:
+    if db_name and db_name in service.cert:
         cert_expires = service.cert[db_name].cert_expires()
 
     if cert_expires:
@@ -88,6 +72,7 @@ def time_to_renew(service: ServiceData,
         exp_curr_str = 'No curr certs (first cert or missed roll?): '
         exp_curr_str += 'generating new cert'
 
+    service.renew_cache[cache_key] = (renew_now, exp_curr_str)
     return (renew_now, exp_curr_str)
 
 
@@ -95,12 +80,12 @@ def log_cert_expiry(service: ServiceData, lname: str):
     """
     log curr/cert expiry
     """
-    logger = Log()
-    logs = logger.logs
+    logs = Log.logs
 
     db_name = service.db.db_names[lname]
 
-    cert_expires = service.cert[db_name].cert_expires()
+    cert = service.cert.get(db_name)
+    cert_expires = cert.cert_expires() if cert else None
     if cert_expires:
         # check in case of failure
         expiry_date_str = cert_expires.expiration_date_str()
