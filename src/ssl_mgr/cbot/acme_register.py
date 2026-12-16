@@ -30,7 +30,7 @@ def _certbot_register_options(certbot: CertbotHookData, ssl_csr: SslCsr) -> list
     opts = ['register']
     # opts += ['--quiet']
     opts += ['--config-dir', cb_dir]
-    opts += ['--logs-dir', certbot.logdir_letsencrypt]
+    opts += certbot.certbot_log_opts()
     opts += ['--work-dir', certbot.workdir_letsencrypt]
     opts += ['--agree-tos', '--no-eff-email', '--email', email]
 
@@ -81,6 +81,7 @@ def certbot_acct_check(certbot: CertbotHookData, ca_certbot: CACertbot,
     log(f'Certbot command: {pargs}\n')
     if not ca_certbot.debug:
         (ret, _sout, serr) = run_prog(pargs, verb=True)
+        certbot.prune_certbot_logs()
         if ret != 0:
             logs(f'  Error registering account {apex_domain}/{service}: {serr}\n')
             return False

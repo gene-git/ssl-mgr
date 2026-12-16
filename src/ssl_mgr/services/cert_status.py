@@ -43,7 +43,12 @@ def cert_status(svc: ServiceData) -> bool:
             logs(f' : {issuer_info}\n')
 
             logs(f'{space} {"subject":>12s}', fg='tan')
-            logs(f' : CN={info.subject_CN}\n')
+            if info.subject_CN:
+                logs(f' : CN={info.subject_CN}\n')
+            else:
+                # newer certs (e.g. letsencrypt short lived) may have no subject
+                first_san = info.sans[0] if info.sans else ''
+                logs(f' : (none) SAN={first_san}\n')
 
             logs(f'{space} {"pubkey":>12s}', fg='tan')
             logs(f' : {info.pubkey_info}\n')

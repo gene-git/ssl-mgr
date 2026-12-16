@@ -92,7 +92,7 @@ def certbot_options(certbot: CertbotHookData,
         auth_hook_w_args = f'{auth_hook_w_args} debug'
 
     opts = ['certonly', '--manual']
-    opts += ['--logs-dir', certbot.logdir_letsencrypt]
+    opts += certbot.certbot_log_opts()
     opts += ['--work-dir', certbot.workdir_letsencrypt]
     opts += ['--quiet', '--keep-until-expiring']
     opts += ['--cert-name', certbot.apex_domain]
@@ -269,6 +269,7 @@ def certbot_sign_cert(certbot: CertbotHookData, ca_certbot: CACertbot, ssl_csr: 
     if not ca_certbot.debug:
         auth_data_reset(cb_dir)
         (ret, _sout, serr) = run_prog(pargs)
+        certbot.prune_certbot_logs()
         if ret != 0:
             logs(f'  Error: certbot failed ({ret}) - see {certbot.logdir_letsencrypt}\n')
             if serr:

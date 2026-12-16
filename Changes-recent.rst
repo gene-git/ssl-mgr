@@ -1,12 +1,19 @@
 Recent Updates
 ==============
 
+**9.2.0**
+
+* Fix: status now shows the first SAN when there is no subject CN
+* Fix: Limit certbot logs kept in *<logdir>/letsencrypt*
+       New global config *certbot_log_keep* (default 20) passed as 
+       certbot option ``--max-log-backups``.
+       Logs above the limit, including left overs from certbot default of 1000,
+       are removed after each certbot run.
+* Clean: Remove one unused file.
+
 **9.1.0**
 
 * Fix: Sans not displayed for newer certs without X509 Subject
-
-**9.0.3**
-
 * Improve --status output formatt of list of SANs
 
 **9.0.2**

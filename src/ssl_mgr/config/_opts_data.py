@@ -187,6 +187,10 @@ class SslOptsData:
         self.prod_cert_dir: str = '/etc/ssl-mgr/prod-certs'
         self.logdir: str = '/var/log/ssl-mgr'
 
+        # number of old certbot logs kept in <logdir>/letsencrypt
+        # (certbot --max-log-backups - certbot's own default is 1000)
+        self.certbot_log_keep: int = 20
+
         #
         # Read ca-info.conf for Certificate authority info on all CAs
         #

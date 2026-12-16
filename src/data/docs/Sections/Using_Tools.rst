@@ -497,7 +497,16 @@ There are 3 kinds of log files in the log directory.
 
 * *<logdir>/sslm*: General application log
 * *<logdir>/cbot*: Application log while interacting with letsencrypt via certbot.
-* *<logdir>/letsencrypt/letsencrypt.log.<N>*: Letsencrypt log provided by cerbot.
+* *<logdir>/letsencrypt/letsencrypt.log.<N>*: Letsencrypt log provided by certbot.
+
+certbot starts a new log file each time it runs. The number of old certbot logs kept
+is set by *certbot_log_keep* (default 20). Older ones are removed after each certbot run:
+
+ .. code-block:: bash
+
+    globals:
+      ...
+      certbot_log_keep: 20
 
 
 .. _Github: https://github.com/gene-git/ssl-mgr

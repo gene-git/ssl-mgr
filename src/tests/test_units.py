@@ -221,3 +221,36 @@ def test_valid_names():
     from ssl_mgr.config.opts_check import valid_name
     assert valid_name('example.com') and valid_name('mail-ec')
     assert not valid_name('a b') and not valid_name('../x') and not valid_name('a;rm')
+
+
+# ---------------------------------------------------------------- certinfo / certbot logs
+def test_certinfo_sans_without_subject():
+    import datetime as dt
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from ssl_mgr.crypto_base.certinfo_utils import cert_info
+    key = ec.generate_private_key(ec.SECP256R1())
+    now = dt.datetime.now(dt.timezone.utc)
+    sans = x509.SubjectAlternativeName([x509.DNSName('example.com'), x509.DNSName('www.example.com')])
+    cert = (x509.CertificateBuilder().subject_name(x509.Name([]))
+            .issuer_name(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, 'CA')]))
+            .public_key(key.public_key()).serial_number(1)
+            .not_valid_before(now).not_valid_after(now + dt.timedelta(days=6))
+            .add_extension(sans, critical=True)
+            .sign(key, hashes.SHA256()))
+    info = cert_info(cert)
+    assert info.subject_CN == ''
+    assert info.sans == ['example.com', 'www.example.com']
+
+
+def test_prune_certbot_logs(tmp_path: Path):
+    from ssl_mgr.cbot.certbothook_data import prune_certbot_logs
+    (tmp_path / 'letsencrypt.log').write_text('x')
+    for num in (1, 2, 3, 20, 21, 999):
+        (tmp_path / f'letsencrypt.log.{num}').write_text('x')
+    (tmp_path / 'letsencrypt.log.bak').write_text('x')
+    assert prune_certbot_logs(str(tmp_path), keep=20) == 2
+    left = sorted(p.name for p in tmp_path.iterdir())
+    assert left == ['letsencrypt.log', 'letsencrypt.log.1', 'letsencrypt.log.2', 'letsencrypt.log.20',
+                    'letsencrypt.log.3', 'letsencrypt.log.bak']

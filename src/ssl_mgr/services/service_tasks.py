@@ -131,9 +131,6 @@ def new_cert(service: ServiceData) -> bool:
      - new always is done in 'next'
     """
     logs = Log.logs
-    logsv = Log.logsv
-
-    # logsv(f'    New cert : {service.svc_name}\n')
 
     if not service.state.next.cert_ready:
         logs('    Error: Cert generation not ready - requires csr\n')

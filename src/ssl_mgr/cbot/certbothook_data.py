@@ -16,6 +16,14 @@ from ssl_mgr.utils import make_dir_path
 from ssl_mgr.config import SslOpts
 
 
+def _log_keep(value) -> int:
+    """ config value -> number of certbot log backups to keep (>= 1) """
+    try:
+        return max(1, int(value))
+    except (TypeError, ValueError):
+        return 20
+
+
 class CertbotHookData:
     """
     Base class with data (no methods)
@@ -66,6 +74,7 @@ class CertbotHookData:
         self.logdir_letsencrypt = str(logdir_lets_path)
 
         set_restrictive_file_perms(self.logdir_letsencrypt)
+        self.certbot_log_keep: int = _log_keep(self.opts.certbot_log_keep)
 
         Log.log(f'Cerbothook: {grp_name} {svc_name}\n')
 
@@ -142,3 +151,48 @@ class CertbotHookData:
                 auth_output = ''
 
             # logger.log(f'cerbothook Env: domain={self.domain}')
+
+    def certbot_log_opts(self) -> list[str]:
+        """
+        certbot options for its log file:
+         - our log dir
+         - limit rotated logs kept (certbot default is 1000)
+        """
+        return ['--logs-dir', self.logdir_letsencrypt,
+                '--max-log-backups', str(self.certbot_log_keep)]
+
+    def prune_certbot_logs(self):
+        """
+        Remove certbot logs beyond certbot_log_keep.
+
+        certbot only removes the one log at its limit, so logs left over
+        from runs with a larger limit (e.g. the default 1000) would
+        otherwise stay forever.
+        """
+        prune_certbot_logs(self.logdir_letsencrypt, self.certbot_log_keep)
+
+
+def prune_certbot_logs(logdir: str, keep: int) -> int:
+    """
+    Remove letsencrypt.log.<N> for N > keep in logdir.
+    Returns number of files removed.
+    """
+    removed = 0
+    try:
+        files = list(Path(logdir).glob('letsencrypt.log.*'))
+    except OSError:
+        return removed
+
+    for path in files:
+        suffix = path.name.rsplit('.', 1)[-1]
+        if not suffix.isdigit() or int(suffix) <= keep:
+            continue
+        try:
+            path.unlink()
+            removed += 1
+        except OSError as exc:
+            Log.log(f'Warning: failed to remove old certbot log {path}: {exc}\n')
+
+    if removed:
+        Log.log(f'Removed {removed} old certbot log(s) from {logdir}\n')
+    return removed

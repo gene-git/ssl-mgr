@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>7. Using the Tools : Details &mdash; ssl-mgr 9.1.0
+  <title>7. Using the Tools : Details &mdash; ssl-mgr 9.2.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7ac69e55"></script>
+      <script src="../_static/documentation_options.js?v=e8b940be"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -543,8 +543,17 @@ configuration files reside under <em>./conf.d</em>.</p>
 <ul class="simple">
 <li><p><em>&lt;logdir&gt;/sslm</em>: General application log</p></li>
 <li><p><em>&lt;logdir&gt;/cbot</em>: Application log while interacting with letsencrypt via certbot.</p></li>
-<li><p><em>&lt;logdir&gt;/letsencrypt/letsencrypt.log.&lt;N&gt;</em>: Letsencrypt log provided by cerbot.</p></li>
+<li><p><em>&lt;logdir&gt;/letsencrypt/letsencrypt.log.&lt;N&gt;</em>: Letsencrypt log provided by certbot.</p></li>
 </ul>
+<p>certbot starts a new log file each time it runs. The number of old certbot logs kept
+is set by <em>certbot_log_keep</em> (default 20). Older ones are removed after each certbot run:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>globals:
+<span class="w">  </span>...
+<span class="w">  </span>certbot_log_keep:<span class="w"> </span><span class="m">20</span>
+</pre></div>
+</div>
+</div></blockquote>
 </section>
 </section>
 

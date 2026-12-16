@@ -7,6 +7,7 @@ globals:
   sslm_auth_hook: /usr/lib/ssl-mgr/sslm-auth-hook
   prod_cert_dir: /etc/ssl-mgr/prod-certs
   logdir: /var/log/ssl-mgr/ssl-mgr/Logs
+  certbot_log_keep: 20
   clean_keep: 10
   min_roll_mins: 90
   dns_check_delay: 240

@@ -6,20 +6,32 @@ Tags
 
 .. code-block:: text
 
-	2.2.0 (2024-03-29) -> 9.1.0 (2026-12-16)
-	117 commits.
+	2.2.0 (2024-03-29) -> 9.2.0 (2026-12-16)
+	118 commits.
 
 Commits
 =======
 
 
-* 2026-12-16  : **9.1.0**
+* 2026-12-16  : **9.2.0**
+
+.. code-block:: text
+
+              - **9.2.0**
+                * Fix: status now shows the first SAN when there is no subject CN
+                * Fix: Limit certbot logs kept in *<logdir>/letsencrypt*
+                       New global config *certbot_log_keep* (default 20) passed as
+                       certbot option ``--max-log-backups``.
+                       Logs above the limit, including left overs from certbot default of 1000,
+                       are removed after each certbot run.
+
+* 2026-12-16  : **9.1.0, origin/master**
 
 .. code-block:: text
 
               - **9.1.0**  Fix: Sans not displayed for newer certs without X509 Subject
 
-* 2026-12-16  : **9.0.3, origin/master**
+* 2026-12-16  : **9.0.3**
 
 .. code-block:: text
 

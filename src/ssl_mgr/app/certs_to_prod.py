@@ -76,8 +76,7 @@ def _copy_local_to_remote(ssl_mgr: SslMgrData, host: str) -> bool:
         logs(f'  debug: {pargs}\n')
     else:
         logs(f'  Copying certs to remote {host}\n')
-        test = ssl_mgr.opts.debug
-        (retc, _sout, serr) = run_prog(pargs, test=test, verb=True)
+        (retc, _sout, serr) = run_prog(pargs, verb=True)
         if retc != 0:
             logs(f'Error: copying certs to {remote_cert_dir} : {serr}\n')
             return False
@@ -165,8 +164,7 @@ def _post_copy_command(ssl_mgr: SslMgrData):
             logs(f'  debug: {pargs}\n')
         else:
             logs(f'  Post Copy : [{host}, {cmd}]\n')
-            test = ssl_mgr.opts.debug
-            (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
+            (retc, _sout, _serr) = run_prog(pargs, verb=True)
             if retc != 0:
                 logs(f'Error: {pargs} - continuing\n')
                 num_fails += 1

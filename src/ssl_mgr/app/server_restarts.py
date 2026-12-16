@@ -124,8 +124,7 @@ def _do_one_restart(ssl_mgr: SslMgrData, cmds: list[str], host: str | None = Non
             logs('\n')
             logs(f'  debug: {pargs}\n')
         else:
-            test = ssl_mgr.opts.debug
-            (retc, _sout, _serr) = run_prog(pargs, test=test, verb=True)
+            (retc, _sout, _serr) = run_prog(pargs, verb=True)
             if retc != 0:
                 logs('\n')
                 logs(f'Error: restarting {pargs} (see logfile)\n')
